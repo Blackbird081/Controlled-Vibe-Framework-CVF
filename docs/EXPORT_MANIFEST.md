@@ -47,7 +47,7 @@ Structural review: PUBLIC_PROJECTION_STRUCTURE_REVIEWED; text additions to exist
 Validation: The guard policy file is byte-identical to the stated private source commit. The ADR and knowledge base texts are the same blocks the private source appends; the public copies of both documents differ from the private ones elsewhere and keep their public content. ADR-054 covers private work, so the public file goes from ADR-053 to ADR-055. Only the knowledge base fingerprint in the system chain map changes; verdicts, postures and the verification date are unchanged, and the map freshness check passes with the public profile. CI is the public gate.
 
 ```public-change-evidence-json
-{"schemaVersion":"cvf.publicChangeEvidence.v1","publicBase":"009c1b4cdeb9d9e9a6a9db5a3c57ac06600eeefc","sourceCommit":"8e70104e0d9d2836eb2c778bc457fa725f6a67be","changedPaths":["docs/CVF_ARCHITECTURE_DECISIONS.md","docs/CVF_CORE_KNOWLEDGE_BASE.md","docs/reference/system_chain/CVF_SYSTEM_CHAIN_MAP.json","governance/toolkit/05_OPERATION/CVF_CORE_GUARD_SELF_PROTECTION_GUARD.md"],"claimBoundary":"PUBLIC_CHANGE_TRACEABILITY_NOT_PRIVATE_CLOSURE"}
+{"schemaVersion":"cvf.publicChangeEvidence.v1","publicBase":"009c1b4cdeb9d9e9a6a9db5a3c57ac06600eeefc","sourceCommit":"b972b18d7467be626884bbbaca85fa970055933a","changedPaths":["docs/CVF_ARCHITECTURE_DECISIONS.md","docs/CVF_CORE_KNOWLEDGE_BASE.md","docs/reference/system_chain/CVF_SYSTEM_CHAIN_MAP.json","governance/toolkit/05_OPERATION/CVF_CORE_GUARD_SELF_PROTECTION_GUARD.md"],"claimBoundary":"PUBLIC_CHANGE_TRACEABILITY_NOT_PRIVATE_CLOSURE"}
 ```
 
 ## Historical Export Binding

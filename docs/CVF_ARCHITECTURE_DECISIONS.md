@@ -1238,9 +1238,11 @@ CVF records SOT3 as a bounded contract-to-runtime architecture owner:
 ## ADR-055: Frozen Layers Are Blocked By Machine Check And Local Git Hooks Are Protected Guard Surfaces
 
 ### Status
+
 ACCEPTED - 2026-11-29
 
 ### Context
+
 The frozen layers `v1.0/`, `v1.1/` and `ECOSYSTEM/doctrine/` were frozen by
 rule only. No machine check stopped a commit that edited them, and one such
 edit landed on 2026-10-26 (`52bbfe62f`). The local git hooks that run the
@@ -1248,6 +1250,7 @@ blocking checks were not protected, so a hook call could be removed without
 any authorization.
 
 ### Decision
+
 - `governance/compat/check_frozen_folder_edits.py` blocks any change under
   the frozen layers on commit, merge, push and in the static CI workflow.
   Commit `52bbfe62f` is the single accepted historical exception. A newly
@@ -1260,6 +1263,7 @@ any authorization.
   again.
 
 ### Consequences
+
 - A frozen-layer edit fails locally and in public CI unless it carries its own
   authorization doc.
 - `--no-verify` still skips local hooks. Public CI is the check that a
@@ -1269,6 +1273,7 @@ any authorization.
   cost.
 
 ### Owners
+
 - `governance/compat/check_frozen_folder_edits.py`
 - `governance/compat/check_core_guard_self_protection.py`
 - `governance/toolkit/05_OPERATION/CVF_CORE_GUARD_SELF_PROTECTION_GUARD.md`

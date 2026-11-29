@@ -2,8 +2,17 @@
 
 set -eu
 
+# Read the pushed refs (stdin) once, before anything else can consume it.
+# Git pipes them to this hook; for a manual run use `</dev/null`.
+push_refs="$(cat)"
+
 repo_root="$(git rev-parse --show-toplevel)"
 expected_remote='https://github.com/Blackbird081/Controlled-Vibe-Framework-CVF.git'
+
+# Frozen folders (v1.0/, v1.1/, ECOSYSTEM/doctrine/): check the commits about
+# to be pushed. Fail-closed: any non-zero exit (blocked, or git error) stops
+# the push.
+printf '%s\n' "$push_refs" | PYTHONUTF8=1 python "$repo_root/governance/compat/check_frozen_folder_edits.py" --pre-push --remote "${1:-}"
 
 git fetch origin main --quiet
 python "$repo_root/scripts/check_cvf_public_sync_candidate.py" \

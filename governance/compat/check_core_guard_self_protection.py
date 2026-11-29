@@ -127,6 +127,10 @@ def _is_protected(path: str) -> bool:
         return True
     if normalized.startswith("CVF_SESSION/") and normalized.endswith(".json"):
         return True
+    # Local git hooks run the blocking checks; protect them so removing a
+    # hook call needs the same authorization (operator decision 2026-11-29).
+    if normalized.startswith(".githooks/"):
+        return True
     return False
 
 

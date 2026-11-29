@@ -37,10 +37,6 @@ under one of the checker-recognized prefixes:
 
 or the changed root active handoff file matching `AGENT_HANDOFF*.md`.
 
-Local git hooks under `.githooks/` are protected files too (operator decision
-2026-11-29): they run the blocking checks, so removing or weakening a hook call
-needs the same authorization.
-
 Root active handoff authorization is intentionally narrow: it may satisfy only
 `Core Guard Self-Protection Authorization` for session/front-door sync commits
 when the same changed handoff lists every protected path in the changed range.

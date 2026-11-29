@@ -1,0 +1,279 @@
+{
+ "schemaVersion": 1,
+ "approvedOn": "2026-11-28",
+ "approvedBy": "operator (boundary rules A1-A4, B3 keep-cycle, C1 new-code-only)",
+ "advisory": true,
+ "notes": {
+  "scope": "Read-only advisory watch. Warns only about NEW violations; it never blocks. Run scripts/cvf_architecture_boundary_watch.py.",
+  "C1": "Baseline is a per (from-extension -> to-extension) count of cross-extension RELATIVE import statements, split into source and test. Per-pair counts are robust to line moves and renames inside a file, unlike a per-line list. The watch warns when a pair's count grows or a new pair appears; shrinking is fine. Counts come from regex over import/export-from/require/dynamic import statements.",
+  "B3": "The existing 5-package cycle (CONTROL_PLANE, EXECUTION_PLANE, LEARNING_PLANE, ECO_v1.4_RAG_PIPELINE, MODEL_GATEWAY) is KEPT by operator decision. Baseline lists the directed extension pairs inside non-trivial strongly connected components of the source-only extension graph. Any directed pair inside a cycle that is not listed is new.",
+  "A4": "A4 looks at EXTENSIONS/CVF_GUARD_CONTRACT/src only (non-test files). The known test file tests/contracts.phase2b-runtime-coherence.test.ts imports other extensions and is out of scope by that choice; it is also listed under exemptions so a scope widening does not warn about it.",
+  "A3": "governance/registries/*.json reads are allowed; governance/compat is forbidden for everything under EXTENSIONS (source and tests; TS/JS and Python).",
+  "regenerate": "python scripts/cvf_architecture_boundary_watch.py --write-baseline --i-understand-this-accepts-current-state (operator-approved only; never run automatically)."
+ },
+ "rules": {
+  "A1": {
+   "title": "SOT3 one-way (Refinery -> Truth Kernel -> Truth Flow; Slice composes all)",
+   "forbidden": {
+    "CVF_REFINERY": [
+     "CVF_TRUTH_KERNEL",
+     "CVF_TRUTH_FLOW",
+     "CVF_SOT_THREE_LAYER_SLICE"
+    ],
+    "CVF_TRUTH_KERNEL": [
+     "CVF_REFINERY",
+     "CVF_TRUTH_FLOW",
+     "CVF_SOT_THREE_LAYER_SLICE"
+    ],
+    "CVF_TRUTH_FLOW": [
+     "CVF_REFINERY",
+     "CVF_SOT_THREE_LAYER_SLICE"
+    ]
+   }
+  },
+  "A2": {
+   "title": "Nothing imports frozen or reference-only folders",
+   "frozenPaths": [
+    "v1.0",
+    "v1.1",
+    "ECOSYSTEM/doctrine",
+    "EXTENSIONS/CVF_TOOLKIT_REFERENCE",
+    "EXTENSIONS/CVF_STARTER_TEMPLATE_REFERENCE",
+    "EXTENSIONS/examples"
+   ]
+  },
+  "A3": {
+   "title": "Product code does not import governance checker code",
+   "productRoot": "EXTENSIONS",
+   "forbiddenPrefixes": [
+    "governance/compat"
+   ],
+   "allowedPrefixes": [
+    "governance/registries"
+   ]
+  },
+  "A4": {
+   "title": "Guard contract source stands alone (no other CVF extension)",
+   "extension": "CVF_GUARD_CONTRACT",
+   "sourceRoot": "EXTENSIONS/CVF_GUARD_CONTRACT/src"
+  }
+ },
+ "exemptions": [
+  {
+   "rule": "A4",
+   "path": "EXTENSIONS/CVF_GUARD_CONTRACT/tests/contracts.phase2b-runtime-coherence.test.ts",
+   "reason": "Known test file importing CONTROL_PLANE, INTENT_VALIDATION, LEARNING_PLANE and MODEL_GATEWAY; tests are out of A4 scope (BOUNDARY_DRAFT section 3)."
+  }
+ ],
+ "baseline": {
+  "generatedFrom": "scripts/cvf_architecture_boundary_watch.py --write-baseline",
+  "C1": {
+   "pairs": {
+    "CVF_AGENT_DEFINITION->CVF_ECO_v2.3_AGENT_IDENTITY": {
+     "source": 4,
+     "test": 0
+    },
+    "CVF_CONTROL_PLANE_FOUNDATION->CVF_ECO_v1.0_INTENT_VALIDATION": {
+     "source": 9,
+     "test": 15
+    },
+    "CVF_CONTROL_PLANE_FOUNDATION->CVF_ECO_v1.4_RAG_PIPELINE": {
+     "source": 10,
+     "test": 10
+    },
+    "CVF_CONTROL_PLANE_FOUNDATION->CVF_ECO_v2.1_GOVERNANCE_CANVAS": {
+     "source": 10,
+     "test": 9
+    },
+    "CVF_CONTROL_PLANE_FOUNDATION->CVF_EXECUTION_PLANE_FOUNDATION": {
+     "source": 4,
+     "test": 3
+    },
+    "CVF_CONTROL_PLANE_FOUNDATION->CVF_GUARD_CONTRACT": {
+     "source": 6,
+     "test": 0
+    },
+    "CVF_CONTROL_PLANE_FOUNDATION->CVF_LEARNING_PLANE_FOUNDATION": {
+     "source": 1,
+     "test": 3
+    },
+    "CVF_CONTROL_PLANE_FOUNDATION->CVF_v1.7_CONTROLLED_INTELLIGENCE": {
+     "source": 13,
+     "test": 0
+    },
+    "CVF_CONTROL_PLANE_FOUNDATION->CVF_v1.9_DETERMINISTIC_REPRODUCIBILITY": {
+     "source": 126,
+     "test": 4
+    },
+    "CVF_ECO_v1.4_RAG_PIPELINE->CVF_CONTROL_PLANE_FOUNDATION": {
+     "source": 3,
+     "test": 1
+    },
+    "CVF_ECO_v2.5_MCP_SERVER->CVF_MODEL_GATEWAY": {
+     "source": 0,
+     "test": 8
+    },
+    "CVF_ECO_v3.0_TASK_MARKETPLACE->CVF_AGENT_LEDGER": {
+     "source": 4,
+     "test": 0
+    },
+    "CVF_ECO_v3.1_REPUTATION->CVF_AGENT_LEDGER": {
+     "source": 4,
+     "test": 0
+    },
+    "CVF_EXECUTION_PLANE_FOUNDATION->CVF_CONTROL_PLANE_FOUNDATION": {
+     "source": 84,
+     "test": 8
+    },
+    "CVF_EXECUTION_PLANE_FOUNDATION->CVF_ECO_v2.5_MCP_SERVER": {
+     "source": 7,
+     "test": 5
+    },
+    "CVF_EXECUTION_PLANE_FOUNDATION->CVF_GUARD_CONTRACT": {
+     "source": 6,
+     "test": 3
+    },
+    "CVF_EXECUTION_PLANE_FOUNDATION->CVF_LEARNING_PLANE_FOUNDATION": {
+     "source": 1,
+     "test": 1
+    },
+    "CVF_EXECUTION_PLANE_FOUNDATION->CVF_MODEL_GATEWAY": {
+     "source": 19,
+     "test": 2
+    },
+    "CVF_EXECUTION_PLANE_FOUNDATION->CVF_v1.7.3_RUNTIME_ADAPTER_HUB": {
+     "source": 6,
+     "test": 0
+    },
+    "CVF_EXECUTION_PLANE_FOUNDATION->CVF_v1.9_DETERMINISTIC_REPRODUCIBILITY": {
+     "source": 75,
+     "test": 0
+    },
+    "CVF_GOVERNANCE_EXPANSION_FOUNDATION->CVF_CONTROL_PLANE_FOUNDATION": {
+     "source": 52,
+     "test": 0
+    },
+    "CVF_GOVERNANCE_EXPANSION_FOUNDATION->CVF_ECO_v2.2_GOVERNANCE_CLI": {
+     "source": 6,
+     "test": 0
+    },
+    "CVF_GOVERNANCE_EXPANSION_FOUNDATION->CVF_ECO_v2.4_GRAPH_GOVERNANCE": {
+     "source": 5,
+     "test": 0
+    },
+    "CVF_GOVERNANCE_EXPANSION_FOUNDATION->CVF_v1.1.1_PHASE_GOVERNANCE_PROTOCOL": {
+     "source": 2,
+     "test": 0
+    },
+    "CVF_GOVERNANCE_EXPANSION_FOUNDATION->CVF_v1.2.2_SKILL_GOVERNANCE_ENGINE": {
+     "source": 6,
+     "test": 0
+    },
+    "CVF_GOVERNANCE_EXPANSION_FOUNDATION->CVF_v1.9_DETERMINISTIC_REPRODUCIBILITY": {
+     "source": 40,
+     "test": 0
+    },
+    "CVF_GUARD_CONTRACT->CVF_CONTROL_PLANE_FOUNDATION": {
+     "source": 0,
+     "test": 2
+    },
+    "CVF_GUARD_CONTRACT->CVF_ECO_v1.0_INTENT_VALIDATION": {
+     "source": 0,
+     "test": 1
+    },
+    "CVF_GUARD_CONTRACT->CVF_LEARNING_PLANE_FOUNDATION": {
+     "source": 0,
+     "test": 1
+    },
+    "CVF_GUARD_CONTRACT->CVF_MODEL_GATEWAY": {
+     "source": 0,
+     "test": 1
+    },
+    "CVF_LEARNING_PLANE_FOUNDATION->CVF_CONTROL_PLANE_FOUNDATION": {
+     "source": 80,
+     "test": 8
+    },
+    "CVF_LEARNING_PLANE_FOUNDATION->CVF_GUARD_CONTRACT": {
+     "source": 2,
+     "test": 0
+    },
+    "CVF_LEARNING_PLANE_FOUNDATION->CVF_v1.9_DETERMINISTIC_REPRODUCIBILITY": {
+     "source": 69,
+     "test": 0
+    },
+    "CVF_MODEL_GATEWAY->CVF_GUARD_CONTRACT": {
+     "source": 1,
+     "test": 1
+    },
+    "CVF_MODEL_GATEWAY->CVF_v1.2.1_EXTERNAL_INTEGRATION": {
+     "source": 6,
+     "test": 0
+    },
+    "CVF_MODEL_GATEWAY->CVF_v1.7.3_RUNTIME_ADAPTER_HUB": {
+     "source": 4,
+     "test": 0
+    },
+    "CVF_POLICY_ENGINE->CVF_ECO_v1.1_NL_POLICY": {
+     "source": 5,
+     "test": 0
+    },
+    "CVF_TRUST_SANDBOX->CVF_ECO_v2.0_AGENT_GUARD_SDK": {
+     "source": 5,
+     "test": 0
+    },
+    "CVF_v1.1.1_PHASE_GOVERNANCE_PROTOCOL->CVF_GUARD_CONTRACT": {
+     "source": 5,
+     "test": 0
+    },
+    "CVF_v1.6_AGENT_PLATFORM->CVF_CONTROL_PLANE_FOUNDATION": {
+     "source": 2,
+     "test": 3
+    },
+    "CVF_v1.6_AGENT_PLATFORM->CVF_EXECUTION_PLANE_FOUNDATION": {
+     "source": 22,
+     "test": 27
+    },
+    "CVF_v1.6_AGENT_PLATFORM->CVF_GUARD_CONTRACT": {
+     "source": 1,
+     "test": 0
+    },
+    "CVF_v1.6_AGENT_PLATFORM->CVF_MODEL_GATEWAY": {
+     "source": 2,
+     "test": 0
+    },
+    "CVF_v1.6_AGENT_PLATFORM->CVF_v1.5.2_SKILL_LIBRARY_FOR_END_USERS": {
+     "source": 40,
+     "test": 0
+    },
+    "CVF_v1.7.1_SAFETY_RUNTIME->CVF_v1.6_AGENT_PLATFORM": {
+     "source": 0,
+     "test": 3
+    },
+    "CVF_v1.7_CONTROLLED_INTELLIGENCE->CVF_v1.7.1_SAFETY_RUNTIME": {
+     "source": 1,
+     "test": 1
+    }
+   }
+  },
+  "B3": {
+   "members": [
+    "CVF_CONTROL_PLANE_FOUNDATION",
+    "CVF_ECO_v1.4_RAG_PIPELINE",
+    "CVF_EXECUTION_PLANE_FOUNDATION",
+    "CVF_LEARNING_PLANE_FOUNDATION",
+    "CVF_MODEL_GATEWAY"
+   ],
+   "cyclePairs": [
+    "CVF_CONTROL_PLANE_FOUNDATION->CVF_ECO_v1.4_RAG_PIPELINE",
+    "CVF_CONTROL_PLANE_FOUNDATION->CVF_EXECUTION_PLANE_FOUNDATION",
+    "CVF_CONTROL_PLANE_FOUNDATION->CVF_LEARNING_PLANE_FOUNDATION",
+    "CVF_ECO_v1.4_RAG_PIPELINE->CVF_CONTROL_PLANE_FOUNDATION",
+    "CVF_EXECUTION_PLANE_FOUNDATION->CVF_CONTROL_PLANE_FOUNDATION",
+    "CVF_EXECUTION_PLANE_FOUNDATION->CVF_LEARNING_PLANE_FOUNDATION",
+    "CVF_EXECUTION_PLANE_FOUNDATION->CVF_MODEL_GATEWAY",
+    "CVF_LEARNING_PLANE_FOUNDATION->CVF_CONTROL_PLANE_FOUNDATION",
+    "CVF_MODEL_GATEWAY->CVF_CONTROL_PLANE_FOUNDATION"
+   ]
+  }
+ }
+}

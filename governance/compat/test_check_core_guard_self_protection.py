@@ -68,3 +68,10 @@ def test_archive_handoff_cannot_authorize_session_sync_protected_paths(monkeypat
 
     assert not report["compliant"]
     assert report["authorizationDocs"] == []
+
+
+def test_local_git_hooks_are_protected() -> None:
+    for path in (".githooks/pre-commit", ".githooks/pre-push", ".githooks/pre-merge-commit", ".githooks\post-commit"):
+        assert MODULE._is_protected(path), path
+    for path in ("docs/.githooks/pre-commit", "githooks/pre-commit", ".github/workflows/cvf-static-ci.yml"):
+        assert not MODULE._is_protected(path), path

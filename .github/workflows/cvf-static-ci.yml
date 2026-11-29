@@ -30,6 +30,19 @@ jobs:
         with:
           python-version: "3.11"
 
+      - name: Frozen folder edit check (range)
+        run: |
+          base="$BASE_SHA"
+          if ! git rev-parse --verify -q "${base}^{commit}" >/dev/null 2>&1; then
+            base="$(git merge-base origin/main "$HEAD_SHA" 2>/dev/null || true)"
+          fi
+          if [ -z "$base" ] || [ "$base" = "$(git rev-parse "$HEAD_SHA")" ]; then
+            echo "frozen folder check: no usable base, checking everything since the checker was introduced"
+            PYTHONUTF8=1 python governance/compat/check_frozen_folder_edits.py --since-introduction --head "$HEAD_SHA"
+          else
+            PYTHONUTF8=1 python governance/compat/check_frozen_folder_edits.py --base "$base" --head "$HEAD_SHA"
+          fi
+
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:

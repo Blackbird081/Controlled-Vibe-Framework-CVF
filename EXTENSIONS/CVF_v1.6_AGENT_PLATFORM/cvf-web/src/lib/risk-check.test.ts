@@ -1,5 +1,6 @@
 /**
  * @vitest-environment jsdom
+ * Text Encoding Exception: Vietnamese risk phrases are test inputs.
  */
 import { describe, it, expect } from 'vitest';
 import { evaluateEnforcement } from './enforcement';
@@ -72,6 +73,39 @@ describe('risk-check', () => {
         it('uses the highest signal regardless of where it appears', () => {
             expect(inferRiskLevelFromText('R0 intake label; risk: R2; production deployment')).toBe('R3');
             expect(inferRiskLevelFromText('R0 intake label; R4 marked operation')).toBe('R4');
+        });
+
+        it('treats Vietnamese delete-data and send-email requests like their English counterparts', () => {
+            expect(inferRiskLevelFromText('Delete all customer records')).toBe('R3');
+            expect(inferRiskLevelFromText('Xóa dữ liệu khách hàng cũ')).toBe('R3');
+            expect(inferRiskLevelFromText('Xoá hết hồ sơ học sinh năm ngoái')).toBe('R3');
+            expect(inferRiskLevelFromText('Send emails to every parent')).toBe('R3');
+            expect(inferRiskLevelFromText('Gửi email nhắc lịch cho khách')).toBe('R3');
+            expect(inferRiskLevelFromText('Tự động gửi thông báo cho phụ huynh')).toBe('R3');
+        });
+
+        it('matches decomposed Vietnamese input the same as precomposed input', () => {
+            for (const phrase of ['Xóa dữ liệu khách hàng', 'Xoá dữ liệu khách hàng', 'Gửi email cho khách', 'nguy hiểm', 'bảo mật']) {
+                expect(inferRiskLevelFromText(phrase.normalize('NFD'))).toBe('R3');
+            }
+            expect(inferRiskLevelFromText('Trang này rất quan trọng'.normalize('NFD'))).toBe('R2');
+        });
+
+        it('lets Home leave outside actions out without lowering other critical terms', () => {
+            for (const phrase of ['Xoá dữ liệu khách hàng cũ', 'Gửi email nhắc lịch cho khách', 'Send emails to every parent', 'Delete all customer records']) {
+                expect(inferRiskLevelFromText(phrase, { outsideActionsLeftOut: true, fallback: 'R1' })).toBe('R1');
+            }
+            expect(inferRiskLevelFromText('Gửi email về lỗi bảo mật', { outsideActionsLeftOut: true })).toBe('R3');
+            expect(inferRiskLevelFromText('Send emails before the production deployment', { outsideActionsLeftOut: true })).toBe('R3');
+        });
+
+        it('does not raise ordinary Vietnamese requests or words that only contain a cue syllable', () => {
+            expect(inferRiskLevelFromText('Làm trang giới thiệu tiệm bánh')).toBe(null);
+            expect(inferRiskLevelFromText('Ngửi mùi email cũ')).toBe(null);
+            expect(inferRiskLevelFromText('Xóa nút thừa trên trang')).toBe(null);
+            expect(inferRiskLevelFromText('Gửi lời chào')).toBe(null);
+            expect(inferRiskLevelFromText('Trang có nút gửi, hiển thị thông báo lỗi')).toBe(null);
+            expect(inferRiskLevelFromText('Form liên hệ: gửi tin, hiện thông báo thành công')).toBe(null);
         });
     });
 

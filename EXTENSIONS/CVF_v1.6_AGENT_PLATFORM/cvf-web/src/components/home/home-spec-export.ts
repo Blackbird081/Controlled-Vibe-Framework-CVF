@@ -2,7 +2,7 @@
 import { generateSpec } from '@/components/SpecExport';
 import { getHomeExportTemplate, getHomeOutcomeAuthority, getLegacyHomeSpecFields, type HomeSpecLocale } from '@/lib/home-spec-jev-catalog';
 import { getHomeCommonQuestions, isHomeCommonQuestion } from '@/lib/home-spec-common-questions';
-import { inferRiskLevelFromText } from '@/lib/risk-check';
+import { inferRiskLevelFromText, matchesOutsideAction } from '@/lib/risk-check';
 import type { Template } from '@/types';
 import { collectHomeOpenQuestions, dedupeHomeOpenQuestions } from './home-spec-open-questions';
 import { hasOutsideEffectCue } from '@/lib/home-spec-outside-effect-cues';
@@ -29,6 +29,8 @@ export function prepareHomeSpec(
     const riskLevel = inferRiskLevelFromText(riskInputs, {
         floor: authority?.riskLevel,
         fallback: template.id === 'home-general' ? 'R1' : 'R3',
+        // An outside action is left out of the first preview below; it does not withhold the local part.
+        outsideActionsLeftOut: template.id === 'home-general',
     }) ?? 'R3';
     const flagged = homeSpecExternalRequest(userText, Object.values(enteredValues).join(' ')) !== null;
     // The first-preview permission is narrower than the displayed level: generic path only (a matched template's
@@ -37,7 +39,8 @@ export function prepareHomeSpec(
     const userTexts = [userText, context, ...Object.values(enteredValues), ...Object.values(coverageValues),
         ...(readable?.sections.map(section => section.value) ?? []), readable?.references ?? ''];
     const firstPreview = (riskLevel === 'R0' || riskLevel === 'R1') && !flagged && template.id === 'home-general';
-    const outsidePart = firstPreview && hasOutsideEffectCue(...userTexts);
+    // Every action that did not raise the level above is marked as left out, whether or not the cue list knows it.
+    const outsidePart = firstPreview && (matchesOutsideAction(riskInputs) || hasOutsideEffectCue(...userTexts));
     const certifiedBoundaries = authority ? [
         '### Certified Outcome Boundaries',
         ...authority.packs.map(({ id, risk, authorityScope, executionBoundary }) => [

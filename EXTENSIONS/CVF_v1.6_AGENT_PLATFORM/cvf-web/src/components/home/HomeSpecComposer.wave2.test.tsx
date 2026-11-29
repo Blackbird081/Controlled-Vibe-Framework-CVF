@@ -70,11 +70,19 @@ describe('C. risk fallback', () => {
 
     it.each([
         'Help me deploy the page to production',
-        'Please send an email reminder every Monday',
-        'Delete data older than a year from the files',
         'Kiểm tra bảo mật cho trang này',
     ])('stays R3 for a keyword request: %s', request => {
         expect(risk(packetFor(request))).toBe('R3');
+    });
+
+    // Outside actions are left out of the first preview (section D2) rather than raising the whole request.
+    it.each([
+        'Please send an email reminder every Monday',
+        'Delete data older than a year from the files',
+        'Gửi email nhắc lịch mỗi thứ Hai',
+        'Xoá dữ liệu cũ hơn một năm',
+    ])('keeps R1 on the generic path for an outside action that is left out: %s', request => {
+        expect(risk(packetFor(request))).toBe('R1');
     });
 
     it('keeps R2 for an elevated keyword and an explicit R2 marker', () => {
@@ -144,6 +152,11 @@ describe('D2. an outside effect is left out, not the whole preview', () => {
         'xoá dữ liệu cũ',
         'xoá dữ liệu cũ'.normalize('NFD'),
         'xóa dữ liệu cũ'.normalize('NFD'),
+        'xóa dữ liệu cũ',
+        'Xoá hết hồ sơ học sinh năm ngoái',
+        'Send emails to every parent',
+        'Delete all customer records',
+        'Purge old records',
         'gui tin nhan nhac hoc phi',
         'Chia sẻ trang này với cả lớp',
         'Mình cần đăng bài lên fanpage',
@@ -165,8 +178,9 @@ describe('D2. an outside effect is left out, not the whole preview', () => {
         expect(readable).toContain('Bản đầu chỉ làm phần chạy trên máy của bạn');
     });
 
-    // 'xóa dữ liệu' (precomposed) is a critical phrase in risk-check.ts; other spellings stay R1 there (pre-existing).
-    it.each(['Cập nhật khoá API của tôi', 'xóa dữ liệu cũ'])('still withholds the whole preview when the risk check raises the level: %s', request => {
+    // Delete-data and send-email actions are left out of the preview in both languages (risk-check.ts
+    // `outsideActionsLeftOut`); other risk terms still raise the level and withhold the whole preview.
+    it.each(['Cập nhật khoá API của tôi', 'Deploy this to production'])('still withholds the whole preview when the risk check raises the level: %s', request => {
         const packet = packetFor(request, 'vi');
         expect(packet).not.toContain(firstPreviewMarker);
         expect(packet).toContain('**First local preview is NOT granted by this packet.**');

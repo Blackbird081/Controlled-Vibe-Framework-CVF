@@ -1232,3 +1232,45 @@ CVF records SOT3 as a bounded contract-to-runtime architecture owner:
 - `ARCHITECTURE.md`
 - `CVF_ECOSYSTEM_ARCHITECTURE.md`
 - `docs/reference/CVF_ARCHITECTURE_MAP.md`
+
+---
+
+## ADR-055: Frozen Layers Are Blocked By Machine Check And Local Git Hooks Are Protected Guard Surfaces
+
+### Status
+ACCEPTED - 2026-11-29
+
+### Context
+The frozen layers `v1.0/`, `v1.1/` and `ECOSYSTEM/doctrine/` were frozen by
+rule only. No machine check stopped a commit that edited them, and one such
+edit landed on 2026-10-26 (`52bbfe62f`). The local git hooks that run the
+blocking checks were not protected, so a hook call could be removed without
+any authorization.
+
+### Decision
+- `governance/compat/check_frozen_folder_edits.py` blocks any change under
+  the frozen layers on commit, merge, push and in the static CI workflow.
+  Commit `52bbfe62f` is the single accepted historical exception. A newly
+  added review or baseline doc with a frozen-folder authorization block is
+  the only way to admit a new frozen change.
+- Files under `.githooks/` are protected paths of the core guard
+  self-protection control (GC-049). Editing or removing a hook call needs the
+  same authorization doc as any other protected guard surface.
+- History older than the commit that first added the checker is not scanned
+  again.
+
+### Consequences
+- A frozen-layer edit fails locally and in public CI unless it carries its own
+  authorization doc.
+- `--no-verify` still skips local hooks. Public CI is the check that a
+  workstation cannot skip. Private CI does not run while the Provenance
+  account has a billing error.
+- Every future hook edit needs an authorization doc. That is the intended
+  cost.
+
+### Owners
+- `governance/compat/check_frozen_folder_edits.py`
+- `governance/compat/check_core_guard_self_protection.py`
+- `governance/toolkit/05_OPERATION/CVF_CORE_GUARD_SELF_PROTECTION_GUARD.md`
+- `.githooks/pre-commit`, `.githooks/pre-merge-commit`, `.githooks/pre-push`
+- `.github/workflows/cvf-static-ci.yml`

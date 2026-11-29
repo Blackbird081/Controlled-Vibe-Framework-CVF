@@ -554,3 +554,17 @@ materially reduced in the same batch before closure.
 Text Encoding Exception: pre-existing non-ASCII text preserved unchanged; the QTDM-01 migration edited only the ASCII deprecated model identifier.
 
 - [CVF_WORKFLOW_ORCHESTRATION_GUARD.md](../governance/toolkit/05_OPERATION/CVF_WORKFLOW_ORCHESTRATION_GUARD.md)
+
+---
+
+## XX. FROZEN LAYERS AND PROTECTED LOCAL HOOKS
+
+Canonical owners:
+
+- `governance/compat/check_frozen_folder_edits.py`
+- `governance/toolkit/05_OPERATION/CVF_CORE_GUARD_SELF_PROTECTION_GUARD.md`
+- `docs/CVF_ARCHITECTURE_DECISIONS.md` (ADR-055)
+
+Changes under `v1.0/`, `v1.1/` and `ECOSYSTEM/doctrine/` are blocked on
+commit, merge, push and in CI. Files under `.githooks/` are protected guard
+surfaces, so changing a hook needs an authorization doc.

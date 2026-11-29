@@ -1,10 +1,15 @@
 #!/usr/bin/env python3
+# Text Encoding Exception: Vietnamese claim verbs and guardrail words are matched literally.
 """Check external provider skill usage trace blocks in changed CVF artifacts.
 
 The checker is intentionally narrow. It does not inspect provider-owned
 runtime behavior. It only requires a trace block when a changed governed
 artifact claims that an agent used, invoked, called, ran, or executed an
-external/provider-owned skill and consumed that result in CVF.
+external/provider-owned skill, plugin or connector and consumed that result in
+CVF. The structured trace block is the declaration; claim detection is only a
+backstop. It reads whole paragraphs (wrapped lines joined, code fences
+skipped), one clause at a time, and a guardrail word suppresses a claim only
+when it comes before the claim verb in the same clause.
 """
 
 from __future__ import annotations
@@ -35,12 +40,36 @@ ARCHIVE_MARKER = "/archive/"
 TRACE_HEADING = "## External Provider Skill Usage Trace"
 NEXT_HEADING_RE = re.compile(r"^##\s+", re.MULTILINE)
 
+SURFACE = r"(?:skills?|plugins?|connectors?)"
+CVF_OWNED = r"(?i:CVF|ASSF|Web)\b"
+# A named surface: a capitalized name, a hyphenated, namespaced or $ id, or a
+# `code` id right before the surface noun ("Accounting Skill", "openai-docs
+# skill", "anthropic-skills:xlsx skill"). Plain words ("a different skill",
+# "the upstream skill") are not names, and CVF-owned surfaces (CVF, ASSF, Web,
+# any case) are not provider-owned.
+NAMED_SURFACE = (
+    rf"(?!{CVF_OWNED})"
+    r"(?-i:[A-Z][A-Za-z0-9_-]+|\$[a-z][a-z0-9_-]+|"
+    r"[a-z0-9-]+:[a-z0-9_-]+|[a-z0-9]+(?:-[a-z0-9]+)+|`[^`]+`)"
+    rf"\s+{SURFACE}"
+)
+CLAIM_VERB_RE = re.compile(
+    r"\b(?:used|invoked|called|ran|executed)\b|\bđã\s+(?:dùng|sử\s+dụng|gọi|chạy)\b",
+    re.IGNORECASE,
+)
+
 USAGE_PATTERNS = (
     re.compile(
         r"\b(?:used|invoked|called|ran|executed)\b.{0,80}"
-        r"\b(?:external\s+provider\s+skill|provider-owned\s+skill|"
-        r"provider\s+skill|codex\s+skill|claude\s+skill|gemini\s+skill|"
-        r"\$?[a-z][a-z0-9_-]{2,}\s+skill)\b",
+        rf"(?:\b(?:external\s+provider\s+{SURFACE}|provider-owned\s+{SURFACE}|"
+        rf"provider\s+{SURFACE}|(?:codex|claude|gemini|openai|chatgpt)\s+{SURFACE})|"
+        rf"(?<![\w$`]){NAMED_SURFACE})\b",
+        re.IGNORECASE,
+    ),
+    re.compile(
+        r"\bđã\s+(?:dùng|sử\s+dụng|gọi|chạy)\b.{0,80}"
+        r"\b(?:skills?|plugins?|connectors?|kỹ\s+năng)\b"
+        rf"(?!\s+(?:của\s+)?{CVF_OWNED})",
         re.IGNORECASE,
     ),
     re.compile(
@@ -54,25 +83,20 @@ USAGE_PATTERNS = (
     ),
 )
 
-GUARDRAIL_MARKERS = (
-    "must",
-    "should",
-    "when ",
-    "if ",
-    "do not",
-    "does not",
-    "must not",
-    "no provider skill",
-    "not used",
-    "not use",
-    "without",
-    "forbid",
-    "guard",
-    "checker",
-    "trigger",
-    "example",
-    "template",
+# A guardrail word suppresses a claim only when it comes before the claim verb
+# in the same clause ("Agents must record when they used ..."), so a rule or a
+# description of this checker is not a claim, while "Used X skill; output
+# should be reviewed" still is.
+GUARDRAIL_RE = re.compile(
+    r"\b(?:must|should|when|if|not|no|nobody|none|never|without|"
+    r"forbid(?:s|den)?|guards?|guardrails?|checkers?|triggers?|examples?|templates?|"
+    r"không|chưa|nếu|khi|phải|cần|nên|cấm|ví\s+dụ|mẫu)\b",
+    re.IGNORECASE,
 )
+BLOCK_START_RE = re.compile(r"^(?:#|\||[-*+>]\s|\d+[.)]\s)")
+CLAUSE_SPLIT_RE = re.compile(r"(?<=[.!?])\s+|;\s*")
+# Abbreviations end with a period but do not end a clause.
+ABBREVIATION_RE = re.compile(r"\b(?:e\.g|i\.e|etc|vs|cf)\.", re.IGNORECASE)
 
 REQUIRED_ROWS = (
     "Usage disposition",
@@ -120,11 +144,45 @@ def _default_base() -> str:
     return "HEAD"
 
 
+def _worktree_files() -> list[str]:
+    """Staged, unstaged and untracked paths, so the pre-commit run sees them.
+
+    NUL-separated output with quotepath off keeps spaces, non-ASCII names and
+    renames intact. A rename record is followed by its old path, which is
+    skipped.
+    """
+    code, stdout, stderr = _run_git(
+        ["-c", "core.quotepath=false", "status", "--porcelain=v1", "-z", "--untracked-files=all"]
+    )
+    if code != 0:
+        raise RuntimeError(stderr.strip() or "git status failed")
+    paths: list[str] = []
+    records = stdout.split("\0")
+    index = 0
+    while index < len(records):
+        record = records[index]
+        index += 1
+        if len(record) < 4:
+            continue
+        status, path = record[:2], record[3:]
+        if "R" in status or "C" in status:
+            index += 1
+        paths.append(path.replace("\\", "/"))
+    return paths
+
+
 def changed_files(base: str, head: str) -> list[str]:
-    code, stdout, stderr = _run_git(["diff", "--name-only", "--diff-filter=ACMR", base, head])
+    code, stdout, stderr = _run_git(
+        ["-c", "core.quotepath=false", "diff", "--name-only", "-z", "--diff-filter=ACMR", base, head]
+    )
     if code != 0:
         raise RuntimeError(stderr.strip() or f"git diff failed for {base}..{head}")
-    return [line.strip().replace("\\", "/") for line in stdout.splitlines() if line.strip()]
+    paths = [item.replace("\\", "/") for item in stdout.split("\0") if item.strip()]
+    if head == "HEAD":
+        # The local hooks call this with --base HEAD --head HEAD; without the
+        # worktree paths that range is empty and nothing would be checked.
+        paths.extend(_worktree_files())
+    return sorted(set(paths))
 
 
 def is_applicable_path(path: str) -> bool:
@@ -136,18 +194,54 @@ def is_applicable_path(path: str) -> bool:
     return normalized.startswith(APPLICABLE_PREFIXES)
 
 
-def _is_guardrail_line(line: str) -> bool:
-    lowered = line.lower()
-    return any(marker in lowered for marker in GUARDRAIL_MARKERS)
+def _logical_lines(text: str) -> list[str]:
+    """Join wrapped lines of a paragraph or list item; drop fenced code."""
+    units: list[str] = []
+    current: list[str] = []
+    in_fence = False
+    for raw_line in text.splitlines():
+        line = raw_line.strip()
+        if line.startswith(("```", "~~~")):
+            in_fence = not in_fence
+            if current:
+                units.append(" ".join(current))
+                current = []
+            continue
+        if in_fence:
+            continue
+        if not line:
+            if current:
+                units.append(" ".join(current))
+                current = []
+            continue
+        if BLOCK_START_RE.match(line) and current:
+            units.append(" ".join(current))
+            current = []
+        current.append(line)
+    if current:
+        units.append(" ".join(current))
+    return units
+
+
+def _clause_has_claim(clause: str) -> bool:
+    for pattern in USAGE_PATTERNS:
+        match = pattern.search(clause)
+        if not match:
+            continue
+        verb = CLAIM_VERB_RE.search(clause, match.start(), match.end())
+        verb_start = verb.start() if verb else match.start()
+        if GUARDRAIL_RE.search(clause[:verb_start]):
+            continue
+        return True
+    return False
 
 
 def has_provider_skill_usage_claim(text: str) -> bool:
-    for raw_line in text.splitlines():
-        line = raw_line.strip()
-        if not line or _is_guardrail_line(line):
-            continue
-        if any(pattern.search(line) for pattern in USAGE_PATTERNS):
-            return True
+    for unit in _logical_lines(text):
+        protected = ABBREVIATION_RE.sub(lambda match: match.group(0)[:-1] + "․", unit)
+        for clause in CLAUSE_SPLIT_RE.split(protected):
+            if clause.strip() and _clause_has_claim(clause):
+                return True
     return False
 
 

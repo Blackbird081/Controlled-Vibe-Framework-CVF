@@ -46,7 +46,7 @@
         },
         {
           "path": "docs/CVF_CORE_KNOWLEDGE_BASE.md",
-          "sha256": "d38bcff2246a23a9d80d3e6f4fafa6500d1a5d453052351893de221ae4445906",
+          "sha256": "c282cc19b865ef5a177ed20e8b392dc077922ef3747370879a11af8869ff6c09",
           "evidenceRole": "non-doctrine module-map narration (5 Layers version stack)",
           "provenanceSha256": "958d7cc35ffb4d12cae8f30ad25a58ea1efae2e426ec9f194d05e5a8a4303989",
           "publicDisposition": "PUBLIC_SOURCE_ONLY_NOT_INVOCATION_PROOF"

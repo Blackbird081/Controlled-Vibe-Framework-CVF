@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg viewBox="0 0 840 484" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="home-precheck-light-title home-precheck-light-desc" id="home-precheck-light-root">
+        <title id="home-precheck-light-title">Home pre-check: will CVF act outside the site?</title>
+        <desc id="home-precheck-light-desc">Home checks whether a task asks CVF to act outside the site: an ordinary drafting request becomes a specification, while a request to send something stops with a message and two options.</desc>
+        <defs>
+      <style>#home-precheck-light-root { --color-paper: #f6f7fb;
+      --color-ink: #14161f;
+      --color-muted: #4a5468;
+      --color-accent: #5b5cf6;
+      --font-sans: 'DM Sans', 'Inter', system-ui, 'Segoe UI', sans-serif;
+      --font-mono: 'DM Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace; }
+      #home-precheck-light-root { font-family: var(--font-sans); color: var(--color-ink); }
+      #home-precheck-light-root .diagram-container { width: 100%; overflow-x: auto; }
+      @media print {
+#home-precheck-light-root .diagram-container { overflow-x: visible; }
+}</style><marker id="home-precheck-light-home-precheck-light-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#4a5468"/></marker><marker id="home-precheck-light-home-precheck-light-arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#5b5cf6"/></marker><marker id="home-precheck-light-home-precheck-light-arrow-success" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#059669"/></marker></defs>
+        <rect width="100%" height="100%" fill="#f6f7fb"/>
+        <path d="M340,64 V96" fill="none" stroke="#4a5468" stroke-width="1.2" marker-end="url(#home-precheck-light-home-precheck-light-arrow)"/>
+        <path d="M220,140 H152 Q144,140 144,148 V228" fill="none" stroke="#4a5468" stroke-width="1.2" marker-end="url(#home-precheck-light-home-precheck-light-arrow)"/>
+        <path d="M460,140 H602 Q610,140 610,148 V228" fill="none" stroke="#4a5468" stroke-width="1.2" marker-end="url(#home-precheck-light-home-precheck-light-arrow)"/>
+        <path d="M512,312 V356" fill="none" stroke="#4a5468" stroke-width="1.2" marker-end="url(#home-precheck-light-home-precheck-light-arrow)"/>
+        <path d="M708,312 V356" fill="none" stroke="#4a5468" stroke-width="1.2" marker-end="url(#home-precheck-light-home-precheck-light-arrow)"/>
+        <rect x="172" y="122" width="24" height="12" rx="2" fill="#f6f7fb"/>
+        <text x="184" y="131" fill="#5b6578" font-size="8" font-family="'DM Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace" text-anchor="middle" letter-spacing="0.06em">NO</text>
+        <rect x="518" y="122" width="28" height="12" rx="2" fill="#f6f7fb"/>
+        <text x="532" y="131" fill="#5b6578" font-size="8" font-family="'DM Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace" text-anchor="middle" letter-spacing="0.06em">YES</text>
+        <rect x="220" y="24" width="240" height="40" rx="20" fill="#f6f7fb"/>
+        <rect x="220" y="24" width="240" height="40" rx="20" fill="#ffffff" stroke="#7b8498" stroke-width="1"/>
+        <text x="340" y="48" fill="#14161f" font-size="12" font-weight="600" font-family="'DM Sans', 'Inter', system-ui, 'Segoe UI', sans-serif" text-anchor="middle">You describe a task on Home</text>
+        <polygon points="340,96 460,140 340,184 220,140" fill="#f6f7fb"/>
+        <polygon points="340,96 460,140 340,184 220,140" fill="#5b5cf6" stroke="#5b5cf6" stroke-width="1" fill-opacity="0.10"/>
+        <text x="340" y="136" fill="#4546d8" font-size="12" font-weight="600" font-family="'DM Sans', 'Inter', system-ui, 'Segoe UI', sans-serif" text-anchor="middle">Asks CVF to act</text>
+        <text x="340" y="152" fill="#4546d8" font-size="12" font-weight="600" font-family="'DM Sans', 'Inter', system-ui, 'Segoe UI', sans-serif" text-anchor="middle">outside the site?</text>
+        <rect x="24" y="228" width="240" height="76" rx="6" fill="#f6f7fb"/>
+        <rect x="24" y="228" width="240" height="76" rx="6" fill="#059669" stroke="#059669" stroke-width="1" fill-opacity="0.10"/>
+        <text x="144" y="252" fill="#14161f" font-size="12" font-weight="600" font-family="'DM Sans', 'Inter', system-ui, 'Segoe UI', sans-serif" text-anchor="middle">Home builds a specification</text>
+        <text x="144" y="272" fill="#4a5468" font-size="9" font-weight="400" font-family="'DM Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace" text-anchor="middle">ordinary drafting</text>
+        <text x="144" y="288" fill="#4a5468" font-size="9" font-weight="400" font-family="'DM Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace" text-anchor="middle">e.g. "Write an email to the suppliers"</text>
+        <rect x="420" y="228" width="380" height="84" rx="6" fill="#f6f7fb"/>
+        <rect x="420" y="228" width="380" height="84" rx="6" fill="#b45309" stroke="#b45309" stroke-width="1" fill-opacity="0.10"/>
+        <text x="610" y="252" fill="#14161f" font-size="12" font-weight="600" font-family="'DM Sans', 'Inter', system-ui, 'Segoe UI', sans-serif" text-anchor="middle">Home stops</text>
+        <text x="610" y="272" fill="#4a5468" font-size="9" font-weight="400" font-family="'DM Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace" text-anchor="middle">e.g. "Please send an email to the suppliers"</text>
+        <text x="610" y="288" fill="#4a5468" font-size="9" font-weight="400" font-family="'DM Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace" text-anchor="middle">shows "CVF cannot take actions outside this site"</text>
+        <rect x="420" y="356" width="184" height="60" rx="6" fill="#f6f7fb"/>
+        <rect x="420" y="356" width="184" height="60" rx="6" fill="#ffffff" stroke="#7b8498" stroke-width="1"/>
+        <text x="512" y="382" fill="#14161f" font-size="12" font-weight="600" font-family="'DM Sans', 'Inter', system-ui, 'Segoe UI', sans-serif" text-anchor="middle">Make a checklist</text>
+        <text x="512" y="398" fill="#4a5468" font-size="9" font-weight="400" font-family="'DM Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace" text-anchor="middle">to do it yourself</text>
+        <rect x="616" y="356" width="184" height="60" rx="6" fill="#f6f7fb"/>
+        <rect x="616" y="356" width="184" height="60" rx="6" fill="#ffffff" stroke="#7b8498" stroke-width="1"/>
+        <text x="708" y="376" fill="#14161f" font-size="12" font-weight="600" font-family="'DM Sans', 'Inter', system-ui, 'Segoe UI', sans-serif" text-anchor="middle">Continue with</text>
+        <text x="708" y="392" fill="#4a5468" font-size="9" font-weight="400" font-family="'DM Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace" text-anchor="middle">"I only want to write a</text>
+        <text x="708" y="404" fill="#4a5468" font-size="9" font-weight="400" font-family="'DM Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace" text-anchor="middle">specification for this task"</text>
+        <text x="420" y="444" fill="#4a5468" font-size="11" font-weight="400" font-family="'DM Sans', 'Inter', system-ui, 'Segoe UI', sans-serif" text-anchor="start">The exported specification rates such a</text>
+        <text x="420" y="460" fill="#4a5468" font-size="11" font-weight="400" font-family="'DM Sans', 'Inter', system-ui, 'Segoe UI', sans-serif" text-anchor="start">request risk level R3.</text>
+      </svg>

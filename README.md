@@ -66,10 +66,19 @@ Requirements, what success looks like and a worked example are in
 | AI agent | [AGENTS.md](AGENTS.md) |
 | Maintainer | [Project reference](docs/guides/CVF_PROJECT_REFERENCE.md): providers, lifecycle, modules, governance rules, history |
 
-The guard registry is in the [Core Knowledge Base](docs/CVF_CORE_KNOWLEDGE_BASE.md)
-and the [Operation Guard Toolkit](governance/toolkit/05_OPERATION/). New governed
-Markdown files follow `GC-045`, checked by the
-[Markdown Structural Completeness Guard](governance/toolkit/05_OPERATION/CVF_MARKDOWN_STRUCTURAL_COMPLETENESS_GUARD.md).
+For maintainers: the guard registry is in the
+[Core Knowledge Base](docs/CVF_CORE_KNOWLEDGE_BASE.md) and the
+[Operation Guard Toolkit](governance/toolkit/05_OPERATION/). Guards named by the
+checkers:
+[Governed Artifact Authoring](governance/toolkit/05_OPERATION/CVF_GOVERNED_ARTIFACT_AUTHORING_GUARD.md),
+[Knowledge Absorption Priority](governance/toolkit/05_OPERATION/CVF_KNOWLEDGE_ABSORPTION_PRIORITY_GUARD.md),
+[Template Skill Standard](governance/toolkit/05_OPERATION/CVF_TEMPLATE_SKILL_STANDARD_GUARD.md),
+[Canon Summary Evidence Separation](governance/toolkit/05_OPERATION/CVF_CANON_SUMMARY_EVIDENCE_SEPARATION_GUARD.md)
+and `GC-045`
+[Markdown Structural Completeness](governance/toolkit/05_OPERATION/CVF_MARKDOWN_STRUCTURAL_COMPLETENESS_GUARD.md).
+Release records: [Release Manifest](docs/reference/CVF_RELEASE_MANIFEST.md),
+[Module Inventory](docs/reference/CVF_MODULE_INVENTORY.md) and
+[Versioning Policy](docs/VERSIONING.md).
 
 ## License
 

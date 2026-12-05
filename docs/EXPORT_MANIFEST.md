@@ -47,7 +47,7 @@ Structural review: PUBLIC_PROJECTION_STRUCTURE_REVIEWED; one changed root file, 
 Validation: All nine content files are byte-identical to the stated private source commit. Every relative link in the three documents resolves in this repository. The private pre-commit governance chain (92 checks) passed on the source commit. An independent review found that a Home example and two catalog and deploy-guide citations described private-only content; they were removed before this export.
 
 ```public-change-evidence-json
-{"schemaVersion":"cvf.publicChangeEvidence.v1","publicBase":"5e31218cb0942839d075a324f8696e84b004d7ee","sourceCommit":"a57292b392bf41eea01ad75c6c06c7f8024a2256","changedPaths":["README.md","START_HERE.md","docs/assets/readme/lifecycle-dark.svg","docs/assets/readme/lifecycle-light.svg","docs/assets/readme/where-cvf-sits-dark.svg","docs/assets/readme/where-cvf-sits-light.svg","docs/assets/readme/workspace-layout-dark.svg","docs/assets/readme/workspace-layout-light.svg","docs/guides/CVF_PROJECT_REFERENCE.md"],"claimBoundary":"PUBLIC_CHANGE_TRACEABILITY_NOT_PRIVATE_CLOSURE"}
+{"schemaVersion":"cvf.publicChangeEvidence.v1","publicBase":"5e31218cb0942839d075a324f8696e84b004d7ee","sourceCommit":"46cfe1c982ba381dc483e1fa2de327e992fe37a8","changedPaths":["README.md","START_HERE.md","docs/assets/readme/lifecycle-dark.svg","docs/assets/readme/lifecycle-light.svg","docs/assets/readme/where-cvf-sits-dark.svg","docs/assets/readme/where-cvf-sits-light.svg","docs/assets/readme/workspace-layout-dark.svg","docs/assets/readme/workspace-layout-light.svg","docs/guides/CVF_PROJECT_REFERENCE.md"],"claimBoundary":"PUBLIC_CHANGE_TRACEABILITY_NOT_PRIVATE_CLOSURE"}
 ```
 
 ## Historical Export Binding

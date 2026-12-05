@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useRef } from 'react';
 
 type Lang = 'vi' | 'en';
 
@@ -152,6 +152,7 @@ export const WORKFLOW_TEMPLATES = {
 export function useMultiAgentWorkflow() {
     const [workflow, setWorkflow] = useState<Workflow | null>(null);
     const [isRunning, setIsRunning] = useState(false);
+    const taskCounter = useRef(0);
 
     const createWorkflow = useCallback((
         templateKey: keyof typeof WORKFLOW_TEMPLATES,
@@ -171,11 +172,13 @@ export function useMultiAgentWorkflow() {
         return newWorkflow;
     }, []);
 
-    const addTask = useCallback((agentId: string, input: string) => {
-        if (!workflow) return;
-
+    // Callers add tasks right after createWorkflow in the same tick, before a re-render, so this must
+    // not read `workflow` from its closure: the state updater appends to whatever workflow is current.
+    // With no workflow the returned task is not stored anywhere; create the workflow first.
+    const addTask = useCallback((agentId: string, input: string): AgentTask => {
+        taskCounter.current += 1;
         const newTask: AgentTask = {
-            id: `task_${Date.now()}`,
+            id: `task_${Date.now()}_${taskCounter.current}`,
             agentId,
             input,
             status: 'pending',
@@ -187,7 +190,7 @@ export function useMultiAgentWorkflow() {
         } : null);
 
         return newTask;
-    }, [workflow]);
+    }, []);
 
     const updateTaskStatus = useCallback((
         taskId: string,

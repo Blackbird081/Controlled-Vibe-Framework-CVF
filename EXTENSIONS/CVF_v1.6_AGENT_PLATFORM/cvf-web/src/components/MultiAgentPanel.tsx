@@ -8,7 +8,8 @@ import {
     WorkflowProgress,
     WORKFLOW_TEMPLATES,
     AGENTS,
-    Agent
+    Agent,
+    AgentTask,
 } from '@/lib/multi-agent';
 import { createAIProvider } from '@/lib/ai-providers';
 import { useSettings } from './Settings';
@@ -263,6 +264,51 @@ ${directive.handoff}
             return;
         }
 
+        const mode = settings.preferences.defaultExportMode;
+        // Risk is judged once, on what the user typed, before any workflow or provider call. The generated
+        // agent prompts carry fixed role guidance ("critical constraints") and earlier agents' AI text, which
+        // are not user intent; judging them asked a harmless run for R3 approval mid-way, or blocked it.
+        const enforcement = evaluateEnforcement({
+            mode,
+            content: input,
+            budgetOk: checkBudget().ok,
+            cvfPhase: govState.phase,
+            cvfRiskLevel: govState.riskLevel,
+            requiresSkillPreflight: Boolean(govState.toolkitEnabled && govState.phase === 'BUILD'),
+        });
+        logEnforcementDecision({
+            source: 'multi_agent',
+            mode,
+            enforcement,
+            context: {
+                agent: 'workflow',
+                template: templateKey,
+                riskBasis: 'user_request',
+                governance: govState.toolkitEnabled ? {
+                    phase: govState.phase,
+                    role: govState.role,
+                    riskLevel: govState.riskLevel,
+                } : undefined,
+            },
+        });
+
+        if (enforcement.status === 'BLOCK') {
+            setError(enforcement.reasons.join(' | ') || 'Execution blocked by policy');
+            return;
+        }
+        if (enforcement.status === 'CLARIFY') {
+            setError(ui.errorClarify);
+            return;
+        }
+        if (enforcement.status === 'NEEDS_APPROVAL') {
+            const prompt = `${ui.riskPrompt} (${enforcement.riskGate?.riskLevel || ''})`;
+            const approved = typeof window === 'undefined' ? true : window.confirm(prompt);
+            if (!approved) {
+                setError(ui.errorRiskStopped);
+                return;
+            }
+        }
+
         setError(null);
         setOutputs({});
         setOutputLog([]);
@@ -270,79 +316,50 @@ ${directive.handoff}
         setWorkflowStatus('running');
         setIsRunning(true);
 
+        const stopRun = (message: string, task?: AgentTask) => {
+            if (task) updateTaskStatus(task.id, 'failed', undefined, message);
+            setError(message);
+            setWorkflowStatus('failed');
+            setIsRunning(false);
+        };
+
         // Execute agents sequentially
         let history: { agentId: string; content: string }[] = [];
 
         for (let i = 0; i < wf.agents.length; i++) {
             const agent = wf.agents[i];
+            let task: AgentTask | undefined;
 
             try {
-                const mode = settings.preferences.defaultExportMode;
                 const agentPrompt = buildAgentPrompt(agent, input, history, mode);
 
-                const enforcement = evaluateEnforcement({
-                    mode,
-                    content: agentPrompt,
-                    budgetOk: checkBudget().ok,
-                    cvfPhase: govState.phase,
-                    cvfRiskLevel: govState.riskLevel,
-                    requiresSkillPreflight: Boolean(govState.toolkitEnabled && govState.phase === 'BUILD'),
-                });
-                logEnforcementDecision({
-                    source: 'multi_agent',
-                    mode,
-                    enforcement,
-                    context: {
-                        agent: agent.role,
-                        workflow: wf.id,
-                        governance: govState.toolkitEnabled ? {
-                            phase: govState.phase,
-                            role: govState.role,
-                            riskLevel: govState.riskLevel,
-                        } : undefined,
-                    },
-                });
-
-                if (enforcement.status === 'BLOCK') {
-                    setError(enforcement.reasons.join(' | ') || 'Execution blocked by policy');
-                    setWorkflowStatus('failed');
-                    setIsRunning(false);
+                // Each agent still stops on an exhausted budget. Content rules are not re-run on earlier agents'
+                // AI text: the user's request was checked above, agents only produce text, and ordinary security
+                // advice ("store secrets in env vars and access them on the server") reads as prohibited content.
+                if (!checkBudget().ok) {
+                    logEnforcementDecision({
+                        source: 'multi_agent',
+                        mode,
+                        enforcement: evaluateEnforcement({
+                            mode, content: input, budgetOk: false, cvfPhase: govState.phase, cvfRiskLevel: govState.riskLevel,
+                            requiresSkillPreflight: Boolean(govState.toolkitEnabled && govState.phase === 'BUILD'),
+                        }),
+                        context: { agent: agent.role, workflow: wf.id, riskBasis: 'user_request' },
+                    });
+                    stopRun('Budget exceeded');
                     return;
-                }
-
-                if (enforcement.status === 'CLARIFY') {
-                    setError(ui.errorClarify);
-                    setWorkflowStatus('failed');
-                    setIsRunning(false);
-                    return;
-                }
-
-                if (enforcement.status === 'NEEDS_APPROVAL') {
-                    const prompt = `${ui.riskPrompt} (${enforcement.riskGate?.riskLevel || ''})`;
-                    const approved = typeof window === 'undefined' ? true : window.confirm(prompt);
-                    if (!approved) {
-                        setError(ui.errorRiskStopped);
-                        setWorkflowStatus('failed');
-                        setIsRunning(false);
-                        return;
-                    }
                 }
 
                 const provider = providerForAgent(agent);
 
-                // Add task
-                const task = addTask(agent.id, agentPrompt);
-                if (!task) continue;
-
-                // Update status to running
+                task = addTask(agent.id, agentPrompt);
                 updateTaskStatus(task.id, 'running');
 
                 const apiKey = settings.providers[provider]?.apiKey;
 
                 if (!apiKey) {
                     updateTaskStatus(task.id, 'failed', undefined, 'No API key configured');
-                    setError(ui.errorNoApiKey);
-                    setIsRunning(false);
+                    stopRun(ui.errorNoApiKey);
                     return;
                 }
 
@@ -376,18 +393,17 @@ ${directive.handoff}
 
             } catch (err) {
                 const errorMsg = err instanceof Error ? err.message : 'Unknown error';
-                setError(`Error with ${agent.name}: ${errorMsg}`);
-                setWorkflowStatus('failed');
-                setIsRunning(false);
+                stopRun(`Error with ${agent.name}: ${errorMsg}`, task);
                 return;
             }
         }
 
         setIsRunning(false);
         setWorkflowStatus('completed');
+        // `outputs` in this closure is the pre-run state; the local history holds this run's results,
+        // and on success its last entry is the last agent's output.
         if (onComplete && wf.agents.length > 0) {
-            const lastAgent = wf.agents[wf.agents.length - 1];
-            onComplete(outputs[lastAgent.id] || '');
+            onComplete(history[history.length - 1]?.content ?? '');
         }
     };
 

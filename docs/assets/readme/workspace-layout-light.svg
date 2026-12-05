@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg viewBox="0 0 840 364" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="workspace-layout-light-title workspace-layout-light-desc" id="workspace-layout-light-root">
+        <title id="workspace-layout-light-title">CVF workspace layout</title>
+        <desc id="workspace-layout-light-desc">A workspace folder holds a hidden pinned copy of CVF and your own project side by side; the doctor script in the copy checks the project, and your own clone is only for maintaining CVF.</desc>
+        <defs>
+      <style>#workspace-layout-light-root { --color-paper: #f6f7fb;
+      --color-ink: #14161f;
+      --color-muted: #4a5468;
+      --color-accent: #5b5cf6;
+      --font-sans: 'DM Sans', 'Inter', system-ui, 'Segoe UI', sans-serif;
+      --font-mono: 'DM Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace; }
+      #workspace-layout-light-root { font-family: var(--font-sans); color: var(--color-ink); }
+      #workspace-layout-light-root .diagram-container { width: 100%; overflow-x: auto; }
+      @media print {
+#workspace-layout-light-root .diagram-container { overflow-x: visible; }
+}</style><marker id="workspace-layout-light-workspace-layout-light-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#4a5468"/></marker><marker id="workspace-layout-light-workspace-layout-light-arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#5b5cf6"/></marker><marker id="workspace-layout-light-workspace-layout-light-arrow-success" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#059669"/></marker></defs>
+        <rect width="100%" height="100%" fill="#f6f7fb"/>
+        <rect x="272" y="32" width="544" height="308" rx="8" fill="#14161f" stroke="#c3c8d6" stroke-width="1" fill-opacity="0.03"/>
+        <rect x="284" y="26" width="160" height="14" rx="2" fill="#f6f7fb"/>
+        <text x="290" y="36" fill="#5b6578" font-size="8" font-family="'DM Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace" letter-spacing="0.14em">WORKSPACE · CVF-WORKSPACE/</text>
+        <path d="M188,168 H272" fill="none" stroke="#4a5468" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#workspace-layout-light-workspace-layout-light-arrow)"/>
+        <path d="M508,144 H588" fill="none" stroke="#5b5cf6" stroke-width="1.2" marker-end="url(#workspace-layout-light-workspace-layout-light-arrow-accent)"/>
+        <path d="M588,200 H508" fill="none" stroke="#4a5468" stroke-width="1.2" marker-end="url(#workspace-layout-light-workspace-layout-light-arrow)"/>
+        <rect x="204" y="150" width="52" height="12" rx="2" fill="#f6f7fb"/>
+        <text x="230" y="159" fill="#5b6578" font-size="8" font-family="'DM Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace" text-anchor="middle" letter-spacing="0.06em">CREATES</text>
+        <rect x="524" y="122" width="48" height="12" rx="2" fill="#f6f7fb"/>
+        <text x="548" y="131" fill="#5b6578" font-size="8" font-family="'DM Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace" text-anchor="middle" letter-spacing="0.06em">CHECKS</text>
+        <rect x="530" y="178" width="36" height="12" rx="2" fill="#f6f7fb"/>
+        <text x="548" y="187" fill="#5b6578" font-size="8" font-family="'DM Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace" text-anchor="middle" letter-spacing="0.06em">PINS</text>
+        <rect x="24" y="120" width="164" height="96" rx="6" fill="#f6f7fb"/>
+        <rect x="24" y="120" width="164" height="96" rx="6" fill="#14161f" stroke="#7b8498" stroke-width="1" stroke-dasharray="4,3" fill-opacity="0.03"/>
+        <text x="106" y="148" fill="#14161f" font-size="12" font-weight="600" font-family="'DM Sans', 'Inter', system-ui, 'Segoe UI', sans-serif" text-anchor="middle">Your own clone</text>
+        <text x="106" y="170" fill="#4a5468" font-size="9" font-weight="400" font-family="'DM Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace" text-anchor="middle">for maintaining CVF,</text>
+        <text x="106" y="184" fill="#4a5468" font-size="9" font-weight="400" font-family="'DM Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace" text-anchor="middle">not for building</text>
+        <text x="106" y="198" fill="#4a5468" font-size="9" font-weight="400" font-family="'DM Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace" text-anchor="middle">products</text>
+        <text x="24" y="244" fill="#4a5468" font-size="12" font-weight="400" font-family="'DM Sans', 'Inter', system-ui, 'Segoe UI', sans-serif" text-anchor="start" font-style="italic">Work only in</text>
+        <text x="24" y="262" fill="#4a5468" font-size="12" font-weight="400" font-family="'DM Sans', 'Inter', system-ui, 'Segoe UI', sans-serif" text-anchor="start" font-style="italic">your project.</text>
+        <rect x="296" y="84" width="212" height="148" rx="6" fill="#f6f7fb"/>
+        <rect x="296" y="84" width="212" height="148" rx="6" fill="#ffffff" stroke="#7b8498" stroke-width="1"/>
+        <text x="402" y="116" fill="#14161f" font-size="12" font-weight="600" font-family="'DM Sans', 'Inter', system-ui, 'Segoe UI', sans-serif" text-anchor="middle">CVF copy (hidden)</text>
+        <text x="402" y="136" fill="#4a5468" font-size="9" font-weight="400" font-family="'DM Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace" text-anchor="middle">.Controlled-Vibe-Framework-CVF/</text>
+        <text x="402" y="164" fill="#4a5468" font-size="9" font-weight="400" font-family="'DM Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace" text-anchor="middle">public CVF at a</text>
+        <text x="402" y="180" fill="#4a5468" font-size="9" font-weight="400" font-family="'DM Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace" text-anchor="middle">pinned commit</text>
+        <text x="402" y="212" fill="#4a5468" font-size="9" font-weight="400" font-family="'DM Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace" text-anchor="middle">holds the doctor script</text>
+        <rect x="588" y="84" width="212" height="148" rx="6" fill="#f6f7fb"/>
+        <rect x="588" y="84" width="212" height="148" rx="6" fill="#5b5cf6" stroke="#5b5cf6" stroke-width="1" fill-opacity="0.10"/>
+        <text x="694" y="116" fill="#4546d8" font-size="12" font-weight="600" font-family="'DM Sans', 'Inter', system-ui, 'Segoe UI', sans-serif" text-anchor="middle">Your project</text>
+        <text x="694" y="136" fill="#4a5468" font-size="9" font-weight="400" font-family="'DM Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace" text-anchor="middle">your-app/</text>
+        <text x="694" y="164" fill="#4a5468" font-size="9" font-weight="400" font-family="'DM Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace" text-anchor="middle">AGENTS.md</text>
+        <text x="694" y="180" fill="#4a5468" font-size="9" font-weight="400" font-family="'DM Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace" text-anchor="middle">.cvf/manifest.json</text>
+        <text x="694" y="196" fill="#4a5468" font-size="9" font-weight="400" font-family="'DM Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace" text-anchor="middle">.cvf/policy.json</text>
+        <text x="694" y="212" fill="#4a5468" font-size="9" font-weight="400" font-family="'DM Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace" text-anchor="middle">scripts/cvf_gates/</text>
+        <rect x="296" y="264" width="212" height="48" rx="6" fill="#f6f7fb"/>
+        <rect x="296" y="264" width="212" height="48" rx="6" fill="#14161f" stroke="#4a5468" stroke-width="1" fill-opacity="0.03"/>
+        <text x="402" y="284" fill="#14161f" font-size="11" font-weight="600" font-family="'DM Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace" text-anchor="middle">WORKSPACE_RULES.md</text>
+        <text x="402" y="300" fill="#4a5468" font-size="9" font-weight="400" font-family="'DM Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace" text-anchor="middle">at the workspace root</text>
+      </svg>

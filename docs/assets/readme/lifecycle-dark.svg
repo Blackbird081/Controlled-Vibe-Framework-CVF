@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg viewBox="0 0 840 264" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="lifecycle-dark-title lifecycle-dark-desc" id="lifecycle-dark-root">
+        <title id="lifecycle-dark-title">The seven-step CVF lifecycle</title>
+        <desc id="lifecycle-dark-desc">Seven steps in order, INTAKE, DESIGN, SPEC, WORK ORDER, BUILD, REVIEW and FREEZE, each answering one control question; WORK ORDER is the focal step.</desc>
+        <defs>
+      <style>#lifecycle-dark-root { --color-paper: #111218;
+      --color-ink: #f4f7fb;
+      --color-muted: #a3adc2;
+      --color-accent: #5b5cf6;
+      --font-sans: 'DM Sans', 'Inter', system-ui, 'Segoe UI', sans-serif;
+      --font-mono: 'DM Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace; }
+      #lifecycle-dark-root { font-family: var(--font-sans); color: var(--color-ink); }
+      #lifecycle-dark-root .diagram-container { width: 100%; overflow-x: auto; }
+      @media print {
+#lifecycle-dark-root .diagram-container { overflow-x: visible; }
+}</style><marker id="lifecycle-dark-lifecycle-dark-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#a3adc2"/></marker><marker id="lifecycle-dark-lifecycle-dark-arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#5b5cf6"/></marker><marker id="lifecycle-dark-lifecycle-dark-arrow-success" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#10b981"/></marker></defs>
+        <rect width="100%" height="100%" fill="#111218"/>
+        <rect x="28" y="40" width="112" height="40" fill="#ffffff" fill-opacity="0.04"/>
+        <rect x="140" y="40" width="112" height="40" fill="#ffffff" fill-opacity="0.08"/>
+        <rect x="252" y="40" width="112" height="40" fill="#ffffff" fill-opacity="0.04"/>
+        <rect x="364" y="40" width="112" height="40" fill="#5b5cf6" fill-opacity="0.14"/>
+        <rect x="364" y="40" width="112" height="1" fill="#5b5cf6"/>
+        <rect x="364" y="79" width="112" height="1" fill="#5b5cf6"/>
+        <rect x="476" y="40" width="112" height="40" fill="#ffffff" fill-opacity="0.04"/>
+        <rect x="588" y="40" width="112" height="40" fill="#ffffff" fill-opacity="0.08"/>
+        <rect x="700" y="40" width="112" height="40" fill="#ffffff" fill-opacity="0.04"/>
+        <rect x="84" y="80" width="1" height="20" fill="#ffffff" fill-opacity="0.14"/>
+        <rect x="196" y="80" width="1" height="20" fill="#ffffff" fill-opacity="0.14"/>
+        <rect x="308" y="80" width="1" height="20" fill="#ffffff" fill-opacity="0.14"/>
+        <rect x="420" y="80" width="1" height="20" fill="#5b5cf6"/>
+        <rect x="532" y="80" width="1" height="20" fill="#ffffff" fill-opacity="0.14"/>
+        <rect x="644" y="80" width="1" height="20" fill="#ffffff" fill-opacity="0.14"/>
+        <rect x="756" y="80" width="1" height="20" fill="#ffffff" fill-opacity="0.14"/>
+        <text x="84" y="32" fill="#a3adc2" font-size="8" font-weight="600" font-family="'DM Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace" text-anchor="middle" letter-spacing="0.14em">01</text>
+        <text x="84" y="65" fill="#f4f7fb" font-size="12" font-weight="600" font-family="'DM Sans', 'Inter', system-ui, 'Segoe UI', sans-serif" text-anchor="middle" letter-spacing="0.04em">INTAKE</text>
+        <text x="84" y="118" fill="#a3adc2" font-size="9" font-weight="400" font-family="'DM Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace" text-anchor="middle">What outcome, by</text>
+        <text x="84" y="132" fill="#a3adc2" font-size="9" font-weight="400" font-family="'DM Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace" text-anchor="middle">whom, within which</text>
+        <text x="84" y="146" fill="#a3adc2" font-size="9" font-weight="400" font-family="'DM Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace" text-anchor="middle">limits?</text>
+        <text x="196" y="32" fill="#a3adc2" font-size="8" font-weight="600" font-family="'DM Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace" text-anchor="middle" letter-spacing="0.14em">02</text>
+        <text x="196" y="65" fill="#f4f7fb" font-size="12" font-weight="600" font-family="'DM Sans', 'Inter', system-ui, 'Segoe UI', sans-serif" text-anchor="middle" letter-spacing="0.04em">DESIGN</text>
+        <text x="196" y="118" fill="#a3adc2" font-size="9" font-weight="400" font-family="'DM Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace" text-anchor="middle">What solution may</text>
+        <text x="196" y="132" fill="#a3adc2" font-size="9" font-weight="400" font-family="'DM Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace" text-anchor="middle">fit the intent,</text>
+        <text x="196" y="146" fill="#a3adc2" font-size="9" font-weight="400" font-family="'DM Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace" text-anchor="middle">before any work?</text>
+        <text x="308" y="32" fill="#a3adc2" font-size="8" font-weight="600" font-family="'DM Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace" text-anchor="middle" letter-spacing="0.14em">03</text>
+        <text x="308" y="65" fill="#f4f7fb" font-size="12" font-weight="600" font-family="'DM Sans', 'Inter', system-ui, 'Segoe UI', sans-serif" text-anchor="middle" letter-spacing="0.04em">SPEC</text>
+        <text x="308" y="118" fill="#a3adc2" font-size="9" font-weight="400" font-family="'DM Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace" text-anchor="middle">What contract must</text>
+        <text x="308" y="132" fill="#a3adc2" font-size="9" font-weight="400" font-family="'DM Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace" text-anchor="middle">hold, and what to</text>
+        <text x="308" y="146" fill="#a3adc2" font-size="9" font-weight="400" font-family="'DM Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace" text-anchor="middle">refuse if missing?</text>
+        <text x="420" y="32" fill="#9a9bff" font-size="8" font-weight="600" font-family="'DM Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace" text-anchor="middle" letter-spacing="0.14em">04</text>
+        <text x="420" y="65" fill="#9a9bff" font-size="12" font-weight="600" font-family="'DM Sans', 'Inter', system-ui, 'Segoe UI', sans-serif" text-anchor="middle" letter-spacing="0.04em">WORK ORDER</text>
+        <text x="420" y="118" fill="#a3adc2" font-size="9" font-weight="400" font-family="'DM Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace" text-anchor="middle">Who may do which</text>
+        <text x="420" y="132" fill="#a3adc2" font-size="9" font-weight="400" font-family="'DM Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace" text-anchor="middle">bounded task, with</text>
+        <text x="420" y="146" fill="#a3adc2" font-size="9" font-weight="400" font-family="'DM Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace" text-anchor="middle">which budget and</text>
+        <text x="420" y="160" fill="#a3adc2" font-size="9" font-weight="400" font-family="'DM Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace" text-anchor="middle">stop rules?</text>
+        <text x="532" y="32" fill="#a3adc2" font-size="8" font-weight="600" font-family="'DM Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace" text-anchor="middle" letter-spacing="0.14em">05</text>
+        <text x="532" y="65" fill="#f4f7fb" font-size="12" font-weight="600" font-family="'DM Sans', 'Inter', system-ui, 'Segoe UI', sans-serif" text-anchor="middle" letter-spacing="0.04em">BUILD</text>
+        <text x="532" y="118" fill="#a3adc2" font-size="9" font-weight="400" font-family="'DM Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace" text-anchor="middle">Was only the</text>
+        <text x="532" y="132" fill="#a3adc2" font-size="9" font-weight="400" font-family="'DM Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace" text-anchor="middle">approved task</text>
+        <text x="532" y="146" fill="#a3adc2" font-size="9" font-weight="400" font-family="'DM Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace" text-anchor="middle">carried out?</text>
+        <text x="644" y="32" fill="#a3adc2" font-size="8" font-weight="600" font-family="'DM Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace" text-anchor="middle" letter-spacing="0.14em">06</text>
+        <text x="644" y="65" fill="#f4f7fb" font-size="12" font-weight="600" font-family="'DM Sans', 'Inter', system-ui, 'Segoe UI', sans-serif" text-anchor="middle" letter-spacing="0.04em">REVIEW</text>
+        <text x="644" y="118" fill="#a3adc2" font-size="9" font-weight="400" font-family="'DM Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace" text-anchor="middle">Does the result</text>
+        <text x="644" y="132" fill="#a3adc2" font-size="9" font-weight="400" font-family="'DM Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace" text-anchor="middle">meet the intent,</text>
+        <text x="644" y="146" fill="#a3adc2" font-size="9" font-weight="400" font-family="'DM Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace" text-anchor="middle">design, spec and</text>
+        <text x="644" y="160" fill="#a3adc2" font-size="9" font-weight="400" font-family="'DM Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace" text-anchor="middle">permission given?</text>
+        <text x="756" y="32" fill="#a3adc2" font-size="8" font-weight="600" font-family="'DM Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace" text-anchor="middle" letter-spacing="0.14em">07</text>
+        <text x="756" y="65" fill="#f4f7fb" font-size="12" font-weight="600" font-family="'DM Sans', 'Inter', system-ui, 'Segoe UI', sans-serif" text-anchor="middle" letter-spacing="0.04em">FREEZE</text>
+        <text x="756" y="118" fill="#a3adc2" font-size="9" font-weight="400" font-family="'DM Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace" text-anchor="middle">Which result,</text>
+        <text x="756" y="132" fill="#a3adc2" font-size="9" font-weight="400" font-family="'DM Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace" text-anchor="middle">limits, evidence</text>
+        <text x="756" y="146" fill="#a3adc2" font-size="9" font-weight="400" font-family="'DM Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace" text-anchor="middle">and next move are</text>
+        <text x="756" y="160" fill="#a3adc2" font-size="9" font-weight="400" font-family="'DM Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace" text-anchor="middle">now durable?</text>
+        <rect x="28" y="196" width="784" height="1" fill="#ffffff" fill-opacity="0.08"/>
+        <text x="28" y="220" fill="#a3adc2" font-size="11" font-weight="400" font-family="'DM Sans', 'Inter', system-ui, 'Segoe UI', sans-serif" text-anchor="start">Seven decisions, not seven documents: small work can fold several into one clear request.</text>
+        <text x="28" y="240" fill="#a3adc2" font-size="11" font-family="'DM Sans', 'Inter', system-ui, 'Segoe UI', sans-serif"><tspan fill="#9a9bff" font-weight="600">WORK ORDER</tspan> is separate from BUILD: a contract is not yet permission to change files, call a provider or spend quota.</text>
+      </svg>

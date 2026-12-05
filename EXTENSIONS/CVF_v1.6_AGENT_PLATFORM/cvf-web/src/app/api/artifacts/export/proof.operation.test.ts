@@ -188,13 +188,22 @@ describe('PC/REQ-PROOF failure, timeout, abort and late response keep unknown', 
     const root = await newRoot('proof-timeout');
     const store = makeStore(root);
     const p = prepared(1);
-    const { invoker, calls } = counting(async request => { await sleep(900); return engine(request); });
-    const started = Date.now();
-    const result = await run(store, p, invoker, { timeoutMs: 250 });
-    expect(Date.now() - started).toBeLessThan(800);
+    // The fixture answers only after the proof aborts it, so the success is always late, whatever the runner speed.
+    // The timeout also bounds the local store writes before the call, so it must leave room for a slow CI disk.
+    let lateArrived = false;
+    let late: Promise<unknown> = Promise.resolve();
+    const { invoker, calls } = counting((request, signal) => {
+      late = new Promise<void>(resolve => signal.addEventListener('abort', () => resolve(), { once: true }))
+        .then(() => sleep(50)).then(() => { lateArrived = true; return engine(request); });
+      return late;
+    });
+    const result = await run(store, p, invoker, { timeoutMs: 1500 });
+    // The late success may land while the proof is still writing the unknown outcome; it must not change the result.
     expect(result).toMatchObject({ kind: 'EXECUTED', outcome: 'OUTCOME_UNKNOWN', reason: 'TIMED_OUT', receipt: null, persisted: true });
     expect(calls[0].signal.aborted).toBe(true);
-    await sleep(1300);
+    await late;
+    expect(lateArrived).toBe(true);
+    await sleep(500);
     const state = await store.readOperation(p.key, owner);
     expect(state.state === 'OUTCOME' && state.outcome).toMatchObject({ outcome: 'OUTCOME_UNKNOWN', reason: 'TIMED_OUT', receipt: null });
     expect(await run(store, p, invoker)).toMatchObject({ kind: 'ALREADY_PROCESSED', outcome: 'OUTCOME_UNKNOWN', sends: 0 });
@@ -230,8 +239,9 @@ describe('PC/REQ-PROOF failure, timeout, abort and late response keep unknown', 
       const p = prepared(1);
       const { invoker, calls } = counting(request => engine(request));
       const started = Date.now();
-      const result = await run(patched(root, () => ({ writeOutcome })), p, invoker, { timeoutMs: 400 });
-      expect(Date.now() - started, label).toBeLessThan(1500);
+      // The timeout also bounds admission and start on the real store, so it leaves room for a slow CI disk.
+      const result = await run(patched(root, () => ({ writeOutcome })), p, invoker, { timeoutMs: 1500 });
+      expect(Date.now() - started, label).toBeLessThan(6000);
       expect(result, label).toMatchObject({ kind: 'EXECUTED', outcome: 'OUTCOME_UNKNOWN', receipt: null, persisted: false, reason: 'OUTCOME_WRITE_UNCONFIRMED', sends: 1 });
       expect((await real.readOperation(p.key, owner)).state, label).toBe('STARTED');
       expect(await run(real, p, invoker), label).toMatchObject({ kind: 'ALREADY_PROCESSED', state: 'STARTED', sends: 0 });

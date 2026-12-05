@@ -38,16 +38,16 @@ production readiness or a successful QBS benchmark claim.
 
 ## Public Change Evidence
 
-Change summary: The cvf-web lockfile clears the npm audit advisories that turned the Web CI dependency audit red: dompurify 3.4.17 to 3.5.1 (high, used by jspdf for PDF export), cross-spawn 7.0.6 to 7.1.2 (critical, Windows command injection, test tooling only) and typescript-eslint 8.72.0 to 8.74.0 with minimatch 11.0.10 (moderate, lint tooling). npm audit now reports 0 vulnerabilities.
+Change summary: Two cvf-web proof operation tests no longer depend on disk speed. The timeout given to the controlled receipt proof also bounds the local store writes before the call; at 250 ms and 400 ms a slow CI disk used it up first, so the proof returned DENIED instead of the timed-out unknown outcome. The tests now allow 1500 ms, and the timeout test's fixture answers only after the proof aborts it, so its success is always late without a wall-clock race.
 
-Changed owners: `EXTENSIONS/CVF_v1.6_AGENT_PLATFORM/cvf-web/package-lock.json`.
+Changed owners: `EXTENSIONS/CVF_v1.6_AGENT_PLATFORM/cvf-web/src/app/api/artifacts/export/proof.operation.test.ts`.
 
-Structural review: PUBLIC_PROJECTION_STRUCTURE_REVIEWED; one existing lockfile changed by `npm audit fix --package-lock-only`; no package.json change, no `--force`, no new direct dependency, route or network call.
+Structural review: PUBLIC_PROJECTION_STRUCTURE_REVIEWED; one existing test file changed; no product code, dependency, package, route or network call.
 
-Validation: The lockfile equals the stated private source commit's lockfile without one line: the private tree has an extra direct dependency (fflate) that this repository does not carry yet; the version changes are identical in both trees. In the private tree, type check passes, source lint is clean and the three ResultViewer PDF export test files pass (73 tests). CI is the public gate.
+Validation: The file is byte-identical to the stated private source commit, and its base is identical to this repository's. In the private tree the file passes 5 serial runs and 24 runs under 6-way parallel load (51 tests each). With a 300 ms delay injected into admitOperation the old test reproduces the CI failure and the new one passes; with the proof's own timer disabled the new timeout test fails, so it still guards the behaviour. CI is the public gate.
 
 ```public-change-evidence-json
-{"schemaVersion":"cvf.publicChangeEvidence.v1","publicBase":"4791ffa1815383c2c0e474846011c5898253f3ee","sourceCommit":"00563107c2c4f6a991585ebe448d43d1fe829d06","changedPaths":["EXTENSIONS/CVF_v1.6_AGENT_PLATFORM/cvf-web/package-lock.json"],"claimBoundary":"PUBLIC_CHANGE_TRACEABILITY_NOT_PRIVATE_CLOSURE"}
+{"schemaVersion":"cvf.publicChangeEvidence.v1","publicBase":"5a1ee058ed237ecc0aae9686e7637c1d4c65f01c","sourceCommit":"0ca6457fa6c3dc90c85ddea3f8e8d2147836087f","changedPaths":["EXTENSIONS/CVF_v1.6_AGENT_PLATFORM/cvf-web/src/app/api/artifacts/export/proof.operation.test.ts"],"claimBoundary":"PUBLIC_CHANGE_TRACEABILITY_NOT_PRIVATE_CLOSURE"}
 ```
 
 ## Historical Export Binding

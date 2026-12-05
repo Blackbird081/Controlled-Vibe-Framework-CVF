@@ -38,16 +38,16 @@ production readiness or a successful QBS benchmark claim.
 
 ## Public Change Evidence
 
-Change summary: README.md becomes a short front page (what CVF is, one diagram, status, the two quick-start commands, a read-next table and the licence). Its reference and maintainer detail moves to the new docs/guides/CVF_PROJECT_REFERENCE.md. The new START_HERE.md is the single first page for newcomers: what CVF is, status, prerequisites, a PowerShell quick start with success signals, what is and is not enforced for an outside coding agent, reading order and a glossary. Six light and dark diagrams are added under docs/assets/readme/.
+Change summary: The cvf-web lockfile clears the npm audit advisories that turned the Web CI dependency audit red: dompurify 3.4.17 to 3.5.1 (high, used by jspdf for PDF export), cross-spawn 7.0.6 to 7.1.2 (critical, Windows command injection, test tooling only) and typescript-eslint 8.72.0 to 8.74.0 with minimatch 11.0.10 (moderate, lint tooling). npm audit now reports 0 vulnerabilities.
 
-Changed owners: `README.md`, `START_HERE.md`, `docs/guides/CVF_PROJECT_REFERENCE.md`, `docs/assets/readme/` (six SVG files).
+Changed owners: `EXTENSIONS/CVF_v1.6_AGENT_PLATFORM/cvf-web/package-lock.json`.
 
-Structural review: PUBLIC_PROJECTION_STRUCTURE_REVIEWED; one changed root file, one new root document, one new guide and one new asset folder of six script-free SVG files made with the MIT diagram-design skill; no code, dependency, package, route or network call.
+Structural review: PUBLIC_PROJECTION_STRUCTURE_REVIEWED; one existing lockfile changed by `npm audit fix --package-lock-only`; no package.json change, no `--force`, no new direct dependency, route or network call.
 
-Validation: All nine content files are byte-identical to the stated private source commit. Every relative link in the three documents resolves in this repository. The private pre-commit governance chain (92 checks) passed on the source commit. An independent review found that a Home example and two catalog and deploy-guide citations described private-only content; they were removed before this export.
+Validation: The lockfile equals the stated private source commit's lockfile without one line: the private tree has an extra direct dependency (fflate) that this repository does not carry yet; the version changes are identical in both trees. In the private tree, type check passes, source lint is clean and the three ResultViewer PDF export test files pass (73 tests). CI is the public gate.
 
 ```public-change-evidence-json
-{"schemaVersion":"cvf.publicChangeEvidence.v1","publicBase":"5e31218cb0942839d075a324f8696e84b004d7ee","sourceCommit":"46cfe1c982ba381dc483e1fa2de327e992fe37a8","changedPaths":["README.md","START_HERE.md","docs/assets/readme/lifecycle-dark.svg","docs/assets/readme/lifecycle-light.svg","docs/assets/readme/where-cvf-sits-dark.svg","docs/assets/readme/where-cvf-sits-light.svg","docs/assets/readme/workspace-layout-dark.svg","docs/assets/readme/workspace-layout-light.svg","docs/guides/CVF_PROJECT_REFERENCE.md"],"claimBoundary":"PUBLIC_CHANGE_TRACEABILITY_NOT_PRIVATE_CLOSURE"}
+{"schemaVersion":"cvf.publicChangeEvidence.v1","publicBase":"4791ffa1815383c2c0e474846011c5898253f3ee","sourceCommit":"00563107c2c4f6a991585ebe448d43d1fe829d06","changedPaths":["EXTENSIONS/CVF_v1.6_AGENT_PLATFORM/cvf-web/package-lock.json"],"claimBoundary":"PUBLIC_CHANGE_TRACEABILITY_NOT_PRIVATE_CLOSURE"}
 ```
 
 ## Historical Export Binding

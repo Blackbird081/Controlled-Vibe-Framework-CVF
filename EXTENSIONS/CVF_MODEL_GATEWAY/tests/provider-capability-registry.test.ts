@@ -199,7 +199,7 @@ describe("provider capability registry", () => {
     });
     expect(currentText?.metadata?.claimBoundary).toContain("no provider parity");
     for (const [modelId, expirationDate] of [["qwen4-max", "2027-02-13"], ["glm-5.4", "2027-03-04"], ["decision-model", "2027-02-23"], ["qwen4-35b-a3b", "2027-03-04"]]) {
-      expect(alibaba?.models.find((model) => model.modelId === modelId)?.metadata).toMatchObject({
+      expect(alibaba?.models.find((model): model is ProviderCapabilityModel => model.modelId === modelId)?.metadata).toMatchObject({
         freeQuotaLedgerRef: ALIBABA_FREE_QUOTA_LEDGER_REFERENCE, expirationDate, stopOnExhaustAtCapture: true,
       });
     }

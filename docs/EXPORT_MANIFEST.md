@@ -38,16 +38,16 @@ production readiness or a successful QBS benchmark claim.
 
 ## Public Change Evidence
 
-Change summary: README.md and the new START_HERE.md are rewritten for newcomers. START_HERE is the single first page: what CVF is, current status, prerequisites, a PowerShell quick start with success signals, the Home pre-check example, what is and is not enforced for an outside coding agent, reading order and a glossary. README keeps reference and maintainer content, states one provider story, fixes the workspace bootstrap and doctor commands, and drops two links that were dead on this repository. Four light and dark diagrams are added under docs/assets/readme/.
+Change summary: README.md becomes a short front page (what CVF is, one diagram, status, the two quick-start commands, a read-next table and the licence). Its reference and maintainer detail moves to the new docs/guides/CVF_PROJECT_REFERENCE.md. The new START_HERE.md is the single first page for newcomers: what CVF is, status, prerequisites, a PowerShell quick start with success signals, what is and is not enforced for an outside coding agent, reading order and a glossary. Six light and dark diagrams are added under docs/assets/readme/.
 
-Changed owners: `README.md`, `START_HERE.md`, `docs/assets/readme/` (eight SVG files).
+Changed owners: `README.md`, `START_HERE.md`, `docs/guides/CVF_PROJECT_REFERENCE.md`, `docs/assets/readme/` (six SVG files).
 
-Structural review: PUBLIC_PROJECTION_STRUCTURE_REVIEWED; one changed file, one new root document and one new asset folder of eight script-free SVG files made with the MIT diagram-design skill; no code, dependency, package, route or network call.
+Structural review: PUBLIC_PROJECTION_STRUCTURE_REVIEWED; one changed root file, one new root document, one new guide and one new asset folder of six script-free SVG files made with the MIT diagram-design skill; no code, dependency, package, route or network call.
 
-Validation: All ten files are byte-identical to the stated private source commit. Every relative link in README.md and START_HERE.md resolves in this repository. The private pre-commit governance chain (92 checks) passed on the source commits, and blind newcomer reads moved from 5/10 to 7/10.
+Validation: All nine content files are byte-identical to the stated private source commit. Every relative link in the three documents resolves in this repository. The private pre-commit governance chain (92 checks) passed on the source commit. An independent review found that a Home example and two catalog and deploy-guide citations described private-only content; they were removed before this export.
 
 ```public-change-evidence-json
-{"schemaVersion":"cvf.publicChangeEvidence.v1","publicBase":"5e31218cb0942839d075a324f8696e84b004d7ee","sourceCommit":"45a32ae44af5d3e63d301cf66e3fd7bb7085171e","changedPaths":["README.md","START_HERE.md","docs/assets/readme/home-precheck-dark.svg","docs/assets/readme/home-precheck-light.svg","docs/assets/readme/lifecycle-dark.svg","docs/assets/readme/lifecycle-light.svg","docs/assets/readme/where-cvf-sits-dark.svg","docs/assets/readme/where-cvf-sits-light.svg","docs/assets/readme/workspace-layout-dark.svg","docs/assets/readme/workspace-layout-light.svg"],"claimBoundary":"PUBLIC_CHANGE_TRACEABILITY_NOT_PRIVATE_CLOSURE"}
+{"schemaVersion":"cvf.publicChangeEvidence.v1","publicBase":"5e31218cb0942839d075a324f8696e84b004d7ee","sourceCommit":"a57292b392bf41eea01ad75c6c06c7f8024a2256","changedPaths":["README.md","START_HERE.md","docs/assets/readme/lifecycle-dark.svg","docs/assets/readme/lifecycle-light.svg","docs/assets/readme/where-cvf-sits-dark.svg","docs/assets/readme/where-cvf-sits-light.svg","docs/assets/readme/workspace-layout-dark.svg","docs/assets/readme/workspace-layout-light.svg","docs/guides/CVF_PROJECT_REFERENCE.md"],"claimBoundary":"PUBLIC_CHANGE_TRACEABILITY_NOT_PRIVATE_CLOSURE"}
 ```
 
 ## Historical Export Binding

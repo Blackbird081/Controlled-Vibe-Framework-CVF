@@ -3,7 +3,7 @@
 Last updated: 2026-12-04
 
 This is the one page to read first. Read it top to bottom, then follow your
-role in section 8. [README.md](README.md) is the reference page for status, the
+role in section 7. The [project reference](docs/guides/CVF_PROJECT_REFERENCE.md) holds status detail, the
 repository map and the maintainer rules. It comes second.
 
 ## 1. What CVF is
@@ -36,15 +36,13 @@ agent runs.
   creates a separate project folder with agent rules installed. Checker
   scripts guard the repository itself.
 - **Not claimed:** equal quality or cost across AI providers, control over
-  every agent session everywhere, or a finished product. The project catalog
-  calls the connected Web slice "an unfinished system".
+  every agent session everywhere, or a finished product.
 - **Hosting:** you run CVF yourself. The [Deploy Guide](docs/guides/CVF_DEPLOY_GUIDE.md)
-  explains hosting the Web app on your own Netlify or Vercel account. It also
-  records that the maintainers' site `cvfcoding.vn` builds from `main`.
+  explains hosting the Web app on your own Netlify or Vercel account.
 - **Providers:** the Web governed path runs OpenAI and Alibaba (DashScope)
   models, and Claude through Claude's command-line tool. New Web settings
   default to OpenAI `gpt-6-luna`. A separate certification table covers other
-  model names. Read [README, Providers](README.md#providers) before you rely on
+  model names. Read [Providers](docs/guides/CVF_PROJECT_REFERENCE.md#providers) before you rely on
   any provider claim.
 
 ## 3. What you need
@@ -113,7 +111,7 @@ second copy by relative path and commit. The doctor reads rules from it. The
 script stops with `BLOCKED_WORKSPACE_SOURCE_SKEW` if the gate files in your
 clone and in the second copy differ. If that happens, bring the two to the
 same version: pull your clone, then run the workspace update command in
-[README, Workspace](README.md#workspace). You never clone by hand a second time. Your own clone is for
+[Workspace](docs/guides/CVF_PROJECT_REFERENCE.md#workspace). You never clone by hand a second time. Your own clone is for
 maintaining CVF. Do not build your product inside it. Work only in
 `C:\CVF-Workspace\My-Project`.
 
@@ -132,30 +130,7 @@ pages show real records or an empty state. If you have a key, follow the
 [first receipt guide](docs/guides/CVF_NON_CODER_SETUP_GUIDE_2026-05-24.md): run
 one trusted template and keep the receipt it returns.
 
-## 6. One example: what CVF will and will not do
-
-On the Web Home page, describe a task. Before it drafts anything, Home checks
-whether you are asking CVF to act outside the site.
-
-- "Write an email to the suppliers" is ordinary drafting. Home goes on to build
-  a specification you can hand to an agent.
-- "Please send an email to the suppliers" is an action outside the site. Home
-  stops and shows "CVF cannot take actions outside this site". You can make a
-  checklist to do it yourself, or continue with "I only want to write a
-  specification for this task". The exported specification rates such a request
-  risk level R3.
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/home-precheck-dark.svg">
-  <img alt="Diagram: Home asks whether a task requires CVF to act outside the site. Write an email to the suppliers builds a specification; Please send an email to the suppliers stops and offers a checklist or a specification-only path." src="docs/assets/readme/home-precheck-light.svg">
-</picture>
-
-Sources: `home-spec-external-request.test.ts`, `HomeSpecComposer.tsx` and
-`home-spec-export.ts` under `EXTENSIONS/CVF_v1.6_AGENT_PLATFORM/cvf-web/src/components/home/`.
-This is the Home pre-check, not the provider gate. The gate answers `ALLOW`,
-`NEEDS_APPROVAL` or `BLOCK` ([governance control matrix](docs/reference/CVF_GOVERNANCE_CONTROL_MATRIX.md)).
-
-## 7. How CVF constrains an outside coding agent
+## 6. How CVF constrains an outside coding agent
 
 Say you use another coding agent in your project folder. The script wrote these
 files for it (sources: `new-cvf-workspace.ps1`, the downstream gate profile):
@@ -189,9 +164,9 @@ What is **not** enforced:
   (Vietnamese) says the same: telling an outside tool to "read the CVF rules"
   is a written procedure, not proof that CVF blocks or records every action.
 
-## 8. Where to go next
+## 7. Where to go next
 
-Reading order: this page, then your role below, then [README.md](README.md)
+Reading order: this page, then your role below, then the [project reference](docs/guides/CVF_PROJECT_REFERENCE.md)
 when you need status or the repository map.
 
 | You are | Read next |
@@ -204,7 +179,7 @@ when you need status or the repository map.
 For a short task cheat sheet, see [CHEAT_SHEET](docs/CHEAT_SHEET.md). To find any
 file or module, use the [project catalog](docs/reference/CVF_TECHNICAL_PRODUCT_CATALOG_2026-05-18.md).
 
-## 9. Glossary
+## 8. Glossary
 
 | Term | Meaning |
 | --- | --- |
@@ -230,6 +205,6 @@ The full lifecycle is `INTAKE`, `DESIGN`, `SPEC`, `WORK ORDER`, `BUILD`,
   <img alt="Diagram: the seven CVF lifecycle steps in order, INTAKE, DESIGN, SPEC, WORK ORDER, BUILD, REVIEW and FREEZE, each with the question it answers." src="docs/assets/readme/lifecycle-light.svg">
 </picture>
 
-## 10. Licence
+## 9. Licence
 
 Licensed under [CC BY-NC-ND 4.0](LICENSE).

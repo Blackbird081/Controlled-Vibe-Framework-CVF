@@ -1,11 +1,13 @@
+// Text Encoding Exception: this test verifies Vietnamese product messages.
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { ApiKeyWizard } from './ApiKeyWizard';
 import type { SettingsData, ProviderKey } from './Settings';
 
 // Mock dependencies
+const mockLanguage = vi.hoisted(() => ({ value: 'en' as 'en' | 'vi' }));
 vi.mock('@/lib/i18n', () => ({
-    useLanguage: () => ({ language: 'en' as const }),
+    useLanguage: () => ({ language: mockLanguage.value }),
 }));
 
 vi.mock('@/lib/security', () => ({
@@ -51,6 +53,7 @@ describe('ApiKeyWizard', () => {
     let settings: SettingsData;
 
     beforeEach(() => {
+        mockLanguage.value = 'en';
         onComplete = vi.fn() as unknown as () => void;
         onClose = vi.fn() as unknown as () => void;
         updateProvider = vi.fn() as unknown as (provider: ProviderKey, updates: Record<string, unknown>) => void;
@@ -130,6 +133,28 @@ describe('ApiKeyWizard', () => {
         // Should still be on step 2 with error
         expect(screen.getByText('Enter API Key')).toBeTruthy();
         expect(screen.getByText('Invalid API key format.')).toBeTruthy();
+    });
+
+    it('explains missing and malformed keys in Vietnamese', () => {
+        mockLanguage.value = 'vi';
+        render(
+            <ApiKeyWizard
+                onComplete={onComplete}
+                settings={settings}
+                updateProvider={updateProvider}
+                updatePreferences={updatePreferences}
+            />
+        );
+
+        fireEvent.click(screen.getByRole('button', { name: 'Tiếp tục' }));
+        fireEvent.click(screen.getByRole('button', { name: 'Tiếp tục' }));
+        expect(screen.getByText('Hãy nhập khóa API để tiếp tục.')).toBeTruthy();
+
+        fireEvent.change(screen.getByPlaceholderText('Dán khóa API vào đây...'), {
+            target: { value: 'bad' },
+        });
+        fireEvent.click(screen.getByRole('button', { name: 'Tiếp tục' }));
+        expect(screen.getByText('Khóa API không đúng định dạng.')).toBeTruthy();
     });
 
     it('advances to step 3 with valid API key', () => {

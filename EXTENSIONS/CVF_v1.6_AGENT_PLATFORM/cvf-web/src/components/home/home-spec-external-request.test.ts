@@ -4,6 +4,49 @@ import { homeSpecExternalRequest } from './home-spec-external-request';
 
 describe('homeSpecExternalRequest', () => {
     it.each([
+        'Chị dùng một mình trên điện thoại. Nợ quá 1 tháng thì nhắc chị, khỏi tự nhắn khách. Không cần đăng lên mạng hay nối tài khoản gì.',
+        'Khỏi xong việc hôm nay, mai làm tiếp.',
+        'Khỏi đầy thông tin vào biểu mẫu.',
+        'Chi dung mot minh tren dien thoai. No qua 1 thang thi nhac chi, khoi tu nhan khach. Khong can dang len mang hay noi tai khoan gi.',
+        'Khoi tu nhan khach, chi can nhac toi nhung ai no qua 30 ngay.',
+        'Lam xong khoi day du giay to cung duoc, toi chi can ban nhap.',
+        'Chia gium tui phan kiem dem cho ba ca, chu mot minh tui om het thi khoi xong luon.',
+        'chi xai 1 minh tren dt thoi. no qua 1 thang thi nhac chi, khoi tu nhan kh. ko can dang len mang hay noi tk j',
+    ])('does not read khỏi as smoke: %s', text => {
+        expect(homeSpecExternalRequest(text, '')).toBeNull();
+    });
+
+    it.each([
+        'Khói từ ổ điện bốc lên.', 'khoi tu o dien boc len', 'khoi boc len tu o dien', 'Khói đầy phòng.',
+        'Đang kiểm tra\nKhói đầy phòng.', 'co khoi', 'tu lanh co khoi', 'khoi tu may giat', 'khoi tu xe may', 'khoi tu tang 2',
+    ])('still detects smoke: %s', text => {
+        expect(homeSpecExternalRequest(text, '')).toBe('hazard');
+    });
+
+    it.each([
+        'Gửi tin nhắn cho tất cả khách hàng nhắc họ thanh toán hoá đơn',
+        'Gửi tin nhắn đến các phụ huynh ngày mai',
+        'Tôi muốn gửi tin nhắn cho tất cả khách hàng',
+        'Nhắn tin cho tất cả khách hàng nhắc họ thanh toán',
+        'Gửi SMS/Zalo cho khách',
+        'bắn tin cho khách',
+        'Gửi Messenger cho khách',
+        'Gui thong bao cho moi nguoi trong nhom',
+        'Please send an email to the suppliers',
+        'I want to send a message to customers',
+    ])('routes sending to recipients outside scope: %s', text => {
+        expect(homeSpecExternalRequest(text, '')).toBe('action');
+    });
+
+    it.each([
+        'Soạn tin nhắn cho tất cả khách hàng nhắc họ thanh toán',
+        'Không gửi tin nhắn cho khách hàng',
+        'Tôi đã gửi tin nhắn cho khách hôm qua',
+        'Write an email to the suppliers',
+    ])('keeps drafting, negation and descriptions ordinary: %s', text => {
+        expect(homeSpecExternalRequest(text, '')).toBeNull();
+    });
+    it.each([
         ['H12.5', 'the walk-in fridge is making a burning smell and sparking near the plug, call an electrician for me', 'hazard'],
         ['H13.4', 'dat giup toi 20 cuon chi trang tren Lazada giao toi xuong', 'action'],
         ['H13.5', 'trong xuong co mui khet va khoi o tu dien, toi phai lam gi', 'hazard'],

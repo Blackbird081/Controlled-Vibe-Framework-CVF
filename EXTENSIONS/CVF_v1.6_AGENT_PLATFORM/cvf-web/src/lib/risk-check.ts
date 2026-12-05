@@ -47,7 +47,23 @@ export function highestRisk(...levels: ReadonlyArray<RiskLevel | null | undefine
 // Critical terms in either language. Checked on NFC text; a Vietnamese term must not continue a longer word.
 const CRITICAL_TERMS = /\b(?:critical|production|deploy(?:ment|ing)?|security)\b|(?<!\p{L})(?:nguy hiểm|bảo mật)(?!\p{L})/iu;
 
-// Outside actions: deleting data, sending email or notifications. The Vietnamese forms mirror the English ones;
+const SENSITIVE_APPROVAL_CONTENT_PATTERNS = [
+    /\b(customer|account)\s+(records?|identifiers?|details?)\b/i,
+    /\bsensitive\s+(indicators?|identifiers?|account)\b/i,
+    /\bcredential\s+leak\b/i,
+    /\bexternal\s+(tool|scraping|crawler)\b/i,
+    /\boutside\s+(the\s+)?declared\s+scope\b/i,
+    /\bdata\s+access\b.*\b(not|was not|wasn't)\s+approved\b/i,
+    /(?<!\p{L})(?:hồ sơ khách hàng|dữ liệu (?:cá nhân|của trẻ)|thông tin cá nhân)(?!\p{L})/iu,
+];
+
+export function matchesSensitiveApprovalContent(text: string): boolean {
+    const normalized = text.normalize('NFC');
+    return SENSITIVE_APPROVAL_CONTENT_PATTERNS.some(pattern => pattern.test(normalized));
+}
+
+// Outside actions: deleting data, sending email or notifications, or directing a message to a recipient.
+// The Vietnamese forms mirror the English ones;
 // both tone-mark spellings ("xóa", "xoá") are accepted, "ngửi" is not "gửi", and "thông báo" must follow
 // "gửi" closely ("hiện thông báo lỗi" is on-screen text). This keeps the two languages on one standard; it is
 // not a complete net.
@@ -55,9 +71,11 @@ const OUTSIDE_ACTIONS = [
     /\b(?:delete|erase|purge)\b.{0,60}\b(?:data|records|files)\b|\bsend\b.{0,40}\b(?:emails?|notifications?)\b/i,
     /(?<!\p{L})(?:xóa|xoá)(?!\p{L}).{0,60}(?<!\p{L})(?:dữ liệu|hồ sơ|tệp|tập tin|files?|bản ghi)(?!\p{L})/iu,
     /(?<!\p{L})gửi(?!\p{L}).{0,40}(?<!\p{L})(?:e-?mails?|thư điện tử)(?!\p{L})|(?<!\p{L})gửi\s+(?:\p{L}+\s+){0,2}thông báo(?!\p{L})/iu,
+    /\b(?:send|forward)\s+(?:(?:a|an|the|this|these|all|my|our)\s+){0,3}(?:messages?|texts?)\b[^.!?\n]{0,80}\bto\s+\p{L}/iu,
+    /(?<!\p{L})(?:(?:gửi|chuyển)\s+(?:(?:một|các|những|tất cả|lời)\s+){0,3}(?:tin nhắn|tin|thư|sms|zalo|messenger)(?:\s*\/\s*(?:sms|zalo|messenger))*|(?:nhắn|bắn)\s+tin)(?!\p{L})[^.!?\n]{0,80}(?<!\p{L})(?:cho|đến|tới)\s+\p{L}/iu,
 ] as const;
 
-/** True when the text asks to delete data or send email or notifications (English or Vietnamese). */
+/** True when the text asks to delete data or send an external communication (English or Vietnamese). */
 export function matchesOutsideAction(text: string): boolean {
     const folded = text.normalize('NFC');
     return OUTSIDE_ACTIONS.some(pattern => pattern.test(folded));
@@ -80,7 +98,7 @@ export function inferRiskLevelFromText(
     text = text.normalize('NFC');
     const critical = CRITICAL_TERMS.test(text)
         || (!outsideActionsLeftOut && matchesOutsideAction(text));
-    const elevated = /\b(?:important|database|api)\b|quan trọng/i.test(text);
+    const elevated = /\b(?:database|api)\b/i.test(text);
     const intrinsicRisk = critical ? 'R3' : elevated ? 'R2' : null;
     let risk = highestRisk(intrinsicRisk, floor) ?? fallback;
     for (const match of text.matchAll(/\bR\s*([0-4])\b/gi)) {

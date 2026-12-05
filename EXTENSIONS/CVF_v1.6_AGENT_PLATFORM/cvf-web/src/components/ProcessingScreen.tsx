@@ -87,17 +87,17 @@ function resolveApprovalSafeHint(reasons: unknown, isVi: boolean): string | null
     const hints = [
         {
             pattern: /skill preflight|preflight/i,
-            vi: 'Bạn có thể bổ sung khai báo phạm vi/kỹ năng trước khi gửi lại, hoặc giữ yêu cầu này trong hàng chờ review.',
+            vi: 'Bạn có thể bổ sung phạm vi và kỹ năng cần dùng rồi gửi lại, hoặc giữ yêu cầu trong danh sách chờ rà soát.',
             en: 'You can add the missing scope or skill declaration before retrying, or keep this request in the review queue.',
         },
         {
             pattern: /budget|quota|cost/i,
-            vi: 'Bạn có thể giảm phạm vi xử lý hoặc chờ admin xem xét giới hạn trước khi chạy lại.',
+            vi: 'Bạn có thể thu hẹp yêu cầu hoặc chờ quản trị viên xem lại các giới hạn trước khi chạy lại.',
             en: 'You can narrow the task scope or wait for an admin to review the limit before retrying.',
         },
         {
             pattern: /r3|r4|approval|human approval|executive/i,
-            vi: 'Bạn có thể gửi review như hiện tại, hoặc tách yêu cầu thành bước lập kế hoạch rủi ro thấp hơn trước.',
+            vi: 'Bạn có thể gửi yêu cầu hiện tại để rà soát hoặc bắt đầu bằng một bước lập kế hoạch có rủi ro thấp hơn.',
             en: 'You can keep this in review, or split the task into a lower-risk planning step first.',
         },
     ];
@@ -366,18 +366,18 @@ export function ProcessingScreen({
                     .join(', ');
                 setError(missing
                     ? (isVi ? `Thiếu thông tin bắt buộc: ${missing}` : `Missing required input: ${missing}`)
-                    : (isVi ? 'Cần thêm thông tin trước khi thực thi.' : 'Spec needs additional info before execution.'));
+                    : (isVi ? 'Hãy bổ sung thông tin trước khi chạy yêu cầu.' : 'Spec needs additional info before execution.'));
                 return true;
             }
 
             if (enforcement?.status === 'BLOCK') {
-                setError(data.error || (isVi ? 'Bị chặn bởi CVF.' : 'Blocked by CVF enforcement.'));
+                setError(data.error || (isVi ? 'CVF đã chặn yêu cầu này.' : 'Blocked by CVF enforcement.'));
                 if (data.guidedResponse) setGuidedResponse(data.guidedResponse);
                 return true;
             }
 
             if (enforcement?.status === 'NEEDS_APPROVAL') {
-                setError(data.error || (isVi ? 'Cần phê duyệt trước khi thực thi.' : 'Approval required before execution.'));
+                setError(data.error || (isVi ? 'Yêu cầu cần được phê duyệt trước khi chạy.' : 'Approval required before execution.'));
                 if (data.guidedResponse) setGuidedResponse(data.guidedResponse);
                 setEnforcementStatus('NEEDS_APPROVAL');
                 setApprovalSafeHint(resolveApprovalSafeHint(enforcement.reasons, isVi));
@@ -801,7 +801,7 @@ export function ProcessingScreen({
                         </p>
                         <p className="mt-2 text-xs text-amber-600 dark:text-amber-400">
                             {isVi
-                                ? 'Yêu cầu phê duyệt hiện hết hạn sau 24 giờ trong workflow local.'
+                                ? 'Yêu cầu phê duyệt trên thiết bị này hết hạn sau 24 giờ.'
                                 : 'Approval requests currently expire after 24 hours in the local workflow.'}
                         </p>
                         {approvalSafeHint && (

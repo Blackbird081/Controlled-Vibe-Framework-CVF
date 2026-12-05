@@ -1,4 +1,4 @@
-import { expect, Page } from '@playwright/test';
+import { expect, Page, request as playwrightRequest } from '@playwright/test';
 import { createHmac } from 'node:crypto';
 
 // Text Encoding Exception: localized Vietnamese UI labels are intentional
@@ -27,6 +27,22 @@ export async function seedStorage(page: Page) {
         localStorage.setItem('cvf_setup_banner_dismissed', 'true');
     }, DEFAULT_SETTINGS);
 }
+
+/**
+ * Post-login readiness: the outcome-first Home is hydrated once its goal input
+ * ("Bạn muốn tạo gì?" / "What do you want to create?") is enabled. The template
+ * cards (for example Phân tích Chiến lược) now live behind the template library
+ * toggle, so they are no longer a first-paint readiness signal.
+ */
+export async function expectHomeReady(page: Page) {
+    await expect(page.getByRole('textbox', { name: HOME_GOAL_INPUT_NAME })).toBeEnabled({ timeout: 45_000 });
+}
+
+/** Login form fields (stable ids; the sample-account placeholders were removed from the form). */
+export const LOGIN_USERNAME_INPUT = '#cvf-login-username';
+export const LOGIN_PASSWORD_INPUT = '#cvf-login-password';
+
+export const HOME_GOAL_INPUT_NAME = /Bạn muốn tạo gì|What do you want to create/i;
 
 async function signInViaNextAuth(page: Page, username: string, password: string): Promise<boolean> {
     const csrfResponse = await page.request.get('/api/auth/csrf');
@@ -87,7 +103,7 @@ export async function loginAs(page: Page, username: string, password: string) {
     const signedIn = await signInViaNextAuth(page, username, password);
     if (signedIn) {
         await page.goto('/home', { waitUntil: 'domcontentloaded', timeout: 15_000 });
-        await expect(page.getByRole('button', { name: /Phân tích Chiến lược|Strategy Analysis/i }).first()).toBeEnabled({ timeout: 15_000 });
+        await expectHomeReady(page);
         return;
     }
 
@@ -95,8 +111,8 @@ export async function loginAs(page: Page, username: string, password: string) {
     // Inputs in server HTML can be visible before React owns their values.
     // Wait for the existing client session gate before filling, not only clicking.
     const loginButton = await waitForLoginButtonReady(page, 10_000);
-    await page.locator('input[type="text"][placeholder="admin"]').fill(username);
-    await page.locator('input[type="password"][placeholder="admin123"]').fill(password);
+    await page.locator(LOGIN_USERNAME_INPUT).fill(username);
+    await page.locator(LOGIN_PASSWORD_INPUT).fill(password);
 
     // Role select is optional — some login forms don't have it
     const roleSelect = page.locator('select');
@@ -109,18 +125,31 @@ export async function loginAs(page: Page, username: string, password: string) {
     // enabled state before clicking. Never press Enter against a
     // still-disabled/checking form as a fallback.
     await loginButton.click({ timeout: 10_000 });
-    await expect(page.getByRole('button', { name: /Phân tích Chiến lược|Strategy Analysis/i }).first()).toBeEnabled({ timeout: 15_000 });
+    await expectHomeReady(page);
 }
 
 export async function login(page: Page) {
     await loginAs(page, 'admin', 'admin123');
 }
 
+/**
+ * Opens the Strategy Analysis template form from the outcome-first Home. The
+ * template cards live in the template library, which is closed until its toggle
+ * is used; the card is clicked only once hydration has enabled it.
+ */
+export async function openStrategyTemplate(page: Page) {
+    const library = page.locator('#home-spec-library');
+    if (!(await library.isVisible())) {
+        await page.getByRole('button', { name: /Mở thư viện mẫu|Open template library/i }).click();
+    }
+    const card = library.getByRole('button', { name: /Phân tích Chiến lược|Strategy Analysis/i }).first();
+    await expect(card).toBeEnabled({ timeout: 15_000 });
+    await card.click();
+}
+
 export async function openStrategyAnalysis(page: Page) {
     await page.goto('/home');
-    const strategyButton = page.getByRole('button', { name: /Strategy Analysis|Phân tích Chiến lược|Chiến lược/i }).first();
-    await strategyButton.waitFor({ state: 'visible', timeout: 10_000 });
-    await strategyButton.click();
+    await openStrategyTemplate(page);
     await page.getByPlaceholder('VD: Mở rộng thị trường miền Trung').fill('Mở rộng thị trường miền Trung');
     await page.getByPlaceholder('Mô tả ngành, quy mô, thị trường...').fill('Bối cảnh kiểm thử E2E cho CVF v1.6');
     await page.getByRole('button', { name: /Gửi đi|Submit/i }).click();
@@ -141,7 +170,68 @@ export async function sendSpecToAgent(page: Page, mode: 'simple' | 'governance' 
     await page.getByRole('heading', { name: 'CVF Agent' }).waitFor();
 }
 
-export async function seedStorageWithAlibaba(page: Page, model = 'qwen-plus') {
+/**
+ * Free-quota text model for the Alibaba lane (the server forces
+ * CVF_ALIBABA_FREE_QUOTA_ONLY=1 and refuses unlisted models). This is the Web
+ * canonical Alibaba default; pick another listed model only when a test needs it.
+ */
+export const LIVE_FREE_QUOTA_MODEL = 'qwen-plus-character';
+
+/** Web default model for the OpenAI lane (GOVERNED_ROUTE_DEFAULT_MODEL). */
+export const LIVE_OPENAI_MODEL = 'gpt-6-luna';
+
+export type LiveProvider = 'alibaba' | 'openai';
+
+/**
+ * Live provider for the release-gate specs. The release gate sets
+ * CVF_E2E_LIVE_PROVIDER for its Playwright child; unset means the Alibaba
+ * free-quota lane, so direct runs behave as before. Anything else fails closed.
+ */
+function resolveLiveProvider(): LiveProvider {
+    const raw = (process.env.CVF_E2E_LIVE_PROVIDER ?? '').trim().toLowerCase();
+    if (raw === '' || raw === 'alibaba') return 'alibaba';
+    if (raw === 'openai') return 'openai';
+    throw new Error('CVF_E2E_LIVE_PROVIDER_INVALID: expected alibaba or openai');
+}
+
+export const LIVE_PROVIDER: LiveProvider = resolveLiveProvider();
+export const LIVE_MODEL = LIVE_PROVIDER === 'openai' ? LIVE_OPENAI_MODEL : LIVE_FREE_QUOTA_MODEL;
+
+/** Hosts the product's browser-direct clients call; used only to count/observe direct provider POSTs. */
+export const BROWSER_DIRECT_ORIGINS = ['https://dashscope-intl.aliyuncs.com/', 'https://api.openai.com/'] as const;
+export const LIVE_BROWSER_DIRECT_ORIGIN = LIVE_PROVIDER === 'openai' ? 'https://api.openai.com/' : 'https://dashscope-intl.aliyuncs.com/';
+
+export function isBrowserDirectProviderPost(request: { url(): string; method(): string }): boolean {
+    return request.method() === 'POST' && BROWSER_DIRECT_ORIGINS.some(origin => request.url().startsWith(origin));
+}
+
+export async function seedStorageWithOpenAI(page: Page, model = LIVE_OPENAI_MODEL) {
+    const key = process.env.OPENAI_API_KEY ?? process.env.CVF_OPENAI_API_KEY ?? '';
+    await page.addInitScript(({ key: k, model: selectedModel }) => {
+        localStorage.setItem('cvf_settings', JSON.stringify({
+            providers: {
+                openai: { apiKey: k, enabled: true, selectedModel },
+            },
+            preferences: {
+                defaultProvider: 'openai',
+                defaultLanguage: 'vi',
+                autoSaveHistory: true,
+                showWelcomeTour: false,
+            },
+        }));
+        localStorage.setItem('cvf_onboarding_complete', 'true');
+        localStorage.setItem('cvf_onboarding_seen', '1');
+        localStorage.setItem('cvf_setup_banner_dismissed', 'true');
+    }, { key, model });
+}
+
+/** Seeds the browser settings for the gate-selected live provider (see LIVE_PROVIDER). */
+export async function seedStorageWithLiveProvider(page: Page) {
+    if (LIVE_PROVIDER === 'openai') await seedStorageWithOpenAI(page);
+    else await seedStorageWithAlibaba(page);
+}
+
+export async function seedStorageWithAlibaba(page: Page, model = LIVE_FREE_QUOTA_MODEL) {
     const key = process.env.DASHSCOPE_API_KEY ?? '';
     await page.addInitScript(({ key: k, model: selectedModel }) => {
         localStorage.setItem('cvf_settings', JSON.stringify({
@@ -181,11 +271,18 @@ export async function seedStorageWithDeepSeek(page: Page) {
     }, key);
 }
 
+/**
+ * Opens the AI provider Settings modal. The header "Cài đặt" button opens only the
+ * appearance panel; provider settings live under the sidebar Account group
+ * (collapsed by default), which must be expanded before its Settings item is used.
+ */
 export async function openSettingsModal(page: Page) {
     await page.goto('/home');
-    const settingsButton = page.getByRole('button', { name: /Cài đặt|Settings/i }).last();
-    await settingsButton.waitFor({ state: 'visible', timeout: 10_000 });
-    await settingsButton.click();
+    const account = page.locator('[data-sidebar-group="account"]');
+    const toggle = account.getByRole('button', { expanded: false }).first();
+    await toggle.waitFor({ state: 'visible', timeout: 10_000 });
+    await toggle.click();
+    await account.getByRole('group').getByRole('button', { name: /^(Cài đặt|Settings)$/i }).click();
     await expect(page.getByRole('heading', { name: /Cài đặt|Settings/i })).toBeVisible({ timeout: 10_000 });
 }
 
@@ -224,8 +321,8 @@ Label any material assumption. Do not expand into a full strategy report.`,
             constraints: 'Ngân sách 300 triệu VND, 6 tháng',
             priority: 'Growth',
         },
-        provider: 'alibaba',
-        model: 'qwen-flash',
+        provider: LIVE_PROVIDER,
+        model: LIVE_MODEL,
         mode,
         action: 'analyze',
     };
@@ -240,11 +337,20 @@ Label any material assumption. Do not expand into a full strategy report.`,
         serviceHeaders['x-cvf-service-signature'] = createHmac('sha256', serviceToken).update(`${timestamp}.${rawBody}`).digest('hex');
     }
 
-    const response = await page.request.post('/api/execute', {
-        data: rawBody,
-        headers: serviceHeaders,
-    });
-
-    const body = await response.json();
-    return { response, body };
+    if (!serviceToken) {
+        // No service identity configured: only a session can be presented, and the canonical route admits only
+        // OAuth-bound sessions to its lineage journal.
+        const response = await page.request.post('/api/execute', { data: rawBody, headers: serviceHeaders });
+        return { response, body: await response.json() };
+    }
+    // Signed service identity, admitted exactly as for automation. A present session cookie would take the session
+    // branch ("cannot fall through to a service principal"), so the request carries no cookies.
+    const origin = new URL(page.url()).origin;
+    const service = await playwrightRequest.newContext({ baseURL: origin });
+    try {
+        const response = await service.post('/api/execute', { data: rawBody, headers: serviceHeaders });
+        return { response, body: await response.json() };
+    } finally {
+        await service.dispose();
+    }
 }

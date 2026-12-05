@@ -275,6 +275,7 @@ describe('/api/execute canonical denials and explicit failures', () => {
         const data = await res.json();
         expect(res.status).toBe(400);
         expect(data.error).toMatch(/API key not configured for provider: openai/);
+        expect(data.error).toContain('Configure-CVF-Web-Keys.cmd');
         expect(effects.knowledge).not.toHaveBeenCalled();
         expect(effects.memory).not.toHaveBeenCalled();
         expect(effects.fetchSpy).not.toHaveBeenCalled();

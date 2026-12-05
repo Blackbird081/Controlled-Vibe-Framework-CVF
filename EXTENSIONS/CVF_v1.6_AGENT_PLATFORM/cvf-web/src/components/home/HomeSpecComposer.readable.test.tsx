@@ -1,5 +1,5 @@
 // Text Encoding Exception: operator-facing Vietnamese copy.
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { expect, it, vi } from 'vitest';
 import { HomeSpecComposer } from './HomeSpecComposer';
 const request = vi.hoisted(() => vi.fn());
@@ -22,14 +22,14 @@ it('shows a readable specification with copy and guidance while retaining downlo
 });
 it('uses plain language on the English home screen before any input', () => {
  render(<HomeSpecComposer language="en" library={null} />);
- expect(screen.getByText('Describe what you need, then review and download the specification for your assistant.')).toBeTruthy();
+ expect(screen.getByText('CVF helps you turn what you need into a clear specification. To get a finished result, use the specification with your own AI assistant or choose one of the options below.')).toBeTruthy();
  expect(screen.queryByText(/\bagent\b|CVF Toolkit|Governance|Streaming/i)).toBeNull();
 });
 it.each([
  ['en', 'What do you want to create?', 'Write an order handoff procedure', 'Continue', 'Use this outcome',
   'What should the first version leave out?', 'Review specification', 'These details will be clarified before any work that depends on them.'],
  ['vi', 'Bạn muốn tạo gì?', 'Viết quy trình bàn giao đơn hàng', 'Tiếp tục', 'Dùng loại kết quả này',
-  'Bản đầu KHÔNG cần làm gì?', 'Xem lại đặc tả', 'Trợ lý sẽ xác định chi tiết nào còn cần làm rõ trước khi làm phần phụ thuộc.'],
+  'Bản đầu KHÔNG cần làm gì?', 'Xem lại', 'Trợ lý sẽ xác định chi tiết nào còn cần làm rõ trước khi làm phần phụ thuộc.'],
 ] as const)('keeps the default %s preview in plain language', async (language, goal, input, next, confirm, optionalField, review, explanation) => {
  request.mockImplementation(async p => p.action === 'choose' ? { decision:'preselect', templateId:'documentation', runId:'fixture' }
   : p.action === 'fields' ? {missing: [{id:'outOfScope',label:'Excluded from the first version'}]} : {});
@@ -55,13 +55,23 @@ it.each([
 });
 it('describes the Vietnamese handoff without specialist vocabulary', async () => {
  request.mockImplementation(async p => p.action === 'choose' ? { decision:'preselect', templateId:'documentation', runId:'fixture' } : p.action === 'fields' ? {missing: []} : {});
+ const handoff = 'CVF giúp bạn viết rõ việc cần làm thành một bản mô tả yêu cầu. Để có sản phẩm, bạn dùng bản này với trợ lý AI của bạn, hoặc với các lựa chọn bên dưới.';
  render(<HomeSpecComposer language="vi" library={null} />);
+ expect(screen.getAllByText(handoff)).toHaveLength(1);
  fireEvent.change(screen.getByLabelText('Bạn muốn tạo gì?'), {target:{value:'Viết tài liệu bàn giao công việc cho nhân viên mới'}});
  fireEvent.click(screen.getByRole('button',{name:'Tiếp tục'}));
  fireEvent.click(await screen.findByRole('button',{name:'Dùng loại kết quả này'}));
- fireEvent.click(await screen.findByRole('button',{name:'Xem lại đặc tả'}));
+ expect(screen.queryByText(handoff)).toBeNull();
+ fireEvent.click(await screen.findByRole('button',{name:'Xem lại'}));
+ expect(screen.getAllByText(handoff)).toHaveLength(1);
+ const options = within(screen.getByRole('group', { name: 'Cách dùng tệp này' }));
+ expect(options.getByRole('button', { name: 'Tải bản tóm tắt tiếng Việt' })).toBeTruthy();
+ expect(options.getByRole('button', { name: 'Sao chép' })).toBeTruthy();
+ expect(options.getByRole('button', { name: 'Sửa thông tin đã nhập' })).toBeTruthy();
  expect(screen.getByText('Gợi ý kỹ năng cho trợ lý nhận việc')).toBeTruthy();
- expect(screen.getByRole('button',{name:'Tải bản đặc tả'}).getAttribute('aria-describedby')).toBe(screen.getByText('Dùng tệp này để giao việc cho trợ lý của bạn.').id);
+ expect(options.getByRole('button',{name:'Tải tệp tiếng Anh cho trợ lý AI'}).getAttribute('aria-describedby')).toBe(screen.getByText('Dùng tệp này để giao việc cho trợ lý của bạn.').id);
+ expect(screen.getByText(/gửi tệp tiếng Anh cho trợ lý AI thực hiện/)).toBeTruthy();
+ expect(screen.queryByText(/gửi tệp tiếng Anh cho agent thực hiện/)).toBeNull();
 });
 it('asks for additional detail instead of repeating the requested result and reuses the description in a general draft', async () => {
  request.mockResolvedValue({ decision:'clarify', runId:'fixture', candidates:[] });
@@ -69,7 +79,7 @@ it('asks for additional detail instead of repeating the requested result and reu
  const goal='Write a short message to welcome new customers';
  fireEvent.change(screen.getByLabelText('What do you want to create?'), {target:{value:goal}});
  fireEvent.click(screen.getByRole('button',{name:'Continue'}));
- expect(await screen.findByLabelText('What other details should the assistant know?')).toBeTruthy();
+ expect(await screen.findByRole('form', { name: 'What other details should the assistant know?' })).toBeTruthy();
  expect(screen.queryByLabelText('What specific document or result do you want?')).toBeNull();
 });
 it('opens the existing assistant with the entered draft', () => {

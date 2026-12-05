@@ -5,17 +5,20 @@ import { useParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { SurfaceTopBar } from '@/components';
 import { SkillDetailView } from '@/components/SkillDetailView';
-import { Skill, SkillCategory, SkillIndexPayload } from '@/types/skill';
+import type { Skill } from '@/types/skill';
+import { fetchSkillIndex, skillPresentation, SkillSessionExpired } from '@/lib/skill-presentation';
+import { SkillLoadMessage } from '@/components/SkillReading';
 import { useLanguage } from '@/lib/i18n';
 
 export default function SkillDetailPage() {
     const params = useParams();
-    const { t } = useLanguage();
+    const { t, language } = useLanguage();
+    const vi = language === 'vi';
     const domain = (params?.domain as string | undefined) ?? '';
     const skillId = (params?.skill as string | undefined) ?? '';
     const [skill, setSkill] = useState<Skill | null>(null);
     const [loading, setLoading] = useState(true);
-    const [notFound, setNotFound] = useState(false);
+    const [loadError, setLoadError] = useState<'expired' | 'unavailable' | null>(null);
 
     useEffect(() => {
         if (!domain || !skillId) return;
@@ -23,25 +26,18 @@ export default function SkillDetailPage() {
 
         async function load() {
             setLoading(true);
-            setNotFound(false);
+            setLoadError(null);
             try {
-                const response = await fetch('/data/skills-index.json', { cache: 'no-store' });
-                if (!response.ok) {
-                    throw new Error('Failed to load skill index');
-                }
-                const payload = await response.json() as SkillIndexPayload | SkillCategory[];
-                const categories: SkillCategory[] = Array.isArray(payload) ? payload : (payload.categories ?? []);
+                const categories = await fetchSkillIndex();
                 const category = categories.find((item) => item.id === domain);
                 const found = category?.skills?.find((item) => item.id === skillId) ?? null;
                 if (active) {
                     setSkill(found);
-                    setNotFound(!found);
                 }
             } catch (error) {
-                console.error('Failed to load skill detail', error);
                 if (active) {
                     setSkill(null);
-                    setNotFound(true);
+                    setLoadError(error instanceof SkillSessionExpired ? 'expired' : 'unavailable');
                 }
             } finally {
                 if (active) {
@@ -66,7 +62,11 @@ export default function SkillDetailPage() {
         );
     }
 
-    if (notFound || !skill) {
+    if (loadError) {
+        return <div className="mx-auto max-w-5xl p-6"><SkillLoadMessage expired={loadError === 'expired'} vi={vi} /></div>;
+    }
+
+    if (!skill) {
         return (
             <div className="pb-10">
                 <SurfaceTopBar
@@ -88,8 +88,7 @@ export default function SkillDetailPage() {
     return (
         <div className="pb-10">
             <SurfaceTopBar
-                title={skill.title}
-                subtitle={`${skill.domain} - ${skill.difficulty}`}
+                title={skillPresentation(domain, skill, vi).title}
                 actions={(
                     <Link
                         href="/skills"
@@ -101,7 +100,7 @@ export default function SkillDetailPage() {
             />
 
             <div className="mx-auto max-w-5xl px-4 py-6 sm:px-6">
-                <SkillDetailView skill={skill} />
+                <SkillDetailView skill={skill} categoryId={domain} />
             </div>
         </div>
     );

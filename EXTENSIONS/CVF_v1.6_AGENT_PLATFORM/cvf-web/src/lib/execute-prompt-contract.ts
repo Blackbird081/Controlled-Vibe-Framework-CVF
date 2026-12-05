@@ -51,17 +51,17 @@ function collectRequestText(request: ExecutionRequest): string {
 }
 
 export function resolveResponseLanguage(request: ExecutionRequest): 'English' | 'Vietnamese' {
-  if (request.templateId === 'documentation') {
-    const inputText = Object.entries(request.inputs)
-      .filter(([key]) => !key.startsWith('_'))
-      .map(([, value]) => value || '').join('\n');
-    const explicitVi = /(?:tiếng\s+việt|tieng\s+viet|in\s+vietnamese)/i.test(inputText);
-    const explicitEn = /(?:tiếng\s+anh|tieng\s+anh|in\s+english)/i.test(inputText);
-    if (explicitVi !== explicitEn) return explicitVi ? 'Vietnamese' : 'English';
-  }
-  const text = collectRequestText(request);
+  const entered = [...new Set(Object.entries(request.inputs)
+    .filter(([key]) => !key.startsWith('_'))
+    .map(([, value]) => value?.trim()).filter(Boolean))];
+  // Form intent is rendered from template copy and repeated field values. Older
+  // integrations with no fields can still supply their own intent directly.
+  const text = (entered.length ? entered.join('\n') : request.intent).toLowerCase().normalize('NFC');
+  const explicitVi = /(?:tiếng\s+việt|tieng\s+viet|in\s+vietnamese)/i.test(text);
+  const explicitEn = /(?:tiếng\s+anh|tieng\s+anh|in\s+english)/i.test(text);
+  if (explicitVi !== explicitEn) return explicitVi ? 'Vietnamese' : 'English';
   const vietnameseMarks = (text.match(/[àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđ]/gi) || []).length;
-  const vietnameseWords = (text.match(/\b(tôi|muốn|cần|cho|với|người|ứng dụng|tính năng|khách|hàng|quy trình|bàn giao|kiểm tra)\b/gi) || []).length;
+  const vietnameseWords = (text.match(/\b(toi|muon|can|cho|voi|nguoi|ung dung|tinh nang|khach hang|quy trinh|ban giao|kiem tra)\b/gi) || []).length;
   const englishWords = (text.match(/\b(the|for|with|operator|support|product|app|feature|pricing|decision|compare|create|checklist|onboarding|customer|workflow|acceptance|criteria)\b/gi) || []).length;
 
   return vietnameseMarks + vietnameseWords > englishWords ? 'Vietnamese' : 'English';
@@ -520,7 +520,20 @@ export function buildExecutionPrompt(request: ExecutionRequest, trusted?: { html
   prompt += isDocumentation
     ? `### Response Language\nUse ${responseLanguage} for the user-facing body; ${headingRule}.\n\n`
     : `### Response Language\nUse ${responseLanguage} for the final answer. Do not translate the deliverable into another language unless the user explicitly asks.\n\n`;
-  prompt += `### User Intent\n${intent}\n\n`;
+  const fieldValues = new Map<string, string>();
+  for (const [key, value] of Object.entries(inputs)) {
+    const text = value?.trim();
+    if (!key.startsWith('_') && text && !fieldValues.has(text)) fieldValues.set(text, key);
+  }
+  function referenceRepeatedField(section: string) {
+    for (const [text, key] of fieldValues) {
+      if (section === text) return `See input field: ${key}.`;
+      if (text.length >= 80) section = section.replaceAll(text, `[see input field: ${key}]`);
+    }
+    return section;
+  }
+  const distinctIntent = referenceRepeatedField(intent.trim());
+  prompt += `### User Intent\n${distinctIntent}\n\n`;
   prompt += `### Input Data\n`;
 
   for (const [key, value] of Object.entries(inputs)) {
@@ -534,7 +547,9 @@ export function buildExecutionPrompt(request: ExecutionRequest, trusted?: { html
         .map(word => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
         .join(' ');
 
-      prompt += `\n**${label}:**\n${value}\n`;
+      const firstField = fieldValues.get(value.trim());
+      const content = firstField && firstField !== key ? `See input field: ${firstField}.` : value;
+      prompt += `\n**${label}:**\n${content}\n`;
     }
   }
 
@@ -601,7 +616,7 @@ export function buildExecutionPrompt(request: ExecutionRequest, trusted?: { html
       prompt += `\n`;
     }
     if (docWordLimit === undefined && !primaryDeliverableContract && template.outputTemplate) {
-      const renderedOutputTemplate = renderTemplateIntent(template.outputTemplate, inputs);
+      const renderedOutputTemplate = referenceRepeatedField(renderTemplateIntent(template.outputTemplate, inputs));
       prompt += `Use these headings and labels exactly where applicable:\n`;
       prompt += `\`\`\`markdown\n${renderedOutputTemplate}\n\`\`\`\n\n`;
     }

@@ -30,8 +30,8 @@ describe('Home specification plain language', () => {
         });
         fireEvent.click(screen.getByRole('button', { name: 'Tiếp tục' }));
         fireEvent.click(await screen.findByRole('button', { name: 'Dùng loại kết quả này' }));
-        fireEvent.click(await screen.findByRole('button', { name: 'Xem lại đặc tả' }));
-        const article = screen.getByRole('article', { name: 'Bản đặc tả' });
+        fireEvent.click(await screen.findByRole('button', { name: 'Xem lại' }));
+        const article = screen.getByRole('article', { name: 'Bản mô tả yêu cầu' });
         expect(article.textContent).toContain('Lấy từ phần bạn mô tả (chưa nhập riêng)');
         expect(article.textContent).not.toContain('User Context');
     });

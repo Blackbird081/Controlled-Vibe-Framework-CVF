@@ -2,14 +2,26 @@
 import { generateSpec } from '@/components/SpecExport';
 import { getHomeExportTemplate, getHomeOutcomeAuthority, getLegacyHomeSpecFields, type HomeSpecLocale } from '@/lib/home-spec-jev-catalog';
 import { getHomeCommonQuestions, isHomeCommonQuestion } from '@/lib/home-spec-common-questions';
-import { inferRiskLevelFromText, matchesOutsideAction } from '@/lib/risk-check';
+import { highestRisk, inferRiskLevelFromText, matchesSensitiveApprovalContent, type RiskLevel } from '@/lib/risk-check';
+import { normalizeRequestText } from '@/lib/physical-safety';
 import type { Template } from '@/types';
 import { collectHomeOpenQuestions, dedupeHomeOpenQuestions } from './home-spec-open-questions';
 import { hasOutsideEffectCue } from '@/lib/home-spec-outside-effect-cues';
+import { homeRiskQuestions } from './home-spec-clarify-questions';
 import { homeSpecExternalRequest } from './home-spec-external-request';
 import { buildHomeReadableSection, homeSpecPreviewCopy, type HomeReadableSection } from './home-spec-readable';
 
 export const HOME_OPEN_QUESTION_LIMIT = 10;
+
+const outsideEffects = [
+    /\b(?:dang (?:bai|tin|anh|video|len)|dua [^.!?\n]{0,55} len mang|chia se [^.!?\n]{0,55} (?:cho|voi)|gui (?:(?:[^.!?\n]{1,55} )?(?:zalo|sms|messenger)|tin nhan|thong bao))\b/,
+    /\b(?:publish|post (?:to|on|online)|upload|email (?:all|every|my|our)|send [^.!?\n]{0,55} by (?:sms|email))\b/,
+    /\b(?:automatically (?:text|notify|email|call)|tu dong (?:nhan|goi dien|thong bao|chuyen khoan))\b/,
+    /\b(?:sua|cap nhat) [^.!?\n]{0,65}(?:trang web|website)[^.!?\n]{0,65}(?:dang chay|dang hoat dong)\b/,
+    /\b(?:use (?:my |our |the )?(?:openai|api) key|dung (?:khoa|ma) api)\b/,
+];
+const containsSecrets = /\b(?:luu|ghi nho|ghi lai) (?:mat khau|ma pin)|\b(?:store|remember) (?:the |my |our )?(?:password|pin)\b/;
+const explicitSensitiveData = /\b(?:du lieu (?:ca nhan|cua tre|tre em)|thong tin ca nhan|ho so benh nhan)\b/;
 
 export function prepareHomeSpec(
     template: Template,
@@ -20,29 +32,29 @@ export function prepareHomeSpec(
     userText: string,
     suggestedAssfPackageId?: string,
     genericFieldLabels?: Record<string, string>,
-    readable?: { sections: readonly HomeReadableSection[]; references?: string },
-): { markdown: string; openQuestions: string[] } {
-    const localized = getHomeExportTemplate(template.id, 'en') ?? template;
+    readable?: { sections: readonly HomeReadableSection[]; references?: string; authorityInput?: { text: string; details: string } },
+): { markdown: string; openQuestions: string[]; riskLevel: RiskLevel } {
+    const catalogTemplate = getHomeExportTemplate(template.id, 'en');
+    const localized = catalogTemplate ?? template;
     const authority = getHomeOutcomeAuthority(template.id);
-    const riskInputs = [userText, ...Object.values(enteredValues)].join('\n');
-    // Only the generic Home path falls back to R1. A keyword or an authority floor still raises the level.
-    const riskLevel = inferRiskLevelFromText(riskInputs, {
-        floor: authority?.riskLevel,
-        fallback: template.id === 'home-general' ? 'R1' : 'R3',
-        // An outside action is left out of the first preview below; it does not withhold the local part.
-        outsideActionsLeftOut: template.id === 'home-general',
-    }) ?? 'R3';
-    const flagged = homeSpecExternalRequest(userText, Object.values(enteredValues).join(' ')) !== null;
-    // The first-preview permission is narrower than the displayed level: generic path only (a matched template's
-    // R1 floor is not consent) and no external-action request. Safety rests on the limits written into the permission;
-    // an outside-effect cue only marks that part of the request as left out, it does not withhold the local part.
-    const userTexts = [userText, context, ...Object.values(enteredValues), ...Object.values(coverageValues),
-        ...(readable?.sections.map(section => section.value) ?? []), readable?.references ?? ''];
-    const firstPreview = (riskLevel === 'R0' || riskLevel === 'R1') && !flagged && template.id === 'home-general';
-    // Every action that did not raise the level above is marked as left out, whether or not the cue list knows it.
-    const outsidePart = firstPreview && (matchesOutsideAction(riskInputs) || hasOutsideEffectCue(...userTexts));
+    const details = readable?.authorityInput?.details ?? [...Object.values(enteredValues), readable?.references ?? ''].join('\n');
+    const authorityText = readable?.authorityInput?.text ?? userText;
+    const riskInputs = [authorityText, details].join('\n');
+    const restriction = homeSpecExternalRequest(authorityText, details);
+    const normalized = normalizeRequestText(riskInputs);
+    const external = Boolean(restriction) || outsideEffects.some(pattern => pattern.test(normalized));
+    const sensitive = containsSecrets.test(normalized) || explicitSensitiveData.test(normalized)
+        || matchesSensitiveApprovalContent(riskInputs) || homeRiskQuestions(language, riskInputs).length > 0;
+    const fallback = template.id === 'home-general' || catalogTemplate ? 'R1' : 'R3';
+    const contentRisk = highestRisk(inferRiskLevelFromText(riskInputs, { fallback }), external ? 'R3' : sensitive ? 'R2' : null);
+    const riskLevel = highestRisk(contentRisk, authority?.riskLevel) ?? fallback;
+    const firstPreview = (riskLevel === 'R0' || riskLevel === 'R1')
+        && template.id === 'home-general';
+    // Broader mentions still get the explicit exclusions in the bounded local preview.
+    const outsidePart = firstPreview && hasOutsideEffectCue(riskInputs);
     const certifiedBoundaries = authority ? [
         '### Certified Outcome Boundaries',
+        'When using a certified package, apply at least its risk floor and follow its execution boundaries below.',
         ...authority.packs.map(({ id, risk, authorityScope, executionBoundary }) => [
             `- Package \`${id}\` has a ${risk.riskLevel} risk floor and ${authorityScope.authorityLevel} authority.`,
             `  - Human review required: ${risk.humanReviewRequired ? 'yes' : 'no'}.`,
@@ -76,7 +88,7 @@ export function prepareHomeSpec(
     });
     const readableSections = readable?.sections ?? [{ label: homeSpecPreviewCopy[language].description, value: userText.trim() }];
     const readableMarkdown = buildHomeReadableSection(language, readableSections, readable?.references, openQuestions, outsidePart);
-    return { markdown: readableMarkdown + markdown, openQuestions };
+    return { markdown: readableMarkdown + markdown, openQuestions, riskLevel };
 }
 
 export function generateHomeSpec(...args: Parameters<typeof prepareHomeSpec>): string {

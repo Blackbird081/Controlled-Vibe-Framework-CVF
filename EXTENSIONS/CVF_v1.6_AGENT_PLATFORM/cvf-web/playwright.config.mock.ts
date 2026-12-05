@@ -4,7 +4,8 @@ const PLAYWRIGHT_PORT = Number(process.env.CVF_PLAYWRIGHT_PORT ?? 3001);
 
 export default defineConfig({
     testDir: './tests/e2e',
-    timeout: 60_000,
+    // First-request dev compilation of the Home route alone can take 20-30 s on a cold server.
+    timeout: 90_000,
     workers: 1,
     expect: {
         timeout: 15_000,

@@ -362,37 +362,37 @@ export function SettingsPage({ onClose }: SettingsPageProps) {
     const labels = {
         vi: {
             title: '⚙️ Cài đặt',
-            providers: '🔑 AI Providers',
-            preferences: '🎨 Preferences',
-            data: '💾 Data',
-            integrations: '🔗 Integrations',
-            apiKey: 'API Key',
+            providers: '🔑 Nhà cung cấp AI',
+            preferences: '🎨 Tùy chọn',
+            data: '💾 Dữ liệu',
+            integrations: '🔗 Kết nối',
+            apiKey: 'Khóa API',
             show: 'Hiện',
             hide: 'Ẩn',
             enabled: 'Bật',
             disabled: 'Tắt',
-            defaultProvider: 'Provider mặc định',
-            defaultProviderNote: 'Nhấn "Lưu cài đặt" để áp dụng thay đổi. Provider mặc định chọn ở đây được dùng cho các lần chạy từ trình duyệt này và thay thế mặc định của máy chủ.',
-            defaultMode: 'Chế độ export mặc định',
+            defaultProvider: 'Nhà cung cấp AI mặc định',
+            defaultProviderNote: 'Nhấn "Lưu cài đặt" để áp dụng. Các lần chạy từ trình duyệt này sẽ dùng nhà cung cấp AI bạn chọn ở đây thay cho mặc định của máy chủ.',
+            defaultMode: 'Chế độ xuất mặc định',
             defaultLang: 'Ngôn ngữ mặc định',
-            autoSave: 'Tự động lưu history',
-            showTour: 'Hiện welcome tour',
-            analytics: 'Bật analytics (local-only)',
+            autoSave: 'Tự động lưu lịch sử hoạt động',
+            showTour: 'Hiện hướng dẫn làm quen',
+            analytics: 'Bật thống kê sử dụng (chỉ trên thiết bị này)',
             openClaw: '🐾 OpenClaw',
-            openClawEnabled: 'Bật OpenClaw Adapter',
+            openClawEnabled: 'Bật kết nối OpenClaw',
             openClawMode: 'Chế độ OpenClaw',
             openClawDesc: 'AI có thể đề xuất. Chỉ CVF mới được thực thi.',
-            multiAgentMode: 'Chế độ Multi-Agent',
-            multiAgentSingle: 'Single AI (1 AI nhiều vai)',
-            multiAgentMulti: 'Multi AI (mỗi vai 1 AI)',
-            agentProviders: 'Gán Provider theo vai trò',
-            roleOrchestrator: 'Orchestrator',
-            roleArchitect: 'Architect',
-            roleBuilder: 'Builder',
-            roleReviewer: 'Reviewer',
-            export: 'Xuất Settings',
-            import: 'Nhập Settings',
-            reset: 'Reset tất cả',
+            multiAgentMode: 'Cách phân công vai trò cho AI',
+            multiAgentSingle: '1 trợ lý AI đảm nhiệm nhiều vai trò',
+            multiAgentMulti: 'Mỗi vai trò dùng 1 trợ lý AI',
+            agentProviders: 'Chọn nhà cung cấp dịch vụ AI cho từng vai trò',
+            roleOrchestrator: 'Điều phối',
+            roleArchitect: 'Thiết kế',
+            roleBuilder: 'Thực hiện',
+            roleReviewer: 'Rà soát',
+            export: 'Xuất cài đặt',
+            import: 'Nhập cài đặt',
+            reset: 'Đặt lại tất cả',
             save: 'Lưu cài đặt',
             discard: 'Hủy thay đổi',
             unsaved: 'Có thay đổi chưa lưu',
@@ -403,10 +403,10 @@ export function SettingsPage({ onClose }: SettingsPageProps) {
             openaiDesc: 'GPT-6 Luna, GPT-6.1 Terra, GPT-4o mini, GPT-4o',
             anthropicDesc: 'Claude Sonnet, Haiku, Opus 5.5',
             alibabaDesc: 'Qwen Plus Character, Qwen Flash Character',
-            openrouterDesc: 'Multi-model hub (Llama, Mistral, DeepSeek...)',
+            openrouterDesc: 'Nhiều mô hình AI (Llama, Mistral, DeepSeek...)',
             deepseekDesc: 'DeepSeek V4.1 Flash và V4 Pro',
-            agentModels: 'Chọn model cá nhân trong Hỏi trợ lý AI. Quyền dùng model phụ thuộc vào khóa của bạn.',
-            warningReset: 'Sẽ xóa tất cả settings và API keys',
+            agentModels: 'Bạn có thể chọn mô hình AI muốn dùng trong mục Hỏi trợ lý AI. Các mô hình bạn được phép dùng phụ thuộc vào khóa truy cập do nhà cung cấp dịch vụ AI cấp.',
+            warningReset: 'Thao tác này sẽ xóa tất cả cài đặt và các khóa truy cập dịch vụ AI.',
             close: 'Đóng',
         },
         en: {
@@ -461,6 +461,7 @@ export function SettingsPage({ onClose }: SettingsPageProps) {
     };
 
     const l = labels[language];
+    const unsupportedNote = language === 'vi' ? 'Chưa hỗ trợ nhà cung cấp này trong quy trình có kiểm soát.' : GOVERNED_ROUTE_UNSUPPORTED_NOTE;
 
     const providers = [
         { id: 'gemini' as const, name: 'Google Gemini', icon: '✨', desc: l.geminiDesc, color: 'blue' },
@@ -480,7 +481,7 @@ export function SettingsPage({ onClose }: SettingsPageProps) {
         const supported = isGovernedRouteProvider(key, Boolean(nativeClaude));
         return (
             <option key={key} value={key} disabled={!supported}>
-                {supported ? optionNames[key] : `${optionNames[key]} — ${GOVERNED_ROUTE_UNSUPPORTED_NOTE}`}
+                {supported ? optionNames[key] : `${optionNames[key]} — ${unsupportedNote}`}
             </option>
         );
     });
@@ -547,7 +548,7 @@ export function SettingsPage({ onClose }: SettingsPageProps) {
                                             </span>
                                             <p className="text-xs text-gray-500">{provider.desc}</p>
                                             {!isGovernedRouteProvider(provider.id, Boolean(nativeClaude)) && (
-                                                <p className="text-xs text-amber-700 dark:text-amber-300">{GOVERNED_ROUTE_UNSUPPORTED_NOTE}</p>
+                                                <p className="text-xs text-amber-700 dark:text-amber-300">{unsupportedNote}</p>
                                             )}
                                         </div>
                                     </div>
@@ -568,7 +569,7 @@ export function SettingsPage({ onClose }: SettingsPageProps) {
                                         {provider.id === 'anthropic' && nativeClaude ? (
                                             <div role="status" className="text-sm text-gray-600 dark:text-gray-300">
                                                 <p>Claude subscription: {nativeClaude.nativeAuthState ?? 'unknown'}</p>
-                                                <p>{language === 'vi' ? 'Bí danh native: sonnet. Lựa chọn API đã lưu không hoạt động trong chế độ này.' : 'Native alias: sonnet. The saved API model is inactive in this mode.'}</p>
+                                                <p>{language === 'vi' ? 'Tên rút gọn của mô hình trong chế độ này là sonnet. Chế độ này không dùng mô hình bạn đã chọn và lưu trong phần cài đặt API.' : 'Native alias: sonnet. The saved API model is inactive in this mode.'}</p>
                                                 <p>{nativeClaude.checkedAt}</p>
                                             </div>
                                         ) : <><div className="flex gap-2">
@@ -749,7 +750,7 @@ export function SettingsPage({ onClose }: SettingsPageProps) {
                             </p>
                             {!isGovernedRouteProvider(settings.preferences.defaultProvider, Boolean(nativeClaude)) && (
                                 <p role="alert" className="mt-2 text-xs text-amber-700 dark:text-amber-300">
-                                    {GOVERNED_ROUTE_UNSUPPORTED_NOTE}
+                                    {unsupportedNote}
                                 </p>
                             )}
                         </div>

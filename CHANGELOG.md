@@ -4,12 +4,180 @@
 
 ## [Unreleased]
 
+## [v5.0.0] — Major Release — 2026-12-05
+
+Status: RELEASE_GATE_PASS_LOCAL_FIRST (release gate 9 of 9 checks PASS, 2026-12-05)
+
+### Summary
+
+CVF 5.0.0 collects the public changes made since v4.0.0 (2026-05-16): a larger
+public source tree (CVF Web, the model gateway, guard and plane foundations), a
+Windows workspace bootstrap, a reworked CVF Web Home flow, stricter governance
+checks in CI, and a short newcomer front door. It is a MAJOR release because
+v4.0.0 behaviour no longer holds: some v4.0.0 Web modules and one API route are
+removed, and CVF Web requires OAuth configuration outside test and development.
+`docs/VERSIONING.md` says minor versions must not break existing behaviour. The
+scope stays bounded: local-first operation with your own provider key.
+Output-quality parity with direct providers is not claimed.
+
+### Breaking changes and removals
+
+- **Removed v4.0.0 Web modules (`0f536901`)**: the Governance Tax logger, DLP
+  benchmark, Provider Policy Engine, QBS Benchmark panel, `ApprovalPanel` and
+  `ProviderPreferenceSelector` (v4.0.0 Tracks A, B, D, E). Also removed:
+  `GET /api/benchmark/qbs-summary`, env var `CVF_TAX_LOG_DIR`, the
+  `public/content/{en,vi}` guide pages and the Track D/E review documents.
+- **OAuth is required outside test and development (`0f536901`, `a6ac1527`)**:
+  set `CVF_OAUTH_PROVIDER`, `CVF_OAUTH_IDENTITY_BINDINGS_JSON`,
+  `NEXTAUTH_SECRET` and a GitHub or Google OAuth client pair (see
+  `.env.example`). Identities not listed in the bindings are denied.
+- **Login and proxy (`5cec6000`, `0f536901`, `3dd0e3e6`)**: unauthenticated
+  `/` goes to login instead of `/landing`. `middleware.ts` is now
+  `src/proxy.ts`; `/api/*` bypasses the proxy auth and each API route owns its
+  own authentication.
+- **Web durable memory reads must match the origin principal (`3501fac7`,
+  ESC-002)**: records without an origin (legacy records) are no longer read
+  through Web.
+- **Default OpenAI model is `gpt-6-luna` (`b26dab91`)** when the user has not
+  chosen one. `gpt-4o-mini` stays selectable.
+- **CLI boolean flags no longer consume the next argument (`d690a8e6`,
+  `c3ebfd6f`)**: `--json`, `--verbose`, `--dry-run`, `--stream`, `--receipt`,
+  `--certified` and `--count` are plain switches now.
+- Inferred: the removals count as breaking because the v4.0.0 entry advertised
+  them; no upgrade test of a v4.0.0 deployment was run.
+
+### Migrating from v4
+
+1. Set the OAuth variables from `.env.example`: `CVF_OAUTH_PROVIDER`,
+   `NEXTAUTH_SECRET` and the GitHub or Google client pair.
+2. Set `CVF_OAUTH_IDENTITY_BINDINGS_JSON` to list every identity that may sign
+   in. Anyone not listed is denied.
+3. Remove consumers of `GET /api/benchmark/qbs-summary`. No replacement
+   endpoint is provided in this release. Drop `CVF_TAX_LOG_DIR` from your
+   environment, since nothing reads it.
+4. Check scripts that call `cvf` with `--json`, `--verbose`, `--dry-run`,
+   `--stream`, `--receipt`, `--certified` or `--count`. A value that used to
+   follow one of these flags is now parsed as its own argument.
+5. Expect the login page at `/` when signed out. Update checks that expected
+   `/landing`, and custom code that relied on `middleware.ts`.
+6. If you relied on the old OpenAI default, pin the model you want.
+
+### Added
+
+- **CVF Web pages and flows**: `/workspace`, `/lpci`, `/runtime` (read-only),
+  `/skills/suggest`, `/help/setup` (Windows setup guide), and read-only
+  `/governance/mao-runs` and `/governance/sot3-evidence` readouts, with new API
+  routes for artifact drafts, execute control, receipts, check runs, memory
+  and LPCI.
+- **Home specification flow** (UI01, accepted after blind run 6): fixed
+  safety guidance and outside-action limits before template choice. Small
+  R0/R1 requests can reach one bounded first local preview (new files only,
+  sample or typed data, no network, sending, publishing, account, money,
+  device or real personal data); other packets state it is not granted.
+- **Settings Integrations tab** (Supabase, HTTP or none) with a connection
+  test route, and an optional AI clarification step on Home that runs in the
+  browser with the user's own saved OpenAI key.
+- **Workspace bootstrap for Windows**: `scripts/new-cvf-workspace.ps1`,
+  `scripts/manage_cvf_workspace.ps1` (`-Action Status|Update|Repair`), a
+  workspace doctor and rule packs. Advisory `scripts/cvf_host_check.ps1`
+  reports host load; it blocks nothing.
+- **Governance and guard runtime**: W7 boundary signals in the evidence
+  receipt schema, handoff and context-profile contracts, an MPI-T5 memory
+  access claim checker, and `cvf execute` plus further CLI commands (`run`,
+  `skill`, `receipt`, `trace`, `provider`, `benchmark`).
+- **Provider lanes**: governed workflow packs, a model-gateway Alibaba
+  free-quota ledger (free quota only, no paid fallback, stop on exhaust), and
+  provider canary receipt indexes with a link-integrity checker.
+- **Home pre-check and hand-off (synced 2026-12-05)**: Home stops a request
+  to act outside the site (send an email, book, call, order) and offers a
+  checklist or a specification-only path; clarification questions; a guide
+  for handing the finished specification to an AI assistant; Vietnamese
+  template aliases and ask-back data; and the Bảng theo dõi template's
+  Vietnamese XLSX download, generated in the browser with `fflate` 0.8.3
+  (MIT). Risk checks rate Vietnamese and English requests alike.
+- **Release gate live provider**: `--live-provider {alibaba,openai}`; the
+  live E2E specs follow the current Home, login and Settings UI.
+- **External-agent round trip** kit (protocol 1.2), an EARTR source-pack
+  profile, the public technical catalog and benchmark evidence summaries. No
+  public QBS quality score is claimed.
+
 ### Changed
 
-- Scope the public-sync preflight to the public distribution repository,
-  retaining strict remote validation for public pushes and pull requests.
-- Align the README badge with the published v4.0.0 release. Historical
-  GA_LOCAL_FIRST_APPROVED evidence does not certify unreleased `main` changes.
+- **Front door (2026-12-05)**: short `README.md`, a single newcomer page
+  `START_HERE.md`, and reference detail moved to
+  `docs/guides/CVF_PROJECT_REFERENCE.md`.
+- **CI and public sync**: public-sync preflight is scoped to the public
+  distribution repository, with strict remote validation kept for public
+  pushes and pull requests; Netlify builds from the monorepo root on Node 22.
+- **Frozen-folder guard** (`e7f99f67`): `check_frozen_folder_edits.py` blocks
+  edits to `v1.0/`, `v1.1/` and `ECOSYSTEM/doctrine/` (contributors only).
+- **CVF Web platform**: Next.js 16.1.6 to 16.4.6; `npm run dev` now runs
+  `next dev --webpack`; `test:run` excludes `*.live.test.*`; new workspace
+  dependencies on seven `cvf-*` packages.
+
+### Fixed
+
+- Auth.js session cookie is resolved from the effective origin, so signed-in
+  roles survive HTTPS deployments.
+- Proof timeout tests no longer depend on store disk speed (2026-12-05).
+- AI Safety page, kernel telemetry route and compliance report no longer show
+  simulated numbers; they show an empty state.
+- Web durable memory is bound to the server-resolved principal (ESC-002): a
+  signed-in user could previously read or overwrite another user's records.
+- Hosted-build fixes for LPCI and Netlify; Windows long-path clone.
+
+### Security
+
+- npm audit lockfile fix in cvf-web (2026-12-05): dompurify 3.5.1,
+  cross-spawn 7.1.2, typescript-eslint 8.74.0 (with minimatch 11.0.10);
+  `npm audit` reports 0 advisories. No `package.json` change.
+
+### Release gate
+
+`python scripts/run_cvf_release_gate_bundle.py --json --live-provider openai`
+passed 9 of 9 checks on 2026-12-05: capability preflight, Web build, guard
+contract type check, provider readiness, secrets scan, docs governance, mock
+UI E2E, live governance E2E and the SOT3 canonical release proof. The run was
+on the private provenance tree at `7942acc26`; the public product code was
+synced from it before this release. Result JSON SHA-256 prefix
+`89875063812d224b`.
+
+Scope of that proof:
+
+- Live governed E2E ran on OpenAI `gpt-6-luna` (the Web default) through the
+  signed service-identity (automation) path with a temporary lineage journal
+  and the in-process rate limiter. The browser-session path for
+  `/api/execute` (OAuth-bound session, per-user role, team budget,
+  org-scoped knowledge) is not live-proven by this gate.
+- The browser-direct Idea Brief test proves the client UI path only: one
+  OpenAI call, HTTP 200, INTAKE phase gate reached.
+- SOT3 ran on Alibaba `qwen-plus-character` (free quota) with mocked
+  enforcement, output validation and session provenance; it proves context
+  injection and one correlated provider call, not enforcement.
+- Earlier runs the same day failed on stale gate tooling (secret-scan scope,
+  UI locators, lineage admission, an unreachable Redis rate-limit store, the
+  R3 pre-run confirm, streamed-body capture); each was fixed before the
+  passing run.
+
+### Known limitations
+
+- Browser-direct Alibaba calls from `MultiAgentPanel` use the hardcoded
+  international host and the model `qwen-flash`, without the free-quota guard.
+  `AgentChat` already refuses browser-direct Alibaba calls.
+- Provider-lane badges (Certified / Experimental) are no longer shown in
+  Settings; the governed-route model list and notes replace them.
+- A Working Brief handed to the agent chat carries no declared risk, so the
+  chat asks the user to confirm risk R3 before a harmless idea brief runs.
+- Distributed rate limiting through Upstash Redis is not proven by this
+  release; the gate used the in-process limiter.
+- Claude is available on the governed Web route only through the subscription
+  CLI lane, not through an API key. An API-key lane is planned after v5.0.0.
+- DeepSeek is certified in the provider matrix but is not on the Web governed
+  route.
+- `gpt-6-luna` has no canary certification status in the provider matrix.
+- Not claimed: multi-tenant cloud quota enforcement, or live-proven status
+  for any lane marked bounded or advisory.
+- Full register: `docs/reference/CVF_KNOWN_LIMITATIONS_REGISTER_2026-04-21.md`.
 
 ## [v4.0.0] — GA Release — 2026-05-16
 

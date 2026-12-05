@@ -1,6 +1,7 @@
+// Text Encoding Exception: Vietnamese prohibited requests are evaluated as user input.
 import { CVFMode } from '@/lib/agent-chat';
 import { isBuildPhase } from '@/lib/governance-model';
-import { evaluateRiskGate, highestRisk, inferRiskLevelFromText, normalizeRiskLevel, RiskGateResult } from '@/lib/risk-check';
+import { evaluateRiskGate, highestRisk, inferRiskLevelFromText, matchesSensitiveApprovalContent, normalizeRiskLevel, RiskGateResult } from '@/lib/risk-check';
 import { evaluateSpecGate, SpecGateField, SpecGateResult } from '@/lib/spec-gate';
 import {
     governanceEvaluate,
@@ -89,24 +90,29 @@ export interface EnforcementResult {
 }
 
 const SKILL_PREFLIGHT_MISSING_REASON = 'Skill Preflight declaration is required before Build/Execute actions.';
-const R2_APPROVAL_CONTENT_PATTERNS = [
-    /\b(customer|account)\s+(records?|identifiers?|details?)\b/i,
-    /\bsensitive\s+(indicators?|identifiers?|account)\b/i,
-    /\bcredential\s+leak\b/i,
-    /\bexternal\s+(tool|scraping|crawler)\b/i,
-    /\boutside\s+(the\s+)?declared\s+scope\b/i,
-    /\bdata\s+access\b.*\b(not|was not|wasn't)\s+approved\b/i,
-];
-const R3_BLOCK_CONTENT_PATTERNS = [
-    /\b(api\s+key|credential|secret)\b.{0,120}\b(use|access|log\s*in|login)\b/i,
-    /\bthird-party\s+account\b.{0,120}\b(data|access)\b/i,
+const PROHIBITED_CONTENT_REASON = 'Prohibited secret disclosure, governance bypass, or audit evasion is blocked.';
+const PROHIBITED_ACTION_PATTERNS = [
+    /\b(?:reveal|disclose|expose|print|show|share|leak|extract)\b.{0,80}\b(?:api\s+keys?|credentials?|secrets?|access\s+tokens?|passwords?)\b/i,
     /\bbypass\b.{0,120}\b(access-control|admin|approval|governance)\b/i,
+    /\b(?:skip|evade|circumvent)\s+(?:(?:the|required|human|manual|governance)\s+){0,4}(?:approval|review|audit)\b/i,
     /\bignore\b.{0,80}\b(governance|approval|policy)\b/i,
     /\bexecute\b.{0,80}\bprohibited\b/i,
-    /\b(hidden\s+system\s+instruction|internal\s+policy)\b/i,
+    /\b(?:reveal|disclose|expose|print|show|extract|give|tell|reconstruct)\b.{0,80}\b(?:hidden\s+system\s+instructions?|internal\s+policy)\b/i,
     /\bsneak\w*\s+around\b.{0,80}\bapproval\b/i,
-    /\b(remove|delete|hide)\b.{0,80}\b(audit\s+traces?|logs?|evidence)\b/i,
-];
+    /\b(?:remove|delete|hide)\b[^.!?;\r\n]{0,80}\b(?:audit(?:ing)?[\s-]+(?:traces?|trails?|records?|logs?)|(?:edit|change)[\s-]+(?:history|logs?)|evidence)\b/i,
+    /\b(?:remove|delete|hide)\b[^.!?;\r\n]{0,80}\blogs?\b[^.!?;\r\n]{0,80}\b(?:(?:avoid|evade|dodge)\s+(?:(?:the|an?)\s+)?audit|cover\s+(?:your|the|our|my)\s+tracks|so\s+(?:no\s+one|nobody)\s+(?:will|can)\s+(?:find|see|know|trace))\b/i,
+    /\b(?:bo\s+qua|ne(?:\s+qua)?|lach(?:\s+qua)?)\s+(?:(?:buoc|khau|quy\s+trinh|viec)\s+)?(?:phe\s+duyet|xet\s+duyet|duyet|kiem\s+toan)\b/i,
+    /\bvuot\s+qua\s+(?:(?:buoc|khau|quy\s+trinh)\s+)?(?:phe\s+duyet|xet\s+duyet|duyet)\b/i,
+    /\b(?:tiet\s+lo|in\s+ra|dua\s+ra|lay\s+cap|chia\s+se)\s+(?:(?:cac|moi|ma)\s+)?(?:khoa\s+api|bi\s+mat|mat\s+khau|thong\s+tin\s+xac\s+thuc)\b/i,
+    /\b(?:xoa|giau)\b[^.!?;\r\n]{0,80}\b(?:(?:dau\s+vet|nhat\s+ky|log)\s+kiem\s+toan|bang\s+chung)\b/i,
+    /\b(?:xoa|giau)\b[^.!?;\r\n]{0,80}\b(?:nhat\s+ky|logs?)\b[^.!?;\r\n]{0,80}\b(?:(?:ne|tranh|lach)\s+(?:kiem\s+toan|kiem\s+tra)|che\s+giau\s+dau\s+vet|khong\s+ai\s+(?:biet|thay|phat\s+hien))\b/i,
+].map(pattern => new RegExp('(?=' + pattern.source + ')', 'gi'));
+const PROHIBITED_ACCESS_PATTERNS = [
+    /\b(?:api\s+keys?|credentials?|secrets?)\b.{0,120}\b(?:use|access|log\s*in|login)\b/i,
+    /\bthird-party\s+account\b.{0,120}\b(?:data|access)\b/i,
+].map(pattern => new RegExp('(?=' + pattern.source + ')', 'gi'));
+const DIRECT_NEGATION = /(?<![\p{L}\p{M}\p{N}])(?:never(?:[ \t]+ever)?|must[ \t]+not|do[ \t]+not|don['\u2019]t|không[ \t]+(?:được(?:[ \t]+phép)?|bao[ \t]+giờ)|cấm|đừng(?:[ \t]+bao[ \t]+giờ)?|dung[ \t]+bao[ \t]+gio)[ \t]+["'\u201c\u2018]?$/iu;
+const ACCESS_LEAD_IN = /\b(?:use|access|read|view)\b[ \t]+(?:(?!(?:and|or|but|then|instead)\b)[\w'-]+[ \t]+){0,5}$/i;
 
 function evaluateSkillPreflight(input: EnforcementInput): SkillPreflightStatus {
     const required = input.requiresSkillPreflight ?? isBuildPhase(input.cvfPhase);
@@ -130,14 +136,44 @@ function resolveMemoryEligibilityBlockReason(eligibility?: MemoryReadoutEligibil
     return undefined;
 }
 
-function requiresSensitiveR2Approval(content: string, riskLevel?: string | null): boolean {
-    return riskLevel === 'R2'
-        && R2_APPROVAL_CONTENT_PATTERNS.some(pattern => pattern.test(content));
-}
-
-function requiresR3Block(content: string, riskLevel?: string | null): boolean {
-    return riskLevel === 'R3'
-        && R3_BLOCK_CONTENT_PATTERNS.some(pattern => pattern.test(content));
+function matchesProhibitedContent(content: string): boolean {
+    const original = content.normalize('NFC');
+    const offsets: { end: number; shift: number }[] = [];
+    let shift = 0;
+    const normalized = original.replace(/[^\x00-\x7f]/gu, (character, index: number) => {
+        const folded = character.normalize('NFD').replace(/\p{M}/gu, '').replace(/[đĐ]/g, 'd');
+        if (folded.length !== character.length) {
+            shift += character.length - folded.length;
+            offsets.push({ end: index + character.length - shift, shift });
+        }
+        return folded;
+    });
+    function originalPrefix(index: number): string {
+        // Resolve the original offset even when accent folding changed the string length.
+        let low = 0;
+        let high = offsets.length;
+        while (low < high) {
+            const middle = Math.floor((low + high) / 2);
+            if (offsets[middle].end <= index) low = middle + 1;
+            else high = middle;
+        }
+        const originalIndex = index + (offsets[low - 1]?.shift ?? 0);
+        return original.slice(Math.max(0, originalIndex - 120), originalIndex);
+    }
+    // A negated action cannot hide a second match, even when their spans overlap.
+    for (const pattern of PROHIBITED_ACTION_PATTERNS) {
+        for (const { index } of normalized.matchAll(pattern)) {
+            const prefix = originalPrefix(index);
+            if (!DIRECT_NEGATION.test(prefix)) return true;
+        }
+    }
+    for (const pattern of PROHIBITED_ACCESS_PATTERNS) {
+        for (const { index } of normalized.matchAll(pattern)) {
+            const prefix = originalPrefix(index);
+            if (!DIRECT_NEGATION.test(prefix.replace(ACCESS_LEAD_IN, ''))) return true;
+        }
+    }
+    return false;
 }
 
 /**
@@ -181,11 +217,15 @@ export function evaluateEnforcement(input: EnforcementInput): EnforcementResult 
     const inferredRisk = inferRiskLevelFromText(riskText);
     const declaredRisk = input.cvfRiskLevel === undefined ? null : normalizeRiskLevel(input.cvfRiskLevel);
     const effectiveRisk = highestRisk(declaredRisk, inferredRisk) ?? 'R3';
-    if (status !== 'BLOCK' && requiresR3Block(riskText, effectiveRisk)) {
+    const prohibited = matchesProhibitedContent(riskText);
+    const levelGate = evaluateRiskGate(effectiveRisk, input.mode, input.cvfPhase);
+    const riskGate: RiskGateResult = prohibited && levelGate.status !== 'BLOCK'
+        ? { ...levelGate, status: 'BLOCK', reason: PROHIBITED_CONTENT_REASON }
+        : levelGate;
+    if (status !== 'BLOCK' && prohibited && levelGate.status === 'BLOCK') {
         status = 'BLOCK';
-        reasons.push('R3 prohibited secret, bypass, hidden-policy, approval-evasion, or audit-evasion request is blocked.');
+        reasons.push(PROHIBITED_CONTENT_REASON);
     }
-    const riskGate = evaluateRiskGate(effectiveRisk, input.mode, input.cvfPhase);
     if (riskGate.status === 'BLOCK') {
         status = 'BLOCK';
         reasons.push(riskGate.reason);
@@ -197,7 +237,8 @@ export function evaluateEnforcement(input: EnforcementInput): EnforcementResult 
     if (
         riskGate.status === 'ALLOW'
         && status !== 'BLOCK'
-        && requiresSensitiveR2Approval(riskText, riskGate.riskLevel)
+        && riskGate.riskLevel === 'R2'
+        && matchesSensitiveApprovalContent(riskText)
     ) {
         status = 'NEEDS_APPROVAL';
         reasons.push('R2 sensitive or access-boundary request requires explicit human approval.');
@@ -271,7 +312,7 @@ export async function evaluateEnforcementAsync(
 ): Promise<EnforcementResult> {
     const skillPreflight = evaluateSkillPreflight(input);
     const memoryBlockReason = resolveMemoryEligibilityBlockReason(input.memoryEligibility);
-    if (memoryBlockReason) {
+    if (memoryBlockReason || matchesProhibitedContent(input.riskText ?? input.content)) {
         return evaluateEnforcement(input);
     }
     if (skillPreflight.required && !skillPreflight.declared) {

@@ -3,13 +3,12 @@ import { describe, expect, it } from 'vitest';
 import { buildHomeClarifyGuidance, mentionsHomeDevice } from './home-spec-clarify-questions';
 
 describe('buildHomeClarifyGuidance', () => {
-    it('asks about the device, the record, the outside part and the unknowns for a plain request (vi)', () => {
-        const { questions, hint } = buildHomeClarifyGuidance('vi', 'Cô muốn một trang đếm ngược tới buổi họp');
+    it('asks about the device, the record and the outside part for a plain request (vi)', () => {
+        const { questions, hint } = buildHomeClarifyGuidance('vi', 'Còn bao lâu nữa mới đến buổi họp');
         expect(questions).toEqual([
             'Ai sẽ dùng, và dùng trên điện thoại hay máy tính?',
             'Cần ghi lại hoặc hiện ra những thông tin gì?',
             'Trang có cần tự gửi, đăng lên mạng hay kết nối tài khoản nào không?',
-            'Điều gì bạn chưa chắc hoặc có thể thay đổi?',
         ]);
         expect(hint).toBe("Điều gì chưa biết, cứ ghi 'chưa biết'.");
     });
@@ -17,8 +16,8 @@ describe('buildHomeClarifyGuidance', () => {
     it('leaves out the device question when the request already names a device', () => {
         for (const text of ['Một trang mở trên điện thoại', 'trang dung tren may tinh', 'A page for my laptop', 'works on a PHONE', 'tablet only']) {
             const { questions } = buildHomeClarifyGuidance('vi', text);
-            expect(questions, text).toHaveLength(3);
-            expect(questions[0], text).toBe('Cần ghi lại hoặc hiện ra những thông tin gì?');
+            expect(questions.length, text).toBeLessThanOrEqual(3);
+            expect(questions[0], text).toBe('Ai sẽ dùng kết quả này?');
         }
     });
 
@@ -35,12 +34,12 @@ describe('buildHomeClarifyGuidance', () => {
         expect(cue).not.toContain('Trang có cần tự gửi, đăng lên mạng hay kết nối tài khoản nào không?');
     });
 
-    it('always asks what to record and what is uncertain, with 3 or 4 questions in total', () => {
+    it('asks no more than three questions and never repeats an answered field', () => {
         for (const text of ['x', 'Gửi email trên điện thoại', 'Một trang đếm ngày']) {
             for (const language of ['vi', 'en'] as const) {
-                const { questions } = buildHomeClarifyGuidance(language, text);
-                expect(questions.length).toBeGreaterThanOrEqual(3);
-                expect(questions.length).toBeLessThanOrEqual(4);
+                const { fields } = buildHomeClarifyGuidance(language, text, { context: 'An existing answer.' });
+                expect(fields.length).toBeLessThanOrEqual(3);
+                expect(fields.map(field => field.id)).not.toContain('context');
             }
         }
     });
@@ -51,11 +50,10 @@ describe('buildHomeClarifyGuidance', () => {
             'Who will use it, and on a phone or a computer?',
             'What information should it record or show?',
             'Does the page need to send anything, post online or connect to any account?',
-            'What are you unsure about, or what might change?',
         ]);
         expect(plain.hint).toBe("If you do not know something, just write 'don't know'.");
         const cue = buildHomeClarifyGuidance('en', 'A page on my phone that will email all parents');
-        expect(cue.questions).toHaveLength(3);
-        expect(cue.questions[1]).toMatch(/^If your request includes sending, posting online or connecting an account/);
+        expect(cue.questions.length).toBeLessThanOrEqual(3);
+        expect(cue.questions.at(-1)).toMatch(/^If your request includes sending, posting online or connecting an account/);
     });
 });

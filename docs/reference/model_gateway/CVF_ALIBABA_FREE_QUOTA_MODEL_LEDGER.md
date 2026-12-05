@@ -1,155 +1,123 @@
 # CVF Alibaba Free Quota Model Ledger
 
-Status: ACTIVE_REFERENCE
-
 Memory class: GOVERNED_REFERENCE_LEDGER
-
-Last updated: 2026-10-06
-
-Source: operator-provided Alibaba Model Studio free-quota screenshots in the
-2026-10-06 session. Screenshot capture date is not established; 2026-10-06
-is the source-received date. Diagnostic results dated 2026-06-18 and the prior
-2026-09-10 quota snapshot remain historical.
+Status: ACTIVE_REFERENCE
+docType: reference
+Last updated: 2026-12-05
 
 ## Purpose
 
-This ledger records Alibaba/DashScope model codes and free-quota expiration
-dates so agents can choose bounded live-test models without guessing. Before an
-Alibaba live run, agents must check whether the selected model is still within
-its free-quota validity window.
+Use the operator's current free quota before it expires, choosing the nearest
+expiry first among models compatible with the authorized test. Expired models
+are locked; no paid fallback is permitted. This is test-cost control, not a
+model-quality ranking, production-default choice or a live execution grant.
 
-This file is not a provider capability registry and does not make provider
-quality, ranking, parity, production-readiness, or public-readiness claims.
+## Scope / Applies To
 
-## Scope / Applies-To
+The operator supplied Free Quota console screenshots in chat on 2026-12-05
+and rotated the Alibaba API key the same day. The 20 visible rows below are
+enabled with Stop-on-Exhaust On; absolute expiry dates are used because capture
+time/timezone is unknown. The workspace ID is not visible in the screenshots.
+The operator stated on 2026-12-05 that the new key and this capture belong to
+the same workspace as the configured endpoint
+(`ws-pxgeef9hg5vwddtl.ap-southeast-1`); this is an operator statement, not
+independently verified by a live call or console query. Units are
+console-displayed and rounded. Models absent from this capture are not admitted
+without a fresh visible quota.
 
-Applies to Alibaba/DashScope free-quota model selection for bounded CVF live
-tests when the operator has authorized use of existing local API-key aliases.
+## Owner / Source
 
-Does not apply to production provider routing, public-facing provider claims,
-provider ranking, paid quota management, or Model Gateway runtime registry
-mutation.
+- Machine source: `docs/reference/model_gateway/CVF_ALIBABA_FREE_QUOTA_MODEL_LEDGER.json`.
+- Gateway projection: `EXTENSIONS/CVF_MODEL_GATEWAY/src/alibaba-free-quota-model-ledger.ts`.
+- Projection helper: `python scripts/refresh_alibaba_quota_ledger.py --write`; `--check` detects drift.
+- Current credential: ignored `.cvf/config/alibaba.env.local`; existing Alibaba settings in local env files were synchronized. No raw key in tracked artifacts.
+- Earlier snapshots (2026-11-11 and before) remain in Git and the dated connectivity records.
 
-## Scope / Target / Owner Boundary
+## Current Credential And Endpoint
 
-Target: model-code and expiration-date lookup before bounded live tests.
+Configured Singapore endpoint:
+`ws-pxgeef9hg5vwddtl.ap-southeast-1.maas.aliyuncs.com`.
+OpenAI-compatible path: `/compatible-mode/v1/chat/completions`. The canonical
+local config supplies the key to Python and the Web server resolver. The operator
+rotated the key on 2026-12-05; other clients must reload their configuration.
 
-Owner boundary: this ledger is a reference artifact. It does not replace
-`EXTENSIONS/CVF_MODEL_GATEWAY/src/provider-capability-registry.ts`, runtime
-source, credential-boundary code, governed work orders, or live-run receipts.
-Provider capability changes require a separate governed tranche.
+## Required Test Selection And Locks
 
-## Endpoint Note
+1. Run `python scripts/cvf_alibaba_free_quota.py --family text` before selecting.
+2. Choose earliest expiry among compatible models; ties sort by model code.
+   Current text order is the two `*-character` rows (2027-02-09), then
+   `qwen4-max`, `decision-model`, `glm-5.4` and `qwen4-35b-a3b`. Model family alone does not establish API
+   compatibility; verify method and response with a bounded request.
+3. Lock at the start of the displayed expiry date in Asia/Ho_Chi_Minh. The
+   `qwen4-max`, `glm-5.4`, `decision-model` and `qwen4-35b-a3b` rows are new text
+   entries; none matches a retired lock (the `glm-5.1`/`5.2`/`5.3` locks are
+   exact IDs and do not cover `glm-5.4`).
+4. Unlisted, expired, disabled, exhausted or Stop-on-Exhaust-off models are
+   denied. Preserve deny-only retired IDs unless newly established explicitly.
+5. Keep `CVF_ALIBABA_FREE_QUOTA_ONLY=1`; no paid fallback. Keep Stop-on-Exhaust on.
+6. The operator stated on 2026-12-05 that the new key and this capture belong to
+   the configured endpoint workspace; the local scope flag may be set on that
+   basis. Workspace ID is not visible in the images, so billing equivalence
+   remains an operator statement rather than independent proof.
 
-For the current operator key alias used in the 2026-06-18 diagnostic rerun,
-`dashscope-intl.aliyuncs.com` returned PASS for available models, while
-`dashscope.aliyuncs.com` returned `401 invalid_api_key`. Future live tests
-should not assume endpoint equivalence. If endpoint selection changes, record a
-fresh diagnostic before interpreting failures.
+## Current Model List
 
-## Historical T6 Target Note
+| Model | Family | Remaining / total | Expiry |
+|---|---|---|---|
+| `qwen4-max` | text | 1M / 1M | 2027-02-13 |
+| `glm-5.4` | text | 1M / 1M | 2027-03-04 |
+| `decision-model` | text | 1M / 1M | 2027-02-23 |
+| `qwen4-35b-a3b` | text | 1M / 1M | 2027-03-04 |
+| `qwen-plus-character` | text | 926.72K / 1M | 2027-02-09 |
+| `qwen-flash-character` | text | 987.86K / 1M | 2027-02-09 |
+| `qwen-mt-image-2.0` | vision | 100 / 100 | 2027-02-09 |
+| `qwen-audio-3.1-asr-flash-message` | speech | 1M / 1M | 2027-02-09 |
+| `qwen-audio-3.1-live` | speech | 36K / 36K | 2027-02-18 |
+| `qwen-audio-3.1-tts-plus` | speech | 10K / 10K | 2027-02-09 |
+| `qwen-audio-3.1-asr-flash-streaming` | speech | 1M / 1M | 2027-02-09 |
+| `qwen-audio-3.1-realtime-flash` | speech | 1M / 1M | 2027-02-09 |
+| `qwen-audio-3.1-asr-flash` | speech | 1M / 1M | 2027-02-09 |
+| `qwen-audio-3.1-tts-flash` | speech | 1M / 1M | 2027-02-09 |
+| `qwen-audio-3.1-asr-flash-filetrans` | speech | 1M / 1M | 2027-02-09 |
+| `qwen-audio-3.1-tts-next` | speech | 1M / 1M | 2027-02-09 |
+| `qwen3.8-livetranslate-flash-realtime` | speech | 1M / 1M | 2027-02-09 |
+| `fun-asr-flash-2026-06-15` | speech | 36K / 36K | 2027-02-09 |
+| `qwen-audio-3.1-realtime-plus` | speech | 1M / 1M | 2027-02-09 |
+| `qwen3.7-text-embedding` | embedding | 1M / 1M | 2027-02-09 |
 
-The prior T6 target was the `qwen3.7-flash` alias. This is historical selection
-context, not a current dispatch instruction or model-default decision. The alias
-and `qwen3.7-flash-2026-07-15` snapshot have separate quota rows below.
+Balances are rounded capture observations, not current usage counters.
 
-## Use-Before-Live-Test Rule
+## Enforcement / Verification
 
-1. Compare today's date to the `Expiration date` below.
-2. If today is after the expiration date, do not use that model for free-quota
-   proof unless the operator refreshes the quota record.
-3. If a model is absent from this ledger, treat it as
-   `MODEL_FREE_QUOTA_NOT_VERIFIED` until checked against the Alibaba console or
-   a fresh governed source.
-4. If the model is unexpired but the call fails, classify the failure by stage:
-   endpoint/key, quota, model availability, provider response, or Model Gateway
-   bridge behavior.
-5. Do not print or commit raw API key values.
+- The pure gateway selector orders date-eligible entries and applies expiry,
+  remaining-balance/status/Stop-on-Exhaust and endpoint-confirmation rules.
+- The existing Web Alibaba completion path and gateway Alibaba streaming/vision
+  entry points, plus the generic gateway Alibaba execute adapter, call the shared rule before their transport. The CSV endpoint's
+  exact host is recognized; arbitrary MaaS subdomains remain denied.
+- The Python planner emits a secret-free plan and never calls a provider.
+  Existing standalone scripts or external clients are not an OS-level sandbox;
+  agents must use this planner plus the current local config and their existing
+  grants. No arbitrary-process interception, daemon or console mutation is claimed.
+- `python scripts/refresh_alibaba_quota_ledger.py --check` verifies JSON/source
+  agreement. Source-only tests check boundary dates, family selection and
+  refusal conditions; no live governance proof or free billing is inferred.
 
-## Model List
+## Documentation And Evidence Boundary
 
-Latest supplied screenshots: 17 distinct visible models (12 language models and
-5 rows labeled Vision Model). The repeated `qwen3.8-max-0902` row is counted once.
-All visible rows show Enabled and Stop-on-Exhaust switched on. These are console
-observations, not runtime compatibility, billing or provider enforcement proof.
-Balances retain the console display: K/M values are rounded, not exact counters.
-The JSON numeric equivalents are approximate expansions. Vision balances use
-console units; they are not asserted to be text-token balances.
-Use absolute expiration dates; do not derive dates from relative days-left text.
+The previous workspace denial and quota observations are historical evidence:
+[previous connectivity result](../../reviews/CVF_ALIBABA_QUOTA_CONNECTIVITY_2026-11-11.md).
+The 2026-11-11 key returned HTTP 200 with the expected canary for both then-visible
+text models; see `docs/reviews/evidence/cvf-alibaba-default-workspace-connectivity-20261111.json`.
+No live call was made for the 2026-12-05 refresh, so no connectivity evidence
+exists for the rotated key or the four new text models. Connectivity evidence,
+when later recorded, demonstrates connectivity only, not governed execution or free billing.
 
-| Model code | Model type at capture | Expiration date | Quota display remaining / total | Status | Stop-on-Exhaust |
-|---|---|---:|---:|---|---|
-| `qwen3.8-27b` | Large Language Model | 2026-11-16 | 999.93K / 1M | Enabled | On |
-| `qwen3.7-flash-2026-07-15` | Large Language Model | 2026-10-22 | 992.79K / 1M | Enabled | On |
-| `qwen3.8-flash` | Large Language Model | 2026-11-24 | 989.24K / 1M | Enabled | On |
-| `kimi-k3` | Large Language Model | 2026-11-16 | 1M / 1M | Enabled | On |
-| `deepseek-v4-flash-0731` | Large Language Model | 2026-10-30 | 1M / 1M | Enabled | On |
-| `qwen3.8-max-0902` | Large Language Model | 2026-11-30 | 994.63K / 1M | Enabled | On |
-| `deepseek-v4.1-flash` | Large Language Model | 2026-12-12 | 1M / 1M | Enabled | On |
-| `glm-5.3` | Large Language Model | 2026-11-22 | 1M / 1M | Enabled | On |
-| `deepseek-v4-pro-0813` | Large Language Model | 2026-11-12 | 998.37K / 1M | Enabled | On |
-| `qwen3.8-2.4t-a95b` | Large Language Model | 2026-11-11 | 1M / 1M | Enabled | On |
-| `qwen3.8-max` | Large Language Model | 2026-10-31 | 998.39K / 1M | Enabled | On |
-| `qwen3.7-flash` | Large Language Model | 2026-10-22 | 992.25K / 1M | Enabled | On |
-| `qwen-image-2.1-pro` | Vision Model | 2026-12-31 | 10 / 10 | Enabled | On |
-| `qwen-image-3.0` | Vision Model | 2026-11-02 | 10 / 10 | Enabled | On |
-| `wan3.0-video` | Vision Model | 2026-11-04 | 30 / 30 | Enabled | On |
-| `qwen-image-3.0-pro` | Vision Model | 2026-11-02 | 10 / 10 | Enabled | On |
-| `qwen-mt-image-2.0` | Vision Model | 2026-11-25 | 100 / 100 | Enabled | On |
+## Public Export Disposition
 
-### Historical-only rows from the 2026-09-10 snapshot
-
-Rows absent from the latest supplied images are historical observations, not
-proof of provider removal or complete account inventory. The JSON retains the
-entire prior snapshot under `historicalSnapshots`; current `models` contains only
-the latest visible rows. Historical diagnostics remain separate.
-
-| Model code | Historical expiration | Historical remaining / total |
-|---|---:|---:|
-| `qwen3.7-plus` | 2026-08-31 | 989,246 / 1,000,000 |
-| `qwen3.7-max-2026-05-17` | 2026-08-23 | 1,000,000 / 1,000,000 |
-| `qwen3.7-max-2026-06-08` | 2026-09-07 | 1,000,000 / 1,000,000 |
-| `glm-5.1` | 2026-08-25 | 1,000,000 / 1,000,000 |
-| `qwen3.7-max-preview` | 2026-08-23 | 1,000,000 / 1,000,000 |
-| `qwen3.7-max` | 2026-08-19 | 951,277 / 1,000,000 |
-| `glm-5.2` | 2026-09-23 | 798,158 / 1,000,000 |
-| `kimi-k2.7-code` | 2026-09-23 | 1,000,000 / 1,000,000 |
-| `qwen3.7-max-2026-05-20` | 2026-08-19 | 1,000,000 / 1,000,000 |
-| `qwen3.7-plus-2026-05-26` | 2026-08-31 | 1,000,000 / 1,000,000 |
-
-## Live-Test Evidence Use
-
-Bounded model calls supply evidence to improve the idea-review, export and
-INTAKE workflow. Preserve actual requested/returned model identities and receipt
-dates. Extract workflow risks such as lost qualifiers, shifted terminology,
-unsupported assumptions and authority confusion; do not turn this evidence into
-model rankings, preferred providers or default-model selection. Updating this
-quota ledger does not authorize additional calls or change production routing.
-
-## Diagnostic Rerun Summary
-
-Secret-safe rerun on 2026-06-18 used key alias `DASHSCOPE_API_KEY` only as an
-alias record. Raw key values were not printed or committed.
-
-| Model code | Endpoint host | Result |
-|---|---|---|
-| `qwen3.7-flash` | `dashscope-intl.aliyuncs.com` | NOT_RUN_PENDING_T6 |
-| `qwen3.7-plus` | `dashscope-intl.aliyuncs.com` | PASS |
-| `deepseek-v4-flash` | `dashscope-intl.aliyuncs.com` | PASS |
-| `qwen3.6-flash-2026-04-16` | `dashscope-intl.aliyuncs.com` | PASS |
-| `qwen3.6-plus` | `dashscope-intl.aliyuncs.com` | PASS |
-| `qwen3-32b` | `dashscope-intl.aliyuncs.com` | FAIL: free tier exhausted |
-
-## Maintenance
-
-Refresh this ledger when the operator supplies a newer Alibaba quota screenshot
-or when a governed diagnostic proves a model's availability has changed.
+DEFERRED_PRIVATE_ONLY
 
 ## Claim Boundary
 
-This ledger verifies only the model codes, quota balances, status labels, and
-expiration dates visible in the operator-provided screenshots and the bounded
-historical diagnostic results named above.
-It does not guarantee future quota availability, endpoint availability, model
-quality, provider parity, paid access, production readiness, public readiness,
-or Model Gateway runtime correctness.
+This ledger describes operator-supplied quota data and cooperative selection
+rules. It does not prove billing cost, model compatibility, live governance,
+controller protection or system-chain completion. Key material stays local.

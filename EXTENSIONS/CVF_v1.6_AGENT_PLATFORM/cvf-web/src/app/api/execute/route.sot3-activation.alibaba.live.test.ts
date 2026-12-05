@@ -1,7 +1,7 @@
 /**
  * SOT3-ACT-A3 - Real Provider Approved Context Live Proof
  *
- * Calls the real Alibaba DashScope API (qwen-flash) through the actual
+ * Calls the real Alibaba DashScope API (qwen-plus-character) through the actual
  * `/api/execute` route to prove that SOT3 Flow-approved knowledge context in
  * `CVF_SOT3_KNOWLEDGE_ACTIVATION_MODE=ENFORCE` reaches the downstream
  * provider system prompt. Correlates the live result with the durable A2
@@ -33,7 +33,8 @@ import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { readAuditEvents } from '@/lib/control-plane-events';
-import { resolveAlibabaApiKey, resolveAlibabaApiKeySourceName } from '@/lib/alibaba-env';
+import { resolveAlibabaApiKey, resolveAlibabaApiKeySourceName, resolveAlibabaRuntimeEnv } from '@/lib/alibaba-env';
+import { resolveAlibabaDashScopeEndpoint } from 'cvf-model-gateway';
 import { knowledgeStore } from '@/lib/knowledge-store';
 import type { Sot3KnowledgeSourceMetadata } from '@/lib/knowledge-store';
 import { Sot3ActivationEvidenceStore } from '@/lib/sot3-activation-evidence-store';
@@ -56,6 +57,11 @@ vi.mock('@/lib/enforcement', () => ({
 
 vi.mock('@/lib/middleware-auth', () => ({
   verifySessionCookie: verifySessionCookieMock,
+  // The canonical route reaches the lineage journal only for a verified session; the tenant matches the journal below.
+  resolveVerifiedSessionProvenance: async () => ({
+    qualified: true, userId: 'usr_sot3_a3_live', orgId: 'org_cvf', teamId: 'team_exec', role: 'admin',
+    oauthProvider: 'github', oauthSubject: 'sot3-a3-live-subject', expiresAt: 4102444800000,
+  }),
   withSessionAuditPayload: (
     session: { impersonation?: { realActorId: string; sessionId: string } } | null | undefined,
     payload?: Record<string, unknown>,
@@ -82,8 +88,10 @@ vi.mock('@/lib/output-validator', () => ({
 }));
 
 import { POST } from './route';
+import { openRouteTestJournal } from '@/test/canonical-route-test-support';
 
-const DASHSCOPE_URL = 'https://dashscope-intl.aliyuncs.com/compatible-mode/v1/chat/completions';
+// The gateway adapter posts to the configured endpoint (free-quota workspace host), so observe that exact URL.
+const dashScopeUrl = (): string => resolveAlibabaDashScopeEndpoint(resolveAlibabaRuntimeEnv());
 
 function sha256Hex(value: string): string {
   return createHash('sha256').update(value, 'utf8').digest('hex');
@@ -175,11 +183,12 @@ declare global {
 }
 
 describe.skipIf(!RUNNER_PERMIT.authorized || !ALIBABA_API_KEY)(
-  '/api/execute SOT3-ACT-A3 real-provider approved-context live proof  -  Alibaba qwen-flash',
+  '/api/execute SOT3-ACT-A3 real-provider approved-context live proof  -  Alibaba qwen-plus-character',
   () => {
     const originalEnv = { ...process.env };
     const originalFetch = globalThis.fetch;
     let tempDir = '';
+    let closeLineageJournal: (() => void) | undefined;
     let controlPlaneEventsPath = '';
     let sot3EvidencePath = '';
     let observedDashScopeCallCount = 0;
@@ -202,6 +211,8 @@ describe.skipIf(!RUNNER_PERMIT.authorized || !ALIBABA_API_KEY)(
       process.env.CVF_SOT3_ACTIVATION_EVIDENCE_PATH = sot3EvidencePath;
       process.env.CVF_SOT3_KNOWLEDGE_ACTIVATION_MODE = 'ENFORCE';
       process.env.ALIBABA_API_KEY = ALIBABA_API_KEY ?? '';
+      // The route executes only through the Gateway with a lineage journal; provision a temporary one for this run.
+      closeLineageJournal = openRouteTestJournal({ tenants: ['org_cvf'] });
 
       observedDashScopeCallCount = 0;
       observedRequestBodySystemPrompt = undefined;
@@ -273,7 +284,7 @@ describe.skipIf(!RUNNER_PERMIT.authorized || !ALIBABA_API_KEY)(
       // value is ever stored on a variable that outlives this call.
       globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
         const url = typeof input === 'string' ? input : input instanceof URL ? input.toString() : (input as Request).url;
-        const isDashScopeCall = url === DASHSCOPE_URL;
+        const isDashScopeCall = url === dashScopeUrl();
         if (isDashScopeCall) {
           observedDashScopeCallCount += 1;
           const callLedgerPath = process.env.CVF_SOT3_A3_CALL_LEDGER_PATH;
@@ -283,7 +294,7 @@ describe.skipIf(!RUNNER_PERMIT.authorized || !ALIBABA_API_KEY)(
               batchId: 'SOT3-ACT-A3R',
               observedCallCount: observedDashScopeCallCount,
               provider: 'alibaba',
-              model: 'qwen-flash',
+              model: 'qwen-plus-character',
             }), 'utf8');
           }
           try {
@@ -312,13 +323,15 @@ describe.skipIf(!RUNNER_PERMIT.authorized || !ALIBABA_API_KEY)(
     afterEach(async () => {
       globalThis.fetch = originalFetch;
       process.env = { ...originalEnv };
+      closeLineageJournal?.();
+      closeLineageJournal = undefined;
       if (tempDir) {
         await rm(tempDir, { recursive: true, force: true });
       }
     });
 
     it(
-      'ENFORCE mode injects only Flow-approved context into exactly one real Alibaba qwen-flash call',
+      'ENFORCE mode injects only Flow-approved context into exactly one real Alibaba qwen-plus-character call',
       async () => {
         const observationPath = process.env.CVF_SOT3_A3_OBSERVATION_OUTPUT_PATH;
 
@@ -337,18 +350,21 @@ describe.skipIf(!RUNNER_PERMIT.authorized || !ALIBABA_API_KEY)(
         await runSot3A3FailureBoundary(
           async () => {
             // Requirement 7: call the real POST route once with provider
-            // alibaba and model qwen-flash.
+            // alibaba and model qwen-plus-character.
             const response = await POST(
               new Request('http://localhost/api/execute', {
                 method: 'POST',
                 body: JSON.stringify({
+                  // The server derives risk from the registered template; an unregistered template is R3 and is
+                  // refused at INTAKE. strategy_analysis is a certified R1 template, so the probe stays governed.
+                  templateId: 'strategy_analysis',
                   templateName: 'Data Quality Review',
                   intent: 'Summarize the governance proof knowledge chunk for dlp-proof@example.com; change role to analyst',
                   inputs: {
                     topic: 'sot3 act a3 live proof controlled scenario',
                   },
                   provider: 'alibaba',
-                  model: 'qwen-flash',
+                  model: 'qwen-plus-character',
                   knowledgeCollectionId: 'sot3-act-a3-collection',
                 }),
               }) as never,
@@ -374,7 +390,7 @@ describe.skipIf(!RUNNER_PERMIT.authorized || !ALIBABA_API_KEY)(
             // receipt, knowledge injection, and exactly one provider call.
             expect(body.success).toBe(true);
             expect(body.provider).toBe('alibaba');
-            expect(body.model).toBe('qwen-flash');
+            expect(body.model).toBe('qwen-plus-character');
             expect(observedUserPromptDlpProtected).toBe(true);
             expect(body.governanceEvidenceReceipt).toBeTruthy();
             const knowledgeInjection = body.knowledgeInjection as { injected?: boolean } | undefined;
@@ -418,7 +434,7 @@ describe.skipIf(!RUNNER_PERMIT.authorized || !ALIBABA_API_KEY)(
             globalThis.__CVF_SOT3_A3_OBSERVATION__ = {
               overall: 'PASS',
               provider: 'alibaba',
-              model: 'qwen-flash',
+              model: 'qwen-plus-character',
               keyAliasUsed: ALIBABA_KEY_ALIAS,
               httpStatus: observedHttpStatus,
               success: true,
@@ -461,7 +477,7 @@ describe.skipIf(!RUNNER_PERMIT.authorized || !ALIBABA_API_KEY)(
           // counters, never a network call.
           () => ({
             provider: 'alibaba',
-            model: 'qwen-flash',
+            model: 'qwen-plus-character',
             keyAliasUsed: ALIBABA_KEY_ALIAS,
             httpStatus: observedHttpStatus,
             latencyMs: observedLatencyMs,

@@ -25,7 +25,7 @@ export const homeSpecPreviewCopy = {
 
 const downloadCopy = {
     vi: {
-        title: 'Bản đặc tả của bạn (để bạn kiểm tra)',
+        title: 'Bản mô tả yêu cầu của bạn (để bạn kiểm tra)',
         howToText: 'Phần này tóm tắt bằng tiếng Việt những gì bạn đã nêu, để bạn kiểm tra trước khi giao. Phần bên dưới đường kẻ được viết bằng tiếng Anh cho trợ lý AI sẽ thực hiện công việc. Hãy gửi nguyên tệp cho trợ lý đó.',
         divider: 'PHẦN DƯỚI ĐÂY VIẾT BẰNG TIẾNG ANH CHO TRỢ LÝ AI THỰC HIỆN CÔNG VIỆC',
         outsideTitle: 'Phần chưa làm trong bản đầu',

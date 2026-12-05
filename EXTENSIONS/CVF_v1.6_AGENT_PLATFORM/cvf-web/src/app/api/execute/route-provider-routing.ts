@@ -12,7 +12,7 @@ import { buildExecutionDiagnostic, buildGatewayExecutionDiagnostic } from '@/lib
 import { CANONICAL_WEB_OPENAI_DEFAULT_MODEL, CANONICAL_WEB_PROFILE_DENIED_MESSAGE, isOpenAiModelAllowed } from '@/lib/canonical-web-gateway-execution';
 import { buildEvidenceReceipt, type buildGovernanceEnvelope } from '@/lib/web-governance-envelope';
 import type { MaoWebOutcome } from '@/lib/server/mao-canonical-single-worker';
-import { serverProviderKeyHelp } from '@/lib/non-coder-language';
+import { serverProviderKeyHelp } from '@/lib/provider-key-help';
 
 type Enforcement = ReturnType<typeof evaluateEnforcement>;
 type Envelope = ReturnType<typeof buildGovernanceEnvelope>;

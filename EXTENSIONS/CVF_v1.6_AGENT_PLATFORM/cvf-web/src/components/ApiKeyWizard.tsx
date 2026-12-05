@@ -46,22 +46,23 @@ export function ApiKeyWizard({ onComplete, onClose, settings, updateProvider, up
 
     const labels = useMemo(() => ({
         vi: {
-            title: 'API Key Wizard',
+            title: 'Thiết lập khóa API',
             step: 'Bước',
             next: 'Tiếp tục',
             back: 'Quay lại',
             finish: 'Hoàn tất',
             skip: 'Bỏ qua',
             selectProvider: 'Chọn nhà cung cấp AI',
-            enterKey: 'Nhập API Key',
-            keyPlaceholder: 'Dán API key tại đây...',
+            enterKey: 'Nhập khóa API',
+            keyPlaceholder: 'Dán khóa API vào đây...',
             show: 'Hiện',
             hide: 'Ẩn',
-            model: 'Chọn model mặc định',
-            defaultProvider: 'Provider mặc định',
+            model: 'Chọn mô hình mặc định',
+            defaultProvider: 'Nhà cung cấp AI mặc định',
             summary: 'Tóm tắt cấu hình',
-            storageNote: 'API key được lưu local trong trình duyệt của bạn.',
-            invalidKey: 'API key không đúng định dạng.',
+            storageNote: 'Khóa API được lưu trong trình duyệt này.',
+            invalidKey: 'Khóa API không đúng định dạng.',
+            unsupported: 'Chưa hỗ trợ nhà cung cấp này trong quy trình có kiểm soát.',
         },
         en: {
             title: 'API Key Wizard',
@@ -80,6 +81,7 @@ export function ApiKeyWizard({ onComplete, onClose, settings, updateProvider, up
             summary: 'Configuration summary',
             storageNote: 'API key is stored locally in your browser.',
             invalidKey: 'Invalid API key format.',
+            unsupported: GOVERNED_ROUTE_UNSUPPORTED_NOTE,
         },
     }), []);
 
@@ -90,7 +92,9 @@ export function ApiKeyWizard({ onComplete, onClose, settings, updateProvider, up
         if (step === 1) {
             const validation = validateApiKey(provider, apiKey);
             if (!validation.valid) {
-                setError(validation.error || l.invalidKey);
+                setError(language === 'vi'
+                    ? (apiKey.trim() ? l.invalidKey : 'Hãy nhập khóa API để tiếp tục.')
+                    : validation.error || l.invalidKey);
                 return;
             }
         }
@@ -151,7 +155,7 @@ export function ApiKeyWizard({ onComplete, onClose, settings, updateProvider, up
                                 >
                                     <div className="text-xl mb-2">{p.icon}</div>
                                     <div className="font-medium text-gray-900 dark:text-white">{p.name}</div>
-                                    <div className="text-xs text-gray-500">{isGovernedRouteProvider(p.id) ? p.hint : GOVERNED_ROUTE_UNSUPPORTED_NOTE}</div>
+                                    <div className="text-xs text-gray-500">{isGovernedRouteProvider(p.id) ? p.hint : l.unsupported}</div>
                                 </button>
                             ))}
                         </div>

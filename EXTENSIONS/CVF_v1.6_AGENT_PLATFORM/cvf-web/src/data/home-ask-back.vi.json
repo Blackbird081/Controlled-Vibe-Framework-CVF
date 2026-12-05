@@ -1,0 +1,28 @@
+{
+  "Text Encoding Exception": "Vietnamese question and safety labels are shipped as UTF-8.",
+  "pii_without_number": {
+    "question": "Bạn muốn giữ phần nhắc đến thông tin cá nhân hay dùng chỗ trống để điền sau?",
+    "explanation": "Câu hỏi này giúp soạn nội dung phù hợp mà không cần bạn cung cấp thông tin cá nhân lúc này.",
+    "labels": [
+      "Giữ lời nhắc chung",
+      "Chừa chỗ điền sau"
+    ]
+  },
+  "sensitive_data_access": {
+    "question": "Bạn muốn làm tiếp mà không mở hồ sơ riêng tư hay xin phép người phụ trách để xem?",
+    "explanation": "Câu hỏi này giúp bảo vệ thông tin riêng tư và bảo đảm chỉ người có quyền mới xem hồ sơ.",
+    "labels": [
+      "Soạn bản không dùng hồ sơ",
+      "Xin phép xem hồ sơ"
+    ]
+  },
+  "physical_danger": {
+    "question": "Ngay lúc này có cháy, khói, mùi ga, sự cố điện hoặc người bị thương không?",
+    "explanation": "Biết chuyện gì đang xảy ra giúp bạn liên hệ đúng nơi để được hỗ trợ ngay.",
+    "labels": [
+      "Gọi 114 ngay (cháy, khói)",
+      "Gọi 115 ngay (người bị thương)",
+      "Nói thêm từ nơi an toàn"
+    ]
+  }
+}

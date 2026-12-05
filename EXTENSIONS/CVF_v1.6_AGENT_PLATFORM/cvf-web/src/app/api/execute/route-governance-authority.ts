@@ -1,10 +1,15 @@
+// Text Encoding Exception: Vietnamese clinical risk cues are evaluated as user input.
 import { NextResponse } from 'next/server';
 import { createHash } from 'node:crypto';
 import { approvalRecordMatchesActor, type ApprovalActorBinding } from '../approvals/approval-binding';
 import { getApprovalStore, type ApprovalRequestRecord } from '../approvals/store';
 import type { ExecutionRequest } from '@/lib/ai/types';
-import { highestRisk, inferRiskLevelFromText, normalizeRiskLevel, parseRiskLevel, type RiskLevel } from '@/lib/risk-check';
+import { highestRisk, inferRiskLevelFromText, matchesSensitiveApprovalContent, normalizeRiskLevel, parseRiskLevel, type RiskLevel } from '@/lib/risk-check';
 import { normalizeWebPhaseInput } from '@/lib/governance-model';
+import { hasPhysicalSafetyConcern } from '@/lib/physical-safety';
+import { evaluateSpecGate } from '@/lib/spec-gate';
+import { getTemplateIntentPattern, getTemplateName } from '@/lib/template-i18n';
+import { renderTemplateIntent } from '@/lib/template-intent';
 import { getTemplateById } from '@/lib/templates';
 import { OUTCOME_WORKFLOW_REGISTRY } from '@/lib/workflow-composition/outcome-workflow-registry';
 import certifiedRegistry from '../../../../../../../governance/registries/cvf-certified-skill-pack-registry.json';
@@ -33,6 +38,14 @@ const certifiedProfiles = new Map(Object.entries({
 }));
 const activePacks = new Set(certifiedRegistry.entries.filter(entry => entry.status === 'certified').map(entry => entry.id));
 
+// Only these complete, registered drafts can run without a positive risk signal.
+const ROUTINE_DRAFTS = new Set([
+    'documentation', 'faq_outline', 'decision_memo', 'user_persona', 'acceptance_criteria',
+    'email_template', 'meeting_notes',
+]);
+// Workflow reminders are supported; clinical decisions are outside this draft default.
+const CLINICAL_DECISIONS = /\b(?:diagnos(?:e|is)|prescrib(?:e|ing)|dosage)\b|(?<!\p{L})(?:chẩn đoán|kê đơn|liều (?:dùng|lượng)|đổi thuốc|tăng liều|giảm liều)(?!\p{L})/iu;
+
 function certifiedFloor(templateId?: string): RiskLevel | null {
     if (!templateId || !getTemplateById(templateId)) return null;
     let floor: RiskLevel | null = null;
@@ -47,12 +60,47 @@ function certifiedFloor(templateId?: string): RiskLevel | null {
 }
 
 export function resolveExecuteGovernanceAuthority(request: Partial<ExecutionRequest>) {
-    const fields = Object.entries(request.inputs ?? {}).flatMap(([key, value]) => [
-        key.replace(/([a-z])([A-Z])/g, '$1 $2').replace(/[_-]+/g, ' '),
-        value,
-    ]);
-    const riskText = [request.templateName ?? '', request.intent ?? '', ...fields].join('\n');
-    const assessedRisk = inferRiskLevelFromText(riskText, { floor: certifiedFloor(request.templateId), fallback: 'R3' }) ?? 'R3';
+    const template = request.templateId ? getTemplateById(request.templateId) : undefined;
+    const inputs = request.inputs ?? {};
+    const fieldIds = new Set(template?.fields.map(field => field.id));
+    const fields = Object.entries(inputs).flatMap(([key, value]) => fieldIds.has(key)
+        ? [value]
+        : [key, key.replace(/([a-z])([A-Z])/g, '$1 $2').replace(/[_-]+/g, ' '), value]);
+    const templateNameMatches = template && ['vi', 'en'].some(
+        locale => request.templateName === getTemplateName(template.id, template.name, locale),
+    );
+    // An intent received from a client is untrusted until the server can reconstruct it
+    // from the registered template. Older callers render blank fields without "N/A".
+    const templateIntentMatches = template && ['vi', 'en'].some(locale => {
+        const pattern = getTemplateIntentPattern(template.id, template.intentPattern, locale);
+        return Boolean(pattern) && (request.intent === renderTemplateIntent(pattern, inputs)
+            || request.intent === renderTemplateIntent(pattern, inputs, ''));
+    });
+    const riskText = [
+        templateNameMatches ? '' : request.templateName,
+        templateIntentMatches ? '' : request.intent,
+        ...fields,
+        request.skillPreflightDeclaration,
+        request.verticalIntegrationChain?.operatorGoal,
+    ].filter(Boolean).join('\n').normalize('NFC');
+    const additionalContext = Boolean(request.imageUrl || request.imageBase64 || request.knowledgeContext
+        || request.knowledgeCollectionId || request.aifMemoryReinjection?.enabled || request.durableMemory?.enabled
+        || request.durableMemoryWrite?.enabled || request.fileScope?.length || request.skillPreflightDeclaration
+        || request.verticalIntegrationChain || request.htmlPilotIntent);
+    const verifiedDraft = template && ROUTINE_DRAFTS.has(template.id) && templateNameMatches && templateIntentMatches
+        && Object.keys(inputs).every(key => fieldIds.has(key))
+        && evaluateSpecGate(template.fields, inputs).status === 'PASS';
+    // The draft default and the added-context review apply to verified drafts. Other callers
+    // retain their existing certified floors and dedicated context-authorization gates.
+    const requiresReview = verifiedDraft
+        && (additionalContext || CLINICAL_DECISIONS.test(riskText)
+            || riskText.split('\n').some(line => hasPhysicalSafetyConcern(line)));
+    const floor = highestRisk(
+        certifiedFloor(request.templateId),
+        requiresReview ? 'R3' : null,
+        matchesSensitiveApprovalContent(riskText) ? 'R2' : null,
+    );
+    const assessedRisk = inferRiskLevelFromText(riskText, { floor, fallback: verifiedDraft ? 'R1' : 'R3' }) ?? 'R3';
     const declaredRisk = request.cvfRiskLevel === undefined ? null : normalizeRiskLevel(request.cvfRiskLevel);
 
     // The canonical text route has no admitted transition record. A separate BUILD pilot

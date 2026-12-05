@@ -26,10 +26,46 @@ export interface AlibabaFreeQuotaModelLedgerEntry {
 // Generated from the JSON ledger; no credentials belong here.
 export const ALIBABA_FREE_QUOTA_MODELS = [
   {
+    "modelId": "qwen4-max",
+    "modelFamily": "text",
+    "expirationDate": "2027-02-13",
+    "freeQuotaRemainingAtCapture": 1000000,
+    "freeQuotaTotalAtCapture": 1000000,
+    "statusAtCapture": "Enabled",
+    "stopOnExhaustAtCapture": true
+  },
+  {
+    "modelId": "glm-5.4",
+    "modelFamily": "text",
+    "expirationDate": "2027-03-04",
+    "freeQuotaRemainingAtCapture": 1000000,
+    "freeQuotaTotalAtCapture": 1000000,
+    "statusAtCapture": "Enabled",
+    "stopOnExhaustAtCapture": true
+  },
+  {
+    "modelId": "decision-model",
+    "modelFamily": "text",
+    "expirationDate": "2027-02-23",
+    "freeQuotaRemainingAtCapture": 1000000,
+    "freeQuotaTotalAtCapture": 1000000,
+    "statusAtCapture": "Enabled",
+    "stopOnExhaustAtCapture": true
+  },
+  {
+    "modelId": "qwen4-35b-a3b",
+    "modelFamily": "text",
+    "expirationDate": "2027-03-04",
+    "freeQuotaRemainingAtCapture": 1000000,
+    "freeQuotaTotalAtCapture": 1000000,
+    "statusAtCapture": "Enabled",
+    "stopOnExhaustAtCapture": true
+  },
+  {
     "modelId": "qwen-plus-character",
     "modelFamily": "text",
     "expirationDate": "2027-02-09",
-    "freeQuotaRemainingAtCapture": 1000000,
+    "freeQuotaRemainingAtCapture": 926720,
     "freeQuotaTotalAtCapture": 1000000,
     "statusAtCapture": "Enabled",
     "stopOnExhaustAtCapture": true
@@ -38,7 +74,7 @@ export const ALIBABA_FREE_QUOTA_MODELS = [
     "modelId": "qwen-flash-character",
     "modelFamily": "text",
     "expirationDate": "2027-02-09",
-    "freeQuotaRemainingAtCapture": 1000000,
+    "freeQuotaRemainingAtCapture": 987860,
     "freeQuotaTotalAtCapture": 1000000,
     "statusAtCapture": "Enabled",
     "stopOnExhaustAtCapture": true
@@ -62,6 +98,15 @@ export const ALIBABA_FREE_QUOTA_MODELS = [
     "stopOnExhaustAtCapture": true
   },
   {
+    "modelId": "qwen-audio-3.1-live",
+    "modelFamily": "speech",
+    "expirationDate": "2027-02-18",
+    "freeQuotaRemainingAtCapture": 36000,
+    "freeQuotaTotalAtCapture": 36000,
+    "statusAtCapture": "Enabled",
+    "stopOnExhaustAtCapture": true
+  },
+  {
     "modelId": "qwen-audio-3.1-tts-plus",
     "modelFamily": "speech",
     "expirationDate": "2027-02-09",
@@ -72,6 +117,15 @@ export const ALIBABA_FREE_QUOTA_MODELS = [
   },
   {
     "modelId": "qwen-audio-3.1-asr-flash-streaming",
+    "modelFamily": "speech",
+    "expirationDate": "2027-02-09",
+    "freeQuotaRemainingAtCapture": 1000000,
+    "freeQuotaTotalAtCapture": 1000000,
+    "statusAtCapture": "Enabled",
+    "stopOnExhaustAtCapture": true
+  },
+  {
+    "modelId": "qwen-audio-3.1-realtime-flash",
     "modelFamily": "speech",
     "expirationDate": "2027-02-09",
     "freeQuotaRemainingAtCapture": 1000000,
@@ -130,6 +184,15 @@ export const ALIBABA_FREE_QUOTA_MODELS = [
     "expirationDate": "2027-02-09",
     "freeQuotaRemainingAtCapture": 36000,
     "freeQuotaTotalAtCapture": 36000,
+    "statusAtCapture": "Enabled",
+    "stopOnExhaustAtCapture": true
+  },
+  {
+    "modelId": "qwen-audio-3.1-realtime-plus",
+    "modelFamily": "speech",
+    "expirationDate": "2027-02-09",
+    "freeQuotaRemainingAtCapture": 1000000,
+    "freeQuotaTotalAtCapture": 1000000,
     "statusAtCapture": "Enabled",
     "stopOnExhaustAtCapture": true
   },

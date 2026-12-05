@@ -1,7 +1,8 @@
 import { promises as fs } from 'fs';
 import path from 'path';
 import type { Metadata } from 'next';
-import { DOCS, DOC_META } from '@/data/docs-data';
+import { redirect } from 'next/navigation';
+import { canonicalDocSlug, DOCS, DOC_META } from '@/data/docs-data';
 import { DocContent } from './DocContent';
 
 export function generateStaticParams() {
@@ -12,7 +13,7 @@ export async function generateMetadata(
     { params }: { params: Promise<{ slug: string }> }
 ): Promise<Metadata> {
     const { slug } = await params;
-    const meta = DOC_META[slug];
+    const meta = Object.hasOwn(DOC_META, canonicalDocSlug(slug)) ? DOC_META[canonicalDocSlug(slug)] : undefined;
     return {
         title: meta ? `${meta.title.en} — CVF Docs` : 'CVF Documentation',
         description: meta
@@ -34,12 +35,14 @@ export default async function DocDetailPage(
     { params }: { params: Promise<{ slug: string }> }
 ) {
     const { slug } = await params;
-    const meta = DOC_META[slug];
+    const canonical = canonicalDocSlug(slug);
+    if (slug !== canonical) redirect(`/docs/${canonical}`);
+    const meta = Object.hasOwn(DOC_META, slug) ? DOC_META[slug] : undefined;
 
-    const [contentEn, contentVi] = await Promise.all([
+    const [contentEn, contentVi] = meta ? await Promise.all([
         readMarkdown('en', slug),
         readMarkdown('vi', slug),
-    ]);
+    ]) : ['', ''];
 
     const hasContent = contentEn.length > 0 || contentVi.length > 0;
 

@@ -1,8 +1,8 @@
 import { test, expect } from '@playwright/test';
-import { seedStorageWithAlibaba, login, postLiveGovernedExecution } from './utils';
+import { seedStorageWithLiveProvider, login, postLiveGovernedExecution, LIVE_PROVIDER, LIVE_MODEL } from './utils';
 
 test.beforeEach(async ({ page }) => {
-    await seedStorageWithAlibaba(page);
+    await seedStorageWithLiveProvider(page);
 });
 
 test('W113 live proof includes W112 governance envelope and provider metadata', async ({ page }) => {
@@ -45,8 +45,9 @@ test('W113 live proof includes W112 governance envelope and provider metadata', 
     expect(body.policySnapshotId).toBe(body.governanceEnvelope.policySnapshotId);
 
     expect(body.providerRouting).toBeDefined();
-    expect(body.providerRouting.selectedProvider).toBe('alibaba');
-    expect(body.providerRouting.requestedProvider).toBe('alibaba');
+    expect(body.providerRouting.selectedProvider).toBe(LIVE_PROVIDER);
+    expect(body.providerRouting.requestedProvider).toBe(LIVE_PROVIDER);
+    expect(body.model).toBe(LIVE_MODEL);
     expect(body.providerRouting.decision).toBe('ALLOW');
-    expect(body.governanceEnvelope.providerLane).toBe('alibaba');
+    expect(body.governanceEnvelope.providerLane).toBe(LIVE_PROVIDER);
 });

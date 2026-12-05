@@ -172,6 +172,18 @@
       "reason": "Public ADR explaining contract relationships, not a private session handoff."
     },
     {
+      "path": "EXTENSIONS/CVF_v1.6_AGENT_PLATFORM/cvf-web/src/components/home/HomeAssistantHandoff.tsx",
+      "reason": "Public Home UI component that shows the user-facing guide for handing a finished specification to an AI assistant; not an internal operator handoff artifact."
+    },
+    {
+      "path": "EXTENSIONS/CVF_v1.6_AGENT_PLATFORM/cvf-web/src/components/home/home-spec-ai-handoff.ts",
+      "reason": "Public Home source that builds the user-facing AI handoff guide text; not an internal operator handoff artifact."
+    },
+    {
+      "path": "EXTENSIONS/CVF_v1.6_AGENT_PLATFORM/cvf-web/src/app/(dashboard)/layout-agent-handoff.test.tsx",
+      "reason": "Unit coverage for the public Home handoff guide in the dashboard layout; not an internal operator handoff artifact."
+    },
+    {
       "path": "docs/reference/CVF_ERH_PUBLIC_SYNC_SUMMARY_2026-06-04.md",
       "reason": "Public-safe External Review Hardening summary that calibrates route and CI public-evaluation claims without exposing private provenance packets."
     },

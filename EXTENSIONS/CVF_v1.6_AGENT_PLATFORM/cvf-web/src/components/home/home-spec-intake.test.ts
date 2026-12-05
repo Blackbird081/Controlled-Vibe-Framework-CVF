@@ -67,6 +67,8 @@ describe('Home specification at intake', () => {
         const lowPacket = generateHomeSpec(terms, {}, {}, 'en', lower, lower);
         const highPacket = generateHomeSpec(terms, {}, {}, 'en', higher, higher);
         expect(lowPacket).toContain('| Risk Level | R2 |');
+        expect(lowPacket).toContain('apply at least its risk floor');
+        expect(lowPacket).toContain('has a R2 risk floor');
         expect(lowPacket).toContain('Human review required: yes.');
         expect(lowPacket).not.toContain('Recommended ASSF package for the receiving agent');
         expect(highPacket).toContain('| Risk Level | R3 |');

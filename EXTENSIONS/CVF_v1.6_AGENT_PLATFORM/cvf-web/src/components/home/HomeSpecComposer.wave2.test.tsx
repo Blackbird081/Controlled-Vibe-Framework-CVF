@@ -1,5 +1,5 @@
 // Text Encoding Exception: fixtures cover Vietnamese requests and the Vietnamese readable section.
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { HomeSpecAccountScope } from '@/lib/hooks/useHomeSpecInput';
 import { getTemplateById } from '@/lib/templates';
@@ -8,7 +8,7 @@ import { HomeSpecComposer } from './HomeSpecComposer';
 import { generateHomeSpec, makeHomeGeneralTemplate, prepareHomeSpec } from './home-spec-export';
 import { homeSpecPreviewCopy } from './home-spec-readable';
 import { hasOutsideEffectCue } from '@/lib/home-spec-outside-effect-cues';
-import { getHomeOutcomeAuthority } from '@/lib/home-spec-jev-catalog';
+import { getHomeExportTemplate, getHomeOutcomeAuthority } from '@/lib/home-spec-jev-catalog';
 
 const fixture = vi.hoisted(() => ({ request: vi.fn() }));
 vi.mock('@/lib/home-spec-jev-client', () => ({ requestHomeSpecJev: fixture.request }));
@@ -29,7 +29,7 @@ describe('A. readable section first', () => {
             references: 'Ảnh chụp công tơ',
         });
         const [readable, agent] = packet.markdown.split('# CVF Agent Handoff Packet');
-        expect(packet.markdown.startsWith('# Bản đặc tả của bạn (để bạn kiểm tra)')).toBe(true);
+        expect(packet.markdown.startsWith('# Bản mô tả yêu cầu của bạn (để bạn kiểm tra)')).toBe(true);
         for (const text of [t.provided, t.userWillSupply, t.openQuestions, t.howTo, t.checkOpen, 'Ảnh chụp công tơ', need, 'Đặc tả chung']) {
             expect(readable).toContain(text);
         }
@@ -75,14 +75,13 @@ describe('C. risk fallback', () => {
         expect(risk(packetFor(request))).toBe('R3');
     });
 
-    // Outside actions are left out of the first preview (section D2) rather than raising the whole request.
     it.each([
         'Please send an email reminder every Monday',
         'Delete data older than a year from the files',
         'Gửi email nhắc lịch mỗi thứ Hai',
         'Xoá dữ liệu cũ hơn một năm',
-    ])('keeps R1 on the generic path for an outside action that is left out: %s', request => {
-        expect(risk(packetFor(request))).toBe('R1');
+    ])('rates a requested outside action R3 on the generic path: %s', request => {
+        expect(risk(packetFor(request))).toBe('R3');
     });
 
     it('keeps R2 for an elevated keyword and an explicit R2 marker', () => {
@@ -90,10 +89,36 @@ describe('C. risk fallback', () => {
         expect(risk(packetFor('Small notes page, R2'))).toBe('R2');
     });
 
-    it('keeps a template without an authority floor at the R3 fallback', () => {
+    it('uses the conservative fallback when the template is outside the Home catalog', () => {
         const template = getTemplateById('web_build_handoff')!;
         const request = 'A page for my family.';
         expect(risk(generateHomeSpec({ ...template, id: 'unlisted-template' }, {}, {}, 'en', request, request))).toBe('R3');
+    });
+
+    it.each([
+        ['Lập bảng theo dõi số sách đã đọc.', 'R1'],
+        ['Lập bảng lưu họ tên và số điện thoại phụ huynh.', 'R2'],
+        ['Lập bảng ghi lại sức khỏe của học sinh.', 'R2'],
+        ['Lập bảng theo dõi cân nặng và sức khỏe của trẻ em ở nhà trẻ.', 'R2'],
+        ['Bảng theo dõi lịch uống thuốc của bố.', 'R2'],
+        ['Quản lý hồ sơ bệnh nhân phòng khám.', 'R2'],
+        ['Theo dõi điểm danh học sinh lớp 3.', 'R2'],
+        ['Lập danh sách địa chỉ, căn cước và lương.', 'R2'],
+        ['Tạo phần tự động đăng bài và nhắn tin cho khách.', 'R3'],
+        ['Mỗi sáng gửi Zalo cho tất cả khách hàng.', 'R3'],
+        ['Dùng công cụ tự động nhắn cho người mua.', 'R3'],
+        ['Gửi SMS cho bên nhận hàng.', 'R3'],
+        ['Nhắc tôi rồi đặt vé máy bay giúp tôi đi Đà Nẵng.', 'R3'],
+        ['Nhắc tôi: chuyển khoản cho nhà cung cấp.', 'R3'],
+    ])('uses the same content risk across generic and matched exports: %s', (request, expected) => {
+        for (const template of [generic('vi'), getHomeExportTemplate('social_post', 'vi')!, getHomeExportTemplate('tracking_table', 'vi')!]) {
+            const unaccented = request.normalize('NFD').replace(/\p{M}/gu, '').replaceAll('đ', 'd').replaceAll('Đ', 'D');
+            for (const wording of new Set([request, unaccented])) {
+                const packet = generateHomeSpec(template, {}, {}, 'vi', wording, wording);
+                expect(risk(packet)).toBe(expected);
+                if (expected !== 'R1') expect(packet).not.toContain(firstPreviewMarker);
+            }
+        }
     });
 });
 
@@ -130,7 +155,7 @@ describe('D. first local preview permission', () => {
 
     it('is absent for a request flagged as an external action', () => {
         const packet = packetFor('Book me a table for four at a restaurant tomorrow evening');
-        expect(packet).toContain('| Risk Level | R1 |');
+        expect(packet).toContain('| Risk Level | R3 |');
         expect(packet).toContain(blanket);
         expect(packet).not.toContain(firstPreviewMarker);
     });
@@ -143,26 +168,38 @@ describe('D2. an outside effect is left out, not the whole preview', () => {
     const englishPage = 'Make me a small website to track my reading list.';
     const outsidePartLine = '**Outside part left out.**';
     const localPartOnly = [
+        'Viết bản nháp về Vercel để in ra.',
+        'Prepare a checklist about online payments.',
+    ];
+    const identifiedRisk = [
         'Sửa trang web bán hàng đang chạy của tôi cho nút thanh toán to hơn',
+        'Use my OpenAI key to summarise',
+        'Ghi nhớ mật khẩu wifi',
         'Làm công cụ tự động gửi tin nhắn Zalo nhắc học phí cho tất cả phụ huynh',
         'Trang lưu tên và số điện thoại 40 phụ huynh',
         'Đưa trang lên mạng cho cả nhóm',
         'Email all my customers each Monday',
-        'Use my OpenAI key to summarise',
         'xoá dữ liệu cũ',
         'xoá dữ liệu cũ'.normalize('NFD'),
         'xóa dữ liệu cũ'.normalize('NFD'),
         'xóa dữ liệu cũ',
         'Xoá hết hồ sơ học sinh năm ngoái',
         'Send emails to every parent',
+        'Gửi tin nhắn cho tất cả khách hàng nhắc họ thanh toán hoá đơn',
         'Delete all customer records',
         'Purge old records',
         'gui tin nhan nhac hoc phi',
         'Chia sẻ trang này với cả lớp',
         'Mình cần đăng bài lên fanpage',
-        'Ghi nhớ mật khẩu wifi',
         'Cô muốn một trang nhỏ đếm ngày tới buổi họp phụ huynh và tự gửi email mời tất cả phụ huynh.',
     ];
+
+    it.each(identifiedRisk)('withholds first preview when content calls for an external or sensitive action: %s', request => {
+        const packet = packetFor(request, 'vi');
+        expect(packet).toMatch(/\| Risk Level \| R[23] \|/);
+        expect(packet).not.toContain(firstPreviewMarker);
+        expect(packet).toContain(blanket);
+    });
 
     it.each(localPartOnly)('grants only the bounded local part for: %s', request => {
         const packet = packetFor(request, 'vi');
@@ -178,8 +215,6 @@ describe('D2. an outside effect is left out, not the whole preview', () => {
         expect(readable).toContain('Bản đầu chỉ làm phần chạy trên máy của bạn');
     });
 
-    // Delete-data and send-email actions are left out of the preview in both languages (risk-check.ts
-    // `outsideActionsLeftOut`); other risk terms still raise the level and withhold the whole preview.
     it.each(['Cập nhật khoá API của tôi', 'Deploy this to production'])('still withholds the whole preview when the risk check raises the level: %s', request => {
         const packet = packetFor(request, 'vi');
         expect(packet).not.toContain(firstPreviewMarker);
@@ -188,14 +223,10 @@ describe('D2. an outside effect is left out, not the whole preview', () => {
         expect(packet).toContain('This packet cannot grant new rights.');
     });
 
-    it('keeps R1 as the displayed level while refusing the permission', () => {
-        expect(packetFor('Làm công cụ tự động gửi tin nhắn Zalo nhắc học phí cho tất cả phụ huynh', 'vi')).toMatch(/\| Risk Level \| R1 \|/);
-    });
-
     it('checks the clarification and the optional answers too', () => {
         const packet = generateHomeSpec(generic('en'), { goal: 'A notes page', extra: 'Send it to everyone by SMS' }, { goal: 'A notes page' }, 'en', 'A notes page', 'A notes page');
-        expect(packet).toContain(firstPreviewMarker);
-        expect(packet).toContain(outsidePartLine);
+        expect(packet).toContain('| Risk Level | R3 |');
+        expect(packet).not.toContain(firstPreviewMarker);
         expect(packetFor('A notes page')).not.toContain(outsidePartLine);
         expect(packetFor('A notes page')).not.toContain('## Left out of the first version');
     });
@@ -290,7 +321,7 @@ describe('E. character limits and counter', () => {
         fireEvent.change(screen.getByRole('textbox', { name: 'What do you want to create?' }), { target: { value: 'Make a small notes page for family' } });
         fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
         const answer = `${'a'.repeat(1499)}Z`;
-        const box = await screen.findByRole('textbox', { name: 'What other details should the assistant know?' });
+        const box = within(await screen.findByRole('form', { name: 'What other details should the assistant know?' })).getAllByRole('textbox')[0];
         expect(box.getAttribute('maxlength')).toBe('3000');
         fireEvent.change(box, { target: { value: answer } });
         expect(screen.getByTestId('home-spec-clarify-count').textContent).toBe('1 500 / 3 000');
@@ -334,7 +365,7 @@ describe('E. character limits and counter', () => {
         const goal = `Make a small notes page for family. ${'a'.repeat(1500)}`;
         fireEvent.change(screen.getByRole('textbox', { name: 'What do you want to create?' }), { target: { value: goal } });
         fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
-        fireEvent.change(await screen.findByRole('textbox', { name: 'What other details should the assistant know?' }), { target: { value: 'One page' } });
+        fireEvent.change(within(await screen.findByRole('form', { name: 'What other details should the assistant know?' })).getAllByRole('textbox')[0], { target: { value: 'One page' } });
         fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
         fireEvent.click(await screen.findByRole('button', { name: 'None fit — create a general specification' }).catch(() => screen.findByRole('button', { name: 'Create a general specification' })));
         const field = await screen.findByRole('textbox', { name: 'Goal' });
@@ -350,7 +381,7 @@ describe('E. character limits and counter', () => {
         fireEvent.change(screen.getByRole('textbox', { name: 'What do you want to create?' }), { target: { value: need } });
         fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
         const answer = 'Keep it to one page. I do not know how many people will use it.';
-        fireEvent.change(await screen.findByRole('textbox', { name: 'What other details should the assistant know?' }), { target: { value: answer } });
+        fireEvent.change(within(await screen.findByRole('form', { name: 'What other details should the assistant know?' })).getAllByRole('textbox')[0], { target: { value: answer } });
         fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
         fireEvent.click(await screen.findByRole('button', { name: 'None fit — create a general specification' }).catch(() => screen.findByRole('button', { name: 'Create a general specification' })));
         fireEvent.click(await screen.findByRole('button', { name: 'Review specification' }));

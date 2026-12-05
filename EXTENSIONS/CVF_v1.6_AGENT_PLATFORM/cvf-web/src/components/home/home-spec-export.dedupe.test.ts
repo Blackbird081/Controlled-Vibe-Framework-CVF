@@ -27,6 +27,12 @@ function runB(extraValues: Record<string, string> = {}, extraSections: { label: 
 }
 
 describe('Home export states the request once', () => {
+    it.each(['Nhắn tin cho tất cả khách hàng', 'Gửi SMS/Zalo cho khách', 'Bắn tin cho khách'])('rates recipient sending R3 without first preview permission: %s', goal => {
+        const template = makeHomeGeneralTemplate('vi', 'Đặc tả chung', labels);
+        const packet = generateHomeSpec(template, { goal }, { goal }, 'vi', goal, goal, undefined, labels);
+        expect(packet).toContain('| Risk Level | R3 |');
+        expect(packet).toContain('**First local preview is NOT granted by this packet.**');
+    });
     it('shows the description and the clarification once in the readable part', () => {
         const { readable } = runB();
         expect(occurrences(readable, 'Dữ liệu chỉ cần nằm trên máy của cô.')).toBe(1);

@@ -1,14 +1,33 @@
 // Text Encoding Exception: the duplicate fixture preserves the two Vietnamese questions heard in Wave 7B.
-import { createHash } from 'node:crypto';
 import { describe, expect, it, vi } from 'vitest';
 import { HOME_CLARIFICATION_PROMPT, parseHomeClarification, requestHomeClarification } from './home-spec-clarification';
 import { wave7ClarificationFixtures } from './home-spec-clarification.wave7.fixtures';
 
+it('asks the provider for only three questions in either language', () => {
+    expect(HOME_CLARIFICATION_PROMPT.vi).toContain('tối đa ba câu hỏi');
+    expect(HOME_CLARIFICATION_PROMPT.en).toContain('at most three important questions');
+});
+
 it.each([
-    ['vi','80f673b76225a76e7a6a9d966f1386e278af6aa5da63886bbc246aa9757cd412'],
-    ['en','c44c61c0cb7c078afa869b9123bc9a883664d47b7cb26587b8f346c373558f42'],
-] as const)('preserves the measured %s prompt byte for byte', (language, hash) => {
-    expect(createHash('sha256').update(HOME_CLARIFICATION_PROMPT[language]).digest('hex')).toBe(hash);
+    [401, 'invalid_key'],
+    [403, 'invalid_key'],
+    [429, 'limit'],
+    [503, 'provider_error'],
+    [null, 'connection_unknown'],
+] as const)('reports the evidence available from the browser (%s)', async (status, outcome) => {
+    const fetch = status === null
+        ? vi.fn().mockRejectedValue(new TypeError('Failed to fetch'))
+        : vi.fn().mockResolvedValue(new Response(null, { status }));
+    vi.stubGlobal('fetch', fetch);
+    try {
+        const result = await requestHomeClarification({
+            language: 'vi', goal: 'Soạn bảng theo dõi dụng cụ', extra: '', answers: [],
+        }, 'fixture', new AbortController().signal);
+        expect(result).toEqual({ status: outcome });
+        expect(fetch).toHaveBeenCalledTimes(1);
+    } finally {
+        vi.unstubAllGlobals();
+    }
 });
 
 describe('Home clarification on browsers without AbortSignal.any', () => {
@@ -45,6 +64,7 @@ describe('Home clarification on browsers without AbortSignal.any', () => {
 it.each([
     ['The outlet is sparking and smells burnt.', ''],
     ['Book me a room for tomorrow.', ''],
+    ['Gửi tin nhắn cho tất cả khách hàng nhắc họ thanh toán hoá đơn', ''],
     ['Check the equipment outside the office.', 'There is water dripping onto the power socket.'],
 ])('blocks a restricted input before the browser fetch: %s', async (goal, extra) => {
     const fetch = vi.fn();

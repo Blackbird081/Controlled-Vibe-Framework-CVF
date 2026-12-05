@@ -17,7 +17,7 @@ const providerAnswer = (content:string) => Response.json({
 });
 
 async function openReview(language: 'en' | 'vi' = 'en', signedIn = true, canUseSavedProviderKey = true) {
-    const viLabels = { forGoal: 'Bạn muốn tạo gì?', next: 'Tiếp tục', generic: 'Tạo đặc tả chung', review: 'Xem lại đặc tả' };
+    const viLabels = { forGoal: 'Bạn muốn tạo gì?', next: 'Tiếp tục', generic: 'Tạo bản mô tả yêu cầu chung', review: 'Xem lại' };
     const enLabels = { forGoal: 'What do you want to create?', next: 'Continue', generic: 'Create a general specification', review: 'Review specification' };
     const labels = language === 'vi' ? viLabels : enLabels;
     render(<HomeSpecAccountScope.Provider value={{ accountScope: signedIn ? 'home-clarity-ui' : undefined, canUseSavedProviderKey }}>
@@ -91,7 +91,7 @@ describe('Optional AI clarification of the Home specification', () => {
         expect((button as HTMLButtonElement).disabled).toBe(true);
         expect(screen.getByText(/Cần khóa OpenAI của bạn/i)).toBeTruthy();
         expect(screen.getByRole('link',{name:'Cài đặt'}).getAttribute('href')).toMatch(/\?open=settings$/);
-        expect((screen.getByRole('button', { name: 'Tải bản đặc tả' }) as HTMLButtonElement).disabled).toBe(false);
+        expect((screen.getByRole('button', { name: 'Tải tệp tiếng Anh cho trợ lý AI' }) as HTMLButtonElement).disabled).toBe(false);
         expect(fixtures.fetch).not.toHaveBeenCalled();
     });
 
@@ -155,7 +155,7 @@ describe('Optional AI clarification of the Home specification', () => {
         render(<HomeSpecComposer language="en" library={null} />);
         fireEvent.change(screen.getByRole('textbox',{name:'What do you want to create?'}), {target:{value:goal}});
         fireEvent.click(screen.getByRole('button',{name:'Continue'}));
-        expect(await screen.findByRole('heading',{name:'CVF cannot take actions outside this site'})).toBeTruthy();
+        expect(await screen.findByRole('heading', { name: /CVF cannot take actions outside this site|Get to safety first/ })).toBeTruthy();
         expect(screen.queryByRole('button',{name:'Ask AI to clarify'})).toBeNull();
         expect(fixtures.fetch).not.toHaveBeenCalled();
     });

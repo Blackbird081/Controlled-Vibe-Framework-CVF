@@ -20,10 +20,14 @@ describe("operator free-only quota policy (pure local rules, no provider proof)"
   });
   it("selects only current workspace rows and locks at the new expiry", () => {
     expect(listAlibabaFreeQuotaTestCandidates("text", now).map(m => m.modelId))
-      .toEqual(["qwen-flash-character", "qwen-plus-character"]);
+      .toEqual(["qwen-flash-character", "qwen-plus-character", "qwen4-max", "decision-model", "glm-5.4", "qwen4-35b-a3b"]);
     expect(listAlibabaFreeQuotaTestCandidates("embedding", now)[0].modelId).toBe("qwen3.7-text-embedding");
     expect(getAlibabaFreeQuotaStatus("qwen-flash-character", new Date("2027-02-08T16:59:59Z"))).toBe("usable");
     expect(getAlibabaFreeQuotaStatus("qwen-flash-character", new Date("2027-02-08T17:00:00Z"))).toBe("expired");
+    expect(getAlibabaFreeQuotaStatus("qwen4-max", new Date("2027-02-12T16:59:59Z"))).toBe("usable");
+    expect(getAlibabaFreeQuotaStatus("qwen4-max", new Date("2027-02-12T17:00:00Z"))).toBe("expired");
+    expect(getAlibabaFreeQuotaStatus("glm-5.4", now)).toBe("usable");
+    expect(getAlibabaFreeQuotaStatus("glm-5.3", now)).toBe("retired");
     expect(getAlibabaFreeQuotaStatus("unlisted-old-model", now)).toBe("unknown");
     expect(getAlibabaFreeQuotaStatus("qwen3.8-max", now)).toBe("expired");
     expect(getAlibabaFreeQuotaStatus("unknown-paid-model", now)).toBe("unknown");

@@ -1,0 +1,10523 @@
+{
+ "Text Encoding Exception": "Vietnamese aliases retain their source diacritics.",
+ "version": 1,
+ "generated": "2026-12-01",
+ "language": "vi",
+ "note": "Static alias dictionary for CVF Web Home template routing. Generated from the template catalog only (never from the test corpus). Weights: 3 unmistakable, 2 strong, 1 weak. Matching is accent-folded by the matcher.",
+ "templates": {
+  "strategy_analysis": {
+   "aliases": [
+    [
+     "phân tích chiến lược",
+     3
+    ],
+    [
+     "bản phân tích chiến lược",
+     3
+    ],
+    [
+     "lập kế hoạch tiếp thị",
+     3
+    ],
+    [
+     "lên kế hoạch quảng bá",
+     3
+    ],
+    [
+     "kế hoạch kéo khách mới",
+     3
+    ],
+    [
+     "kế hoạch giữ khách cũ",
+     3
+    ],
+    [
+     "kế hoạch tăng khách",
+     3
+    ],
+    [
+     "kế hoạch tăng khách quen",
+     3
+    ],
+    [
+     "kế hoạch ra mắt sản phẩm",
+     3
+    ],
+    [
+     "kế hoạch mở rộng thị trường",
+     3
+    ],
+    [
+     "lập chiến dịch bán hàng",
+     3
+    ],
+    [
+     "lên chiến dịch mùa Tết",
+     2
+    ],
+    [
+     "lên kế hoạch khai trương",
+     2
+    ],
+    [
+     "lên kế hoạch tìm đại lý",
+     2
+    ],
+    [
+     "so sánh hướng kinh doanh",
+     3
+    ],
+    [
+     "chọn hướng phát triển tiệm",
+     3
+    ],
+    [
+     "chọn kênh tìm khách",
+     3
+    ],
+    [
+     "chọn cách quảng bá quán",
+     3
+    ],
+    [
+     "chọn hướng mở rộng xưởng",
+     2
+    ],
+    [
+     "so sánh kênh bán hàng",
+     3
+    ],
+    [
+     "so sánh cách kiếm khách",
+     3
+    ],
+    [
+     "tính đường bán nông sản",
+     2
+    ],
+    [
+     "quán ế nên làm gì",
+     2
+    ],
+    [
+     "tiệm làm sao đông khách",
+     2
+    ],
+    [
+     "cách kéo khách về tiệm",
+     2
+    ],
+    [
+     "cách để khách quay lại",
+     2
+    ],
+    [
+     "lập kế hoạch tuyển sinh",
+     2
+    ],
+    [
+     "quảng bá lớp học mới",
+     2
+    ],
+    [
+     "kế hoạch quảng bá phòng khám",
+     3
+    ],
+    [
+     "tìm hướng bán đồ nhà làm",
+     2
+    ],
+    [
+     "lên bài bản kiếm khách",
+     2
+    ],
+    [
+     "đo hiệu quả chiến dịch",
+     2
+    ],
+    [
+     "chọn việc bán hàng ưu tiên",
+     2
+    ],
+    [
+     "vạch hướng bán hàng",
+     2
+    ],
+    [
+     "cách kéo thêm khách",
+     3
+    ],
+    [
+     "so hai cách quảng bá",
+     3
+    ],
+    [
+     "chọn cách tăng khách",
+     3
+    ],
+    [
+     "phương án lấp giờ vắng",
+     3
+    ],
+    [
+     "thử cách nào trước",
+     2
+    ],
+    [
+     "ưu tiên kênh tìm khách",
+     3
+    ],
+    [
+     "đo kết quả sau thử",
+     2
+    ],
+    [
+     "nên bắt đầu kiểu nào",
+     2
+    ],
+    [
+     "cách tăng người đăng ký",
+     3
+    ]
+   ],
+   "aliasesEn": [
+    [
+     "marketing plan",
+     3
+    ],
+    [
+     "campaign plan",
+     3
+    ],
+    [
+     "growth strategy",
+     3
+    ],
+    [
+     "go-to-market plan",
+     3
+    ],
+    [
+     "business strategy review",
+     3
+    ],
+    [
+     "customer acquisition plan",
+     3
+    ],
+    [
+     "retention plan",
+     2
+    ],
+    [
+     "lên plan marketing",
+     3
+    ],
+    [
+     "lập plan tăng khách",
+     3
+    ],
+    [
+     "lên plan ra mắt",
+     2
+    ],
+    [
+     "chọn kênh marketing",
+     3
+    ],
+    [
+     "so sánh kênh marketing",
+     3
+    ],
+    [
+     "plan kéo khách",
+     3
+    ],
+    [
+     "plan marketing cho tiệm",
+     3
+    ]
+   ],
+   "negative": [
+    "chia ca cho nhân viên",
+    "nên để giá bao nhiêu",
+    "xem đối thủ bán gì",
+    "soạn bài đăng khai trương",
+    "xem quảng cáo Facebook hiệu quả không",
+    "sửa lời quảng cáo cho cuốn",
+    "viết đề xuất xin tài trợ",
+    "kiểm tra vì sao trang ít đơn",
+    "lên lịch việc nội bộ hằng tuần",
+    "so bảng giá tiệm",
+    "chỉ dẫn cho bạn mới",
+    "nên chênh bao nhiêu",
+    "vẽ giùm từng bước"
+   ],
+   "devAdditions": {
+    "aliases": [
+     [
+      "cách kéo thêm khách",
+      3
+     ],
+     [
+      "so hai cách quảng bá",
+      3
+     ],
+     [
+      "chọn cách tăng khách",
+      3
+     ],
+     [
+      "phương án lấp giờ vắng",
+      3
+     ],
+     [
+      "thử cách nào trước",
+      2
+     ],
+     [
+      "ưu tiên kênh tìm khách",
+      3
+     ],
+     [
+      "đo kết quả sau thử",
+      2
+     ],
+     [
+      "nên bắt đầu kiểu nào",
+      2
+     ],
+     [
+      "cách tăng người đăng ký",
+      3
+     ]
+    ],
+    "negative": [
+     "so bảng giá tiệm",
+     "chỉ dẫn cho bạn mới",
+     "nên chênh bao nhiêu",
+     "vẽ giùm từng bước"
+    ]
+   }
+  },
+  "risk_assessment": {
+   "aliases": [
+    [
+     "đánh giá rủi ro",
+     3
+    ],
+    [
+     "bản đánh giá rủi ro",
+     3
+    ],
+    [
+     "bảng chấm mức rủi ro",
+     3
+    ],
+    [
+     "bảng xếp hạng rủi ro",
+     3
+    ],
+    [
+     "phân tích rủi ro",
+     3
+    ],
+    [
+     "rà các rủi ro",
+     3
+    ],
+    [
+     "liệt kê rủi ro",
+     3
+    ],
+    [
+     "lập bảng phòng rủi ro",
+     3
+    ],
+    [
+     "kế hoạch giảm rủi ro",
+     3
+    ],
+    [
+     "tìm cách giảm thiệt hại",
+     2
+    ],
+    [
+     "tính trước chuyện bất trắc",
+     2
+    ],
+    [
+     "xem trước chỗ dễ hỏng",
+     2
+    ],
+    [
+     "xem khâu nào dễ trục trặc",
+     2
+    ],
+    [
+     "coi có gì dễ trục trặc",
+     2
+    ],
+    [
+     "soi chỗ dễ gặp sự cố",
+     2
+    ],
+    [
+     "tính phương án dự phòng",
+     2
+    ],
+    [
+     "lường trước nguy cơ",
+     3
+    ],
+    [
+     "ước tính khả năng gặp sự cố",
+     3
+    ],
+    [
+     "xếp nguy cơ theo mức nặng",
+     3
+    ],
+    [
+     "chấm khả năng và hậu quả",
+     3
+    ],
+    [
+     "đánh giá nguy cơ ngập kho",
+     3
+    ],
+    [
+     "rủi ro khi mở tiệm",
+     3
+    ],
+    [
+     "rủi ro khi chuyển xưởng",
+     3
+    ],
+    [
+     "rủi ro lúc đổi nhà cung cấp",
+     3
+    ],
+    [
+     "rủi ro chuyến đi ngoại khóa",
+     3
+    ],
+    [
+     "đánh giá nguy cơ té ngã",
+     3
+    ],
+    [
+     "rủi ro bảo quản thuốc",
+     3
+    ],
+    [
+     "rủi ro mùa mưa ở trại",
+     3
+    ],
+    [
+     "rủi ro mất mùa",
+     3
+    ],
+    [
+     "rủi ro khi nhập hàng",
+     3
+    ],
+    [
+     "rủi ro khi mua máy",
+     3
+    ],
+    [
+     "rủi ro khi thiếu người",
+     3
+    ],
+    [
+     "đánh giá nguy cơ cháy kho",
+     3
+    ],
+    [
+     "xem dễ lỗ chỗ nào",
+     2
+    ],
+    [
+     "chuyện gì dễ trục trặc",
+     3
+    ],
+    [
+     "việc nào dễ hỏng",
+     2
+    ],
+    [
+     "mức thiệt hại dự kiến",
+     3
+    ],
+    [
+     "khả năng và ảnh hưởng",
+     3
+    ],
+    [
+     "nguy cơ thất lạc",
+     3
+    ],
+    [
+     "phòng thất lạc hàng",
+     3
+    ],
+    [
+     "cách dự phòng trục trặc",
+     3
+    ],
+    [
+     "checklist tình huống xấu",
+     3
+    ],
+    [
+     "chỗ nào dễ vướng",
+     1
+    ]
+   ],
+   "aliasesEn": [
+    [
+     "risk assessment",
+     3
+    ],
+    [
+     "risk analysis",
+     3
+    ],
+    [
+     "risk review",
+     3
+    ],
+    [
+     "risk checklist",
+     3
+    ],
+    [
+     "risk matrix",
+     3
+    ],
+    [
+     "risk register",
+     3
+    ],
+    [
+     "risk mitigation plan",
+     3
+    ],
+    [
+     "risk assessment form",
+     3
+    ],
+    [
+     "contingency plan",
+     2
+    ],
+    [
+     "chấm điểm risk",
+     3
+    ],
+    [
+     "làm bảng risk",
+     3
+    ],
+    [
+     "check risk mở tiệm",
+     3
+    ],
+    [
+     "risk cho dự án",
+     2
+    ]
+   ],
+   "negative": [
+    "lập quy trình khi bị lộ dữ liệu",
+    "đang bị mất tài khoản xử lý sao",
+    "xem kỹ hợp đồng thuê mặt bằng",
+    "so sánh phương án rồi chọn",
+    "lên kế hoạch chia ca",
+    "ghi các bước kiểm tra máy",
+    "rà chỗ lưu thông tin khách",
+    "lập bảng theo dõi hàng hỏng"
+   ],
+   "devAdditions": {
+    "aliases": [
+     [
+      "chuyện gì dễ trục trặc",
+      3
+     ],
+     [
+      "việc nào dễ hỏng",
+      2
+     ],
+     [
+      "mức thiệt hại dự kiến",
+      3
+     ],
+     [
+      "khả năng và ảnh hưởng",
+      3
+     ],
+     [
+      "nguy cơ thất lạc",
+      3
+     ],
+     [
+      "phòng thất lạc hàng",
+      3
+     ],
+     [
+      "cách dự phòng trục trặc",
+      3
+     ],
+     [
+      "checklist tình huống xấu",
+      3
+     ],
+     [
+      "chỗ nào dễ vướng",
+      1
+     ]
+    ],
+    "negative": []
+   }
+  },
+  "competitor_review": {
+   "aliases": [
+    [
+     "phân tích đối thủ",
+     3
+    ],
+    [
+     "bảng so sánh đối thủ",
+     3
+    ],
+    [
+     "báo cáo về đối thủ",
+     3
+    ],
+    [
+     "hồ sơ các đối thủ",
+     3
+    ],
+    [
+     "tìm hiểu đối thủ cạnh tranh",
+     3
+    ],
+    [
+     "khảo sát các bên cạnh tranh",
+     3
+    ],
+    [
+     "so sánh các hãng đối thủ",
+     3
+    ],
+    [
+     "so sánh mình với đối thủ",
+     3
+    ],
+    [
+     "xem đối thủ bán gì",
+     3
+    ],
+    [
+     "coi đối thủ làm gì",
+     3
+    ],
+    [
+     "xem đối thủ mạnh chỗ nào",
+     3
+    ],
+    [
+     "xem đối thủ yếu điểm nào",
+     3
+    ],
+    [
+     "xem đối thủ có gì hơn",
+     3
+    ],
+    [
+     "so giá giữa các đối thủ",
+     3
+    ],
+    [
+     "so mẫu mã của đối thủ",
+     3
+    ],
+    [
+     "xem đối thủ tiếp thị sao",
+     3
+    ],
+    [
+     "xem đối thủ nhắm khách nào",
+     3
+    ],
+    [
+     "tổng hợp đánh giá về đối thủ",
+     3
+    ],
+    [
+     "so sánh mấy tiệm cùng ngành",
+     3
+    ],
+    [
+     "so tiệm mình với tiệm khác",
+     3
+    ],
+    [
+     "xem quán bên cạnh bán gì",
+     2
+    ],
+    [
+     "quán bên có gì hơn",
+     2
+    ],
+    [
+     "coi tiệm bên bán sao",
+     2
+    ],
+    [
+     "xem shop khác hút khách sao",
+     3
+    ],
+    [
+     "so sánh shop cùng mặt hàng",
+     3
+    ],
+    [
+     "so sánh các phòng khám",
+     2
+    ],
+    [
+     "xem phòng khám khác có gì",
+     2
+    ],
+    [
+     "so học phí các trường",
+     2
+    ],
+    [
+     "so các trung tâm cùng ngành",
+     3
+    ],
+    [
+     "so sản phẩm xưởng đối thủ",
+     3
+    ],
+    [
+     "so cách bán các nhà vườn",
+     2
+    ],
+    [
+     "tìm các bên bán giống mình",
+     3
+    ],
+    [
+     "ai bán cùng mặt hàng",
+     2
+    ],
+    [
+     "soi ưu nhược điểm đối thủ",
+     3
+    ],
+    [
+     "so với tiệm khác",
+     3
+    ],
+    [
+     "so giá từng bên",
+     3
+    ],
+    [
+     "so các chỗ bán",
+     3
+    ],
+    [
+     "đối chiếu bên cạnh tranh",
+     3
+    ],
+    [
+     "khách so các bên",
+     3
+    ],
+    [
+     "bảng giá đối thủ",
+     3
+    ],
+    [
+     "so nhận xét từng tiệm",
+     3
+    ],
+    [
+     "mỗi bên mạnh gì",
+     2
+    ],
+    [
+     "các tiệm cùng khu",
+     2
+    ],
+    [
+     "so điều kiện từng chỗ",
+     2
+    ]
+   ],
+   "aliasesEn": [
+    [
+     "competitor review",
+     3
+    ],
+    [
+     "competitor analysis",
+     3
+    ],
+    [
+     "competitive analysis",
+     3
+    ],
+    [
+     "competitor comparison",
+     3
+    ],
+    [
+     "competitor research",
+     3
+    ],
+    [
+     "competitor pricing comparison",
+     3
+    ],
+    [
+     "competitor benchmarking",
+     3
+    ],
+    [
+     "competitor checklist",
+     3
+    ],
+    [
+     "benchmark với đối thủ",
+     3
+    ],
+    [
+     "check giá đối thủ",
+     3
+    ],
+    [
+     "check shop đối thủ",
+     3
+    ],
+    [
+     "so sánh brand đối thủ",
+     3
+    ],
+    [
+     "so review các shop",
+     2
+    ]
+   ],
+   "negative": [
+    "chọn mức giá cho tiệm mình",
+    "lên kế hoạch kéo khách",
+    "so sánh hướng mở rộng",
+    "đánh giá rủi ro mở quán",
+    "đọc số liệu bán hàng của mình",
+    "kiểm tra quảng cáo của mình",
+    "xem tên tiệm có lên Google không",
+    "tả nhóm khách hay mua"
+   ],
+   "devAdditions": {
+    "aliases": [
+     [
+      "so với tiệm khác",
+      3
+     ],
+     [
+      "so giá từng bên",
+      3
+     ],
+     [
+      "so các chỗ bán",
+      3
+     ],
+     [
+      "đối chiếu bên cạnh tranh",
+      3
+     ],
+     [
+      "khách so các bên",
+      3
+     ],
+     [
+      "bảng giá đối thủ",
+      3
+     ],
+     [
+      "so nhận xét từng tiệm",
+      3
+     ],
+     [
+      "mỗi bên mạnh gì",
+      2
+     ],
+     [
+      "các tiệm cùng khu",
+      2
+     ],
+     [
+      "so điều kiện từng chỗ",
+      2
+     ]
+    ],
+    "negative": []
+   }
+  },
+  "operator_plan": {
+   "aliases": [
+    [
+     "kế hoạch vận hành",
+     3
+    ],
+    [
+     "lập kế hoạch vận hành",
+     3
+    ],
+    [
+     "kế hoạch việc nội bộ",
+     3
+    ],
+    [
+     "lịch việc hằng ngày",
+     2
+    ],
+    [
+     "lịch vận hành hằng tuần",
+     3
+    ],
+    [
+     "làm bảng chia ca",
+     3
+    ],
+    [
+     "lập lịch trực",
+     3
+    ],
+    [
+     "lên lịch xoay ca",
+     3
+    ],
+    [
+     "lên lịch đổi ca",
+     3
+    ],
+    [
+     "chia ca cho nhân viên",
+     3
+    ],
+    [
+     "chia người trông quán",
+     3
+    ],
+    [
+     "chia người đứng quầy",
+     3
+    ],
+    [
+     "phân công việc trong ca",
+     3
+    ],
+    [
+     "phân công người mở tiệm",
+     3
+    ],
+    [
+     "chia việc cho cả tổ",
+     2
+    ],
+    [
+     "chia việc theo từng ngày",
+     3
+    ],
+    [
+     "xếp lịch người thay ca",
+     3
+    ],
+    [
+     "lên lịch bàn giao ca",
+     3
+    ],
+    [
+     "sắp người trực cuối tuần",
+     3
+    ],
+    [
+     "xếp lịch bác sĩ trực",
+     3
+    ],
+    [
+     "phân ca cho điều dưỡng",
+     3
+    ],
+    [
+     "lập lịch trực cổng trường",
+     3
+    ],
+    [
+     "phân công giáo viên trực",
+     3
+    ],
+    [
+     "lịch chia ca dưới xưởng",
+     3
+    ],
+    [
+     "phân người coi máy",
+     2
+    ],
+    [
+     "lập lịch bảo dưỡng định kỳ",
+     2
+    ],
+    [
+     "lên lịch kiểm kho định kỳ",
+     3
+    ],
+    [
+     "chia lịch tưới rau",
+     2
+    ],
+    [
+     "phân công chăm đàn gà",
+     2
+    ],
+    [
+     "lên lịch dọn quầy",
+     3
+    ],
+    [
+     "xếp việc đầu ca cuối ca",
+     3
+    ],
+    [
+     "ca nào ai lo việc gì",
+     3
+    ],
+    [
+     "chia người lo từng khâu",
+     2
+    ],
+    [
+     "bảng phân công hằng tuần",
+     3
+    ],
+    [
+     "lịch trực mỗi ngày",
+     3
+    ],
+    [
+     "xếp người theo ca",
+     3
+    ],
+    [
+     "chia việc từng ca",
+     3
+    ],
+    [
+     "phân người đứng quầy",
+     3
+    ],
+    [
+     "đủ người giờ đông",
+     2
+    ],
+    [
+     "bàn giao giữa ca",
+     2
+    ],
+    [
+     "lịch quầy hằng ngày",
+     3
+    ],
+    [
+     "việc đầu và cuối ca",
+     2
+    ]
+   ],
+   "aliasesEn": [
+    [
+     "operations plan",
+     3
+    ],
+    [
+     "daily operations plan",
+     3
+    ],
+    [
+     "weekly operations plan",
+     3
+    ],
+    [
+     "shift schedule",
+     3
+    ],
+    [
+     "staff rota",
+     3
+    ],
+    [
+     "duty roster",
+     3
+    ],
+    [
+     "staffing schedule",
+     3
+    ],
+    [
+     "handover schedule",
+     3
+    ],
+    [
+     "lên roster cho tiệm",
+     3
+    ],
+    [
+     "lên plan vận hành",
+     3
+    ],
+    [
+     "chia shift cho nhân viên",
+     3
+    ],
+    [
+     "lịch trực team",
+     3
+    ],
+    [
+     "chia task theo ca",
+     3
+    ]
+   ],
+   "negative": [
+    "viết hướng dẫn bàn giao ca",
+    "ghi từng bước đóng cửa tiệm",
+    "lập bảng theo dõi việc đã xong",
+    "soạn mô tả việc để tuyển người",
+    "viết nhận xét nhân viên trực ca",
+    "lập lịch quảng bá quán",
+    "lên chiến dịch tăng khách",
+    "lập kế hoạch khi bị lộ thông tin"
+   ],
+   "devAdditions": {
+    "aliases": [
+     [
+      "lịch trực mỗi ngày",
+      3
+     ],
+     [
+      "xếp người theo ca",
+      3
+     ],
+     [
+      "chia việc từng ca",
+      3
+     ],
+     [
+      "phân người đứng quầy",
+      3
+     ],
+     [
+      "đủ người giờ đông",
+      2
+     ],
+     [
+      "bàn giao giữa ca",
+      2
+     ],
+     [
+      "lịch quầy hằng ngày",
+      3
+     ],
+     [
+      "việc đầu và cuối ca",
+      2
+     ]
+    ],
+    "negative": []
+   }
+  },
+  "documentation": {
+   "aliases": [
+    [
+     "quy trình vận hành",
+     3
+    ],
+    [
+     "tài liệu quy trình",
+     3
+    ],
+    [
+     "sổ tay hướng dẫn nội bộ",
+     3
+    ],
+    [
+     "tài liệu bàn giao việc",
+     3
+    ],
+    [
+     "soạn hướng dẫn bàn giao ca",
+     3
+    ],
+    [
+     "soạn sổ tay nhân viên mới",
+     3
+    ],
+    [
+     "viết quy trình làm việc",
+     3
+    ],
+    [
+     "viết hướng dẫn theo từng bước",
+     3
+    ],
+    [
+     "gom ghi chú thành quy trình",
+     3
+    ],
+    [
+     "chuẩn hóa cách làm việc",
+     3
+    ],
+    [
+     "ghi lại cách làm chuẩn",
+     3
+    ],
+    [
+     "viết lại các bước đang làm",
+     3
+    ],
+    [
+     "viết cách làm cho người mới",
+     3
+    ],
+    [
+     "ghi cách làm cho dễ bàn giao",
+     3
+    ],
+    [
+     "ghi cách làm cho dễ coi",
+     2
+    ],
+    [
+     "soạn hướng dẫn mở quầy",
+     3
+    ],
+    [
+     "viết các bước đóng tiệm",
+     3
+    ],
+    [
+     "hướng dẫn nhận hàng vào kho",
+     3
+    ],
+    [
+     "viết quy trình đổi trả hàng",
+     3
+    ],
+    [
+     "làm sổ tay kiểm kho",
+     3
+    ],
+    [
+     "viết hướng dẫn chốt sổ quỹ",
+     3
+    ],
+    [
+     "ghi quy trình tiếp nhận bệnh",
+     3
+    ],
+    [
+     "soạn hướng dẫn khử khuẩn phòng",
+     3
+    ],
+    [
+     "viết quy trình nhận hồ sơ",
+     3
+    ],
+    [
+     "soạn hướng dẫn bàn giao lớp",
+     3
+    ],
+    [
+     "viết quy trình kiểm tra máy",
+     3
+    ],
+    [
+     "ghi từng bước vệ sinh máy",
+     3
+    ],
+    [
+     "làm sổ tay chăm cây",
+     2
+    ],
+    [
+     "ghi quy trình thu hoạch rau",
+     3
+    ],
+    [
+     "biên soạn nội quy làm việc",
+     2
+    ],
+    [
+     "chuẩn hóa các bước nghiệm thu",
+     2
+    ],
+    [
+     "viết checklist đóng ca",
+     2
+    ],
+    [
+     "ghi rõ ai làm bước nào",
+     2
+    ],
+    [
+     "ghi cách kiểm tra từng bước",
+     2
+    ],
+    [
+     "gom ghi chú thành hướng dẫn",
+     3
+    ],
+    [
+     "chỉ dẫn cho người mới",
+     3
+    ],
+    [
+     "hướng dẫn việc từng bước",
+     3
+    ],
+    [
+     "cách kiểm hàng",
+     3
+    ],
+    [
+     "cách làm thống nhất",
+     2
+    ],
+    [
+     "ai soát bước nào",
+     2
+    ],
+    [
+     "sai thì sửa đâu",
+     2
+    ],
+    [
+     "quy trình từ ghi chú",
+     3
+    ]
+   ],
+   "aliasesEn": [
+    [
+     "SOP",
+     3
+    ],
+    [
+     "standard operating procedure",
+     3
+    ],
+    [
+     "SOP template",
+     3
+    ],
+    [
+     "soạn SOP cho tiệm",
+     3
+    ],
+    [
+     "SOP nhận hàng",
+     3
+    ],
+    [
+     "SOP bàn giao ca",
+     3
+    ],
+    [
+     "process documentation",
+     3
+    ],
+    [
+     "work instructions",
+     3
+    ],
+    [
+     "staff handbook",
+     3
+    ],
+    [
+     "internal playbook",
+     3
+    ],
+    [
+     "step-by-step guide",
+     2
+    ],
+    [
+     "handover document",
+     3
+    ],
+    [
+     "gom note thành SOP",
+     3
+    ],
+    [
+     "checklist đóng cửa shop",
+     2
+    ]
+   ],
+   "negative": [
+    "lên lịch bàn giao ca",
+    "xếp người thay ca",
+    "làm bộ câu hỏi khách hay hỏi",
+    "viết câu hỏi đáp về đổi trả",
+    "lập tiêu chí duyệt tính năng",
+    "tóm tắt buổi họp bàn giao",
+    "làm bảng theo dõi công việc",
+    "soạn mô tả công việc đăng tuyển"
+   ],
+   "devAdditions": {
+    "aliases": [
+     [
+      "gom ghi chú thành hướng dẫn",
+      3
+     ],
+     [
+      "chỉ dẫn cho người mới",
+      3
+     ],
+     [
+      "hướng dẫn việc từng bước",
+      3
+     ],
+     [
+      "cách kiểm hàng",
+      3
+     ],
+     [
+      "cách làm thống nhất",
+      2
+     ],
+     [
+      "ai soát bước nào",
+      2
+     ],
+     [
+      "sai thì sửa đâu",
+      2
+     ],
+     [
+      "quy trình từ ghi chú",
+      3
+     ]
+    ],
+    "negative": []
+   }
+  },
+  "faq_outline": {
+   "aliases": [
+    [
+     "câu hỏi thường gặp",
+     3
+    ],
+    [
+     "mục câu hỏi thường gặp",
+     3
+    ],
+    [
+     "bộ câu hỏi hay gặp",
+     3
+    ],
+    [
+     "dàn ý trang hỏi đáp",
+     3
+    ],
+    [
+     "bộ hỏi đáp cho khách",
+     3
+    ],
+    [
+     "soạn hỏi đáp cho khách",
+     3
+    ],
+    [
+     "làm trang hỏi đáp",
+     3
+    ],
+    [
+     "soạn mục hỏi đáp",
+     3
+    ],
+    [
+     "gom câu hỏi khách hay hỏi",
+     3
+    ],
+    [
+     "trả lời các câu hay gặp",
+     3
+    ],
+    [
+     "viết đáp án câu hỏi thường gặp",
+     3
+    ],
+    [
+     "gom thắc mắc thành mục hỏi đáp",
+     3
+    ],
+    [
+     "bộ giải đáp thắc mắc",
+     3
+    ],
+    [
+     "làm mục giải đáp",
+     3
+    ],
+    [
+     "làm bộ hỏi đáp học phí",
+     3
+    ],
+    [
+     "hỏi đáp về đổi trả",
+     3
+    ],
+    [
+     "hỏi đáp về giao hàng",
+     3
+    ],
+    [
+     "hỏi đáp về bảo hành",
+     3
+    ],
+    [
+     "hỏi đáp đặt lịch khám",
+     3
+    ],
+    [
+     "hỏi đáp trước khi khám",
+     3
+    ],
+    [
+     "hỏi đáp về lịch tiêm",
+     3
+    ],
+    [
+     "hỏi đáp tuyển sinh",
+     3
+    ],
+    [
+     "câu phụ huynh hay hỏi",
+     3
+    ],
+    [
+     "câu bệnh nhân hay hỏi",
+     3
+    ],
+    [
+     "câu khách hay hỏi tiệm",
+     3
+    ],
+    [
+     "mấy câu khách hỏi hoài",
+     3
+    ],
+    [
+     "mấy câu khách hỏi suốt",
+     3
+    ],
+    [
+     "câu hỏi hay gặp về máy",
+     3
+    ],
+    [
+     "hỏi đáp về rau nhà trồng",
+     3
+    ],
+    [
+     "hỏi đáp cho khách tới vườn",
+     3
+    ],
+    [
+     "hỏi đáp về tour tham quan",
+     3
+    ],
+    [
+     "hỏi đáp các ca ngoại lệ",
+     2
+    ],
+    [
+     "giải đáp chung cho phụ huynh",
+     2
+    ],
+    [
+     "tổng hợp hỏi đáp khóa học",
+     3
+    ],
+    [
+     "trang hỏi đáp ngắn",
+     3
+    ],
+    [
+     "mục hỏi đáp web",
+     3
+    ],
+    [
+     "hỏi đáp cho khách",
+     3
+    ],
+    [
+     "những câu khách hỏi hoài",
+     3
+    ],
+    [
+     "gom câu thường hỏi",
+     3
+    ],
+    [
+     "từng câu kèm đáp án",
+     2
+    ],
+    [
+     "câu trả lời chờ duyệt",
+     2
+    ],
+    [
+     "hỏi đáp trường hợp ngoại lệ",
+     3
+    ]
+   ],
+   "aliasesEn": [
+    [
+     "FAQ",
+     3
+    ],
+    [
+     "FAQ outline",
+     3
+    ],
+    [
+     "FAQ page",
+     3
+    ],
+    [
+     "FAQ section",
+     3
+    ],
+    [
+     "FAQ template",
+     3
+    ],
+    [
+     "customer FAQ",
+     3
+    ],
+    [
+     "frequently asked questions",
+     3
+    ],
+    [
+     "Q&A page",
+     3
+    ],
+    [
+     "viết FAQ",
+     3
+    ],
+    [
+     "FAQ cho shop",
+     3
+    ],
+    [
+     "FAQ tuyển sinh",
+     3
+    ],
+    [
+     "FAQ phòng khám",
+     3
+    ],
+    [
+     "làm mục Q&A",
+     3
+    ],
+    [
+     "Q&A về bảo hành",
+     3
+    ]
+   ],
+   "negative": [
+    "viết quy trình đổi trả cho nhân viên",
+    "soạn hướng dẫn nhận hàng từng bước",
+    "soạn đề kiểm tra có đáp án",
+    "viết tin nhắn trả lời một khách",
+    "viết email giải đáp cho phụ huynh",
+    "kiểm tra nội dung trang có đáng tin",
+    "soạn câu hỏi để khảo sát khách",
+    "ghi yêu cầu chức năng đặt lịch"
+   ],
+   "devAdditions": {
+    "aliases": [
+     [
+      "trang hỏi đáp ngắn",
+      3
+     ],
+     [
+      "mục hỏi đáp web",
+      3
+     ],
+     [
+      "hỏi đáp cho khách",
+      3
+     ],
+     [
+      "những câu khách hỏi hoài",
+      3
+     ],
+     [
+      "gom câu thường hỏi",
+      3
+     ],
+     [
+      "từng câu kèm đáp án",
+      2
+     ],
+     [
+      "câu trả lời chờ duyệt",
+      2
+     ],
+     [
+      "hỏi đáp trường hợp ngoại lệ",
+      3
+     ]
+    ],
+    "negative": []
+   }
+  },
+  "acceptance_criteria": {
+   "aliases": [
+    [
+     "tiêu chí chấp nhận",
+     3
+    ],
+    [
+     "tiêu chí nghiệm thu",
+     3
+    ],
+    [
+     "bảng tiêu chí nghiệm thu",
+     3
+    ],
+    [
+     "danh sách điều kiện nghiệm thu",
+     3
+    ],
+    [
+     "điều kiện để duyệt bàn giao",
+     3
+    ],
+    [
+     "soạn tiêu chí nhận bàn giao",
+     3
+    ],
+    [
+     "tiêu chuẩn đạt khi bàn giao",
+     3
+    ],
+    [
+     "đặt chuẩn đạt hay không đạt",
+     3
+    ],
+    [
+     "bảng chấm đạt hay không",
+     2
+    ],
+    [
+     "xác định thế nào là xong",
+     2
+    ],
+    [
+     "thế nào mới tính là đạt",
+     2
+    ],
+    [
+     "lỗi nào thì không duyệt",
+     2
+    ],
+    [
+     "điều kiện để duyệt tính năng",
+     3
+    ],
+    [
+     "tiêu chí duyệt trang đăng ký",
+     3
+    ],
+    [
+     "tiêu chí duyệt trang bán hàng",
+     3
+    ],
+    [
+     "kiểm gì trước khi nhận web",
+     3
+    ],
+    [
+     "điều kiện nghiệm thu phần mềm",
+     3
+    ],
+    [
+     "bảng kiểm khi nhận phần mềm",
+     3
+    ],
+    [
+     "tiêu chí nhận phần mềm đặt lịch",
+     3
+    ],
+    [
+     "tiêu chí nhận sổ điểm điện tử",
+     3
+    ],
+    [
+     "bảng kiểm nhận trang tuyển sinh",
+     3
+    ],
+    [
+     "tiêu chí nghiệm thu máy đóng gói",
+     3
+    ],
+    [
+     "bảng kiểm nhận hệ thống tưới",
+     3
+    ],
+    [
+     "bấm lưu phải hiện gì",
+     2
+    ],
+    [
+     "nhập thiếu phải báo gì",
+     2
+    ],
+    [
+     "sai mã phải hiện gì",
+     2
+    ],
+    [
+     "đặt lịch trùng phải báo gì",
+     2
+    ],
+    [
+     "ghi kết quả đúng cần thấy",
+     2
+    ],
+    [
+     "ghi kết quả mong đợi",
+     2
+    ],
+    [
+     "mô tả điều kiện đạt",
+     3
+    ],
+    [
+     "liệt kê ca đạt không đạt",
+     3
+    ],
+    [
+     "coi sao mới được nhận bàn giao",
+     3
+    ],
+    [
+     "chốt chuẩn trước khi duyệt",
+     2
+    ],
+    [
+     "bảng kiểm nhận tính năng mới",
+     3
+    ]
+   ],
+   "aliasesEn": [
+    [
+     "acceptance criteria",
+     3
+    ],
+    [
+     "acceptance checklist",
+     3
+    ],
+    [
+     "feature acceptance criteria",
+     3
+    ],
+    [
+     "UAT criteria",
+     3
+    ],
+    [
+     "UAT checklist",
+     3
+    ],
+    [
+     "pass fail criteria",
+     3
+    ],
+    [
+     "definition of done",
+     2
+    ],
+    [
+     "done criteria",
+     2
+    ],
+    [
+     "given when then",
+     3
+    ],
+    [
+     "viết expected result",
+     2
+    ],
+    [
+     "checklist nghiệm thu app",
+     3
+    ],
+    [
+     "test đạt hay không",
+     2
+    ],
+    [
+     "tiêu chí pass fail",
+     3
+    ],
+    [
+     "business acceptance criteria",
+     3
+    ]
+   ],
+   "negative": [
+    "mô tả app bán hàng cần chức năng gì",
+    "làm bản yêu cầu cả website",
+    "viết hướng dẫn chạy thử từng bước",
+    "sửa câu báo lỗi cho dễ hiểu",
+    "soạn đề thi đúng sai",
+    "đánh giá web có dễ dùng không",
+    "xếp thứ tự tính năng nên làm",
+    "rà điều khoản bàn giao trong hợp đồng"
+   ],
+   "devAdditions": []
+  },
+  "email_template": {
+   "aliases": [
+    [
+     "viết email",
+     3
+    ],
+    [
+     "soạn thư điện tử",
+     3
+    ],
+    [
+     "mẫu thư gửi khách hàng",
+     2
+    ],
+    [
+     "mẫu thư công việc",
+     2
+    ],
+    [
+     "soạn email công việc",
+     3
+    ],
+    [
+     "viết email cho sếp",
+     3
+    ],
+    [
+     "viết thư trình bày sự việc",
+     2
+    ],
+    [
+     "soạn email xin nghỉ phép",
+     3
+    ],
+    [
+     "mẫu email xin đổi lịch",
+     3
+    ],
+    [
+     "soạn email xin dời hẹn",
+     3
+    ],
+    [
+     "viết thư xin lỗi khách",
+     3
+    ],
+    [
+     "soạn email cảm ơn",
+     3
+    ],
+    [
+     "soạn email phản hồi khiếu nại",
+     3
+    ],
+    [
+     "viết email nhắc thanh toán",
+     3
+    ],
+    [
+     "soạn email nhắc công nợ",
+     3
+    ],
+    [
+     "mẫu email hỏi báo giá",
+     3
+    ],
+    [
+     "soạn thư hỏi nhà cung cấp",
+     2
+    ],
+    [
+     "viết email xác nhận đơn",
+     3
+    ],
+    [
+     "soạn email báo giao trễ",
+     3
+    ],
+    [
+     "soạn email báo thiếu hàng",
+     3
+    ],
+    [
+     "soạn email báo lịch họp",
+     3
+    ],
+    [
+     "soạn thư mời phỏng vấn",
+     3
+    ],
+    [
+     "viết email từ chối ứng viên",
+     3
+    ],
+    [
+     "viết email xin việc",
+     3
+    ],
+    [
+     "viết email xin thực tập",
+     3
+    ],
+    [
+     "viết email hỏi thầy",
+     3
+    ],
+    [
+     "soạn email cho phụ huynh",
+     3
+    ],
+    [
+     "mẫu email xin gia hạn nộp",
+     3
+    ],
+    [
+     "soạn email dời lịch khám",
+     3
+    ],
+    [
+     "soạn email báo lịch bảo trì",
+     3
+    ],
+    [
+     "viết email phản hồi đối tác",
+     3
+    ],
+    [
+     "sửa email cho lịch sự",
+     3
+    ],
+    [
+     "viết thư cho đàng hoàng",
+     2
+    ],
+    [
+     "đặt tiêu đề email công việc",
+     3
+    ]
+   ],
+   "aliasesEn": [
+    [
+     "email template",
+     3
+    ],
+    [
+     "draft an email",
+     3
+    ],
+    [
+     "professional email",
+     3
+    ],
+    [
+     "formal email",
+     3
+    ],
+    [
+     "follow-up email",
+     3
+    ],
+    [
+     "apology email",
+     3
+    ],
+    [
+     "payment reminder email",
+     3
+    ],
+    [
+     "meeting invitation email",
+     3
+    ],
+    [
+     "job application email",
+     3
+    ],
+    [
+     "soạn mail cho sếp",
+     3
+    ],
+    [
+     "mẫu mail báo giá",
+     3
+    ],
+    [
+     "soạn mail nhắc nợ",
+     3
+    ],
+    [
+     "viết mail follow-up",
+     3
+    ],
+    [
+     "viết mail xin off",
+     3
+    ]
+   ],
+   "negative": [
+    "soạn tin nhắn Zalo cho khách",
+    "viết SMS nhắc lịch",
+    "viết email ngắn một dòng",
+    "rà chiến dịch email quảng cáo",
+    "xem chuỗi email nào ít người mở",
+    "soạn bài đăng tuyển dụng",
+    "viết đề xuất xin tài trợ",
+    "gửi email cho khách ngay"
+   ],
+   "devAdditions": []
+  },
+  "data_analysis": {
+   "aliases": [
+    [
+     "phân tích dữ liệu",
+     3
+    ],
+    [
+     "phân tích bảng số liệu",
+     3
+    ],
+    [
+     "báo cáo phân tích số liệu",
+     3
+    ],
+    [
+     "nhận xét bảng số liệu",
+     3
+    ],
+    [
+     "đọc và giải thích số liệu",
+     3
+    ],
+    [
+     "rút kết luận từ bảng số",
+     3
+    ],
+    [
+     "tìm xu hướng trong số liệu",
+     3
+    ],
+    [
+     "tìm điểm lạ trong số liệu",
+     3
+    ],
+    [
+     "xem số liệu nói gì",
+     3
+    ],
+    [
+     "coi số liệu có gì lạ",
+     3
+    ],
+    [
+     "bóc số liệu cho dễ hiểu",
+     3
+    ],
+    [
+     "giải thích biểu đồ này",
+     3
+    ],
+    [
+     "phân tích doanh thu từng tháng",
+     3
+    ],
+    [
+     "so doanh thu qua các tháng",
+     3
+    ],
+    [
+     "tìm lý do doanh thu giảm",
+     2
+    ],
+    [
+     "đọc số bán hàng của tiệm",
+     3
+    ],
+    [
+     "xem món nào bán chạy",
+     2
+    ],
+    [
+     "tìm mặt hàng bán chậm",
+     2
+    ],
+    [
+     "phân tích kết quả khảo sát",
+     3
+    ],
+    [
+     "rút ý từ phản hồi khách",
+     2
+    ],
+    [
+     "tổng hợp kết quả khảo sát",
+     3
+    ],
+    [
+     "phân tích điểm thi cả lớp",
+     3
+    ],
+    [
+     "nhận xét điểm từng lớp",
+     3
+    ],
+    [
+     "phân tích số lượt khám",
+     3
+    ],
+    [
+     "xem giờ nào đông bệnh nhân",
+     2
+    ],
+    [
+     "phân tích tỷ lệ hàng lỗi",
+     3
+    ],
+    [
+     "so sản lượng giữa các ca",
+     3
+    ],
+    [
+     "phân tích năng suất ruộng",
+     3
+    ],
+    [
+     "so sản lượng qua các vụ",
+     3
+    ],
+    [
+     "rút nhận xét từ báo cáo",
+     2
+    ],
+    [
+     "đề xuất dựa vào số liệu",
+     3
+    ],
+    [
+     "xem số tăng giảm ra sao",
+     2
+    ],
+    [
+     "tìm tháng nào chi nhiều",
+     2
+    ],
+    [
+     "xem khoản nào tốn nhất",
+     2
+    ],
+    [
+     "dựa vào số ghi",
+     2
+    ],
+    [
+     "tính từ bảng kê",
+     3
+    ],
+    [
+     "nhìn số tìm quy luật",
+     3
+    ],
+    [
+     "loại nào hao nhất",
+     2
+    ],
+    [
+     "khoản nào hay trễ",
+     2
+    ],
+    [
+     "khung nào chờ lâu",
+     2
+    ],
+    [
+     "so số theo ca",
+     2
+    ],
+    [
+     "xu hướng theo kỳ",
+     2
+    ],
+    [
+     "số liệu nói gì",
+     3
+    ],
+    [
+     "khuyến nghị từ số liệu",
+     3
+    ]
+   ],
+   "aliasesEn": [
+    [
+     "data analysis",
+     3
+    ],
+    [
+     "sales data analysis",
+     3
+    ],
+    [
+     "survey results analysis",
+     3
+    ],
+    [
+     "trend analysis",
+     3
+    ],
+    [
+     "revenue analysis",
+     3
+    ],
+    [
+     "sales insights",
+     3
+    ],
+    [
+     "phân tích file Excel",
+     3
+    ],
+    [
+     "rút insight từ bảng số",
+     3
+    ],
+    [
+     "tìm insight bán hàng",
+     3
+    ],
+    [
+     "đọc hiểu dashboard",
+     2
+    ],
+    [
+     "nhận xét chart doanh thu",
+     3
+    ],
+    [
+     "phân tích feedback khách",
+     2
+    ],
+    [
+     "xem trend doanh thu",
+     3
+    ]
+   ],
+   "negative": [
+    "tạo bảng theo dõi đơn mới",
+    "làm mẫu bảng công nợ",
+    "rà ai có quyền xem thông tin khách",
+    "so sánh giá của tiệm đối thủ",
+    "lập kế hoạch tăng khách",
+    "tóm tắt rồi dịch đoạn báo cáo",
+    "rà vì sao web không lên Google",
+    "chốt nên tăng hay giảm giá bán",
+    "tin cho thuê công khai"
+   ],
+   "devAdditions": {
+    "aliases": [
+     [
+      "dựa vào số ghi",
+      2
+     ],
+     [
+      "tính từ bảng kê",
+      3
+     ],
+     [
+      "nhìn số tìm quy luật",
+      3
+     ],
+     [
+      "loại nào hao nhất",
+      2
+     ],
+     [
+      "khoản nào hay trễ",
+      2
+     ],
+     [
+      "khung nào chờ lâu",
+      2
+     ],
+     [
+      "so số theo ca",
+      2
+     ],
+     [
+      "xu hướng theo kỳ",
+      2
+     ],
+     [
+      "số liệu nói gì",
+      3
+     ],
+     [
+      "khuyến nghị từ số liệu",
+      3
+     ]
+    ],
+    "negative": [
+     "tin cho thuê công khai"
+    ]
+   }
+  },
+  "seo_audit": {
+   "aliases": [
+    [
+     "kiểm tra tối ưu tìm kiếm",
+     3
+    ],
+    [
+     "kiểm tra thứ hạng tìm kiếm",
+     3
+    ],
+    [
+     "báo cáo lỗi tìm kiếm web",
+     2
+    ],
+    [
+     "rà khả năng tìm thấy web",
+     3
+    ],
+    [
+     "kiểm tra web trên Google",
+     2
+    ],
+    [
+     "kiểm tra web có lên Google",
+     3
+    ],
+    [
+     "sao web không lên Google",
+     3
+    ],
+    [
+     "web không thấy trên Google",
+     3
+    ],
+    [
+     "sao gõ tên không thấy web",
+     3
+    ],
+    [
+     "tìm tên tiệm không thấy web",
+     3
+    ],
+    [
+     "tìm mãi không ra trang",
+     2
+    ],
+    [
+     "coi Google có thấy web không",
+     3
+    ],
+    [
+     "sao trang web tụt hạng",
+     3
+    ],
+    [
+     "xem web đứng hạng mấy",
+     3
+    ],
+    [
+     "kiểm tra trang bị Google bỏ sót",
+     3
+    ],
+    [
+     "Google không thấy trang sản phẩm",
+     3
+    ],
+    [
+     "xem Google đọc được trang nào",
+     3
+    ],
+    [
+     "xem trang nào có trên Google",
+     3
+    ],
+    [
+     "tìm lỗi cản Google đọc web",
+     3
+    ],
+    [
+     "soi tiêu đề hiện trên Google",
+     3
+    ],
+    [
+     "rà mô tả hiện trên Google",
+     3
+    ],
+    [
+     "xem từ khóa web đang lên",
+     3
+    ],
+    [
+     "xem web có đúng từ khóa",
+     3
+    ],
+    [
+     "rà từ khách gõ tìm web",
+     3
+    ],
+    [
+     "web ít lượt từ tìm kiếm",
+     3
+    ],
+    [
+     "vì sao khách tìm không ra",
+     2
+    ],
+    [
+     "web tiệm chìm trên Google",
+     3
+    ],
+    [
+     "web trường khó tìm trên Google",
+     3
+    ],
+    [
+     "web phòng khám khó tìm",
+     2
+    ],
+    [
+     "tìm xưởng không ra web",
+     2
+    ],
+    [
+     "web nhà vườn không lên hạng",
+     3
+    ],
+    [
+     "rà liên kết trỏ về web",
+     3
+    ],
+    [
+     "kiểm tra trang trùng trên Google",
+     3
+    ],
+    [
+     "soi lỗi làm web tụt hạng",
+     3
+    ]
+   ],
+   "aliasesEn": [
+    [
+     "SEO",
+     3
+    ],
+    [
+     "SEO audit",
+     3
+    ],
+    [
+     "check SEO web",
+     3
+    ],
+    [
+     "kiểm tra SEO website",
+     3
+    ],
+    [
+     "soi SEO trang bán hàng",
+     3
+    ],
+    [
+     "technical SEO check",
+     3
+    ],
+    [
+     "on-page SEO review",
+     3
+    ],
+    [
+     "off-page SEO audit",
+     3
+    ],
+    [
+     "check Google ranking",
+     3
+    ],
+    [
+     "web không index",
+     3
+    ],
+    [
+     "check index trên Google",
+     3
+    ],
+    [
+     "check backlink website",
+     3
+    ],
+    [
+     "mất traffic từ Google",
+     3
+    ],
+    [
+     "rà lỗi Search Console",
+     3
+    ],
+    [
+     "check organic traffic",
+     3
+    ]
+   ],
+   "negative": [
+    "xem web có dễ dùng không",
+    "kiểm tra web người khuyết tật dùng được không",
+    "sửa lời quảng cáo Google",
+    "rà tiền chạy Google Ads",
+    "web có khách xem nhưng ít đơn",
+    "viết nội dung trang giới thiệu mới",
+    "xem bài viết có đáng tin không",
+    "lập yêu cầu làm lại toàn bộ website",
+    "đăng địa chỉ tiệm lên Google Maps"
+   ],
+   "devAdditions": []
+  },
+  "copywriting_evaluation": {
+   "aliases": [
+    [
+     "đánh giá nội dung quảng cáo",
+     3
+    ],
+    [
+     "nhận xét lời quảng cáo",
+     3
+    ],
+    [
+     "rà soát câu chữ quảng cáo",
+     3
+    ],
+    [
+     "góp ý nội dung quảng cáo",
+     3
+    ],
+    [
+     "chỉnh lời quảng cáo",
+     3
+    ],
+    [
+     "sửa chữ trên mẫu quảng cáo",
+     3
+    ],
+    [
+     "sửa câu quảng cáo cho cuốn",
+     3
+    ],
+    [
+     "sửa lời chào hàng",
+     3
+    ],
+    [
+     "góp ý đoạn giới thiệu hàng",
+     2
+    ],
+    [
+     "sửa đoạn giới thiệu để bán",
+     3
+    ],
+    [
+     "nhận xét tiêu đề quảng cáo",
+     3
+    ],
+    [
+     "chỉnh tiêu đề tờ rơi",
+     3
+    ],
+    [
+     "góp ý lời mời mua",
+     3
+    ],
+    [
+     "chỉnh lời kêu gọi mua",
+     3
+    ],
+    [
+     "sửa lời mời đặt lịch",
+     2
+    ],
+    [
+     "sửa lời mời đăng ký",
+     2
+    ],
+    [
+     "xem quảng cáo có dễ hiểu",
+     3
+    ],
+    [
+     "xem lời quảng cáo đủ thuyết phục",
+     3
+    ],
+    [
+     "coi câu rao hàng ổn không",
+     3
+    ],
+    [
+     "chỉnh câu rao cho bắt tai",
+     3
+    ],
+    [
+     "coi lời quảng cáo có lố",
+     3
+    ],
+    [
+     "sửa lời quảng cáo bớt quá",
+     3
+    ],
+    [
+     "rút gọn lời quảng cáo",
+     3
+    ],
+    [
+     "chọn câu quảng cáo cuốn hơn",
+     3
+    ],
+    [
+     "so hai cách viết quảng cáo",
+     3
+    ],
+    [
+     "sửa lời quảng cáo quán ăn",
+     3
+    ],
+    [
+     "góp ý tờ rơi tuyển sinh",
+     3
+    ],
+    [
+     "sửa lời quảng bá phòng khám",
+     3
+    ],
+    [
+     "soi câu chữ quảng cáo máy",
+     3
+    ],
+    [
+     "chỉnh lời chào bán nông sản",
+     3
+    ],
+    [
+     "góp ý chữ trên tờ rơi",
+     3
+    ],
+    [
+     "sửa lời quảng cáo khai trương",
+     3
+    ],
+    [
+     "lời rao nghe có xuôi không",
+     2
+    ],
+    [
+     "xem câu bán hàng thuyết phục không",
+     3
+    ],
+    [
+     "lời rao nghe lố",
+     3
+    ],
+    [
+     "góp ý lời rao",
+     3
+    ],
+    [
+     "sửa lời quảng cáo",
+     3
+    ],
+    [
+     "tờ rơi nói quá",
+     3
+    ],
+    [
+     "lời quảng cáo thiếu tin",
+     3
+    ],
+    [
+     "lời giới thiệu dài dòng",
+     2
+    ],
+    [
+     "gọt chữ tờ rơi",
+     3
+    ],
+    [
+     "lời chào hàng dễ hiểu",
+     2
+    ],
+    [
+     "câu nào nên giữ",
+     1
+    ]
+   ],
+   "aliasesEn": [
+    [
+     "ad copy review",
+     3
+    ],
+    [
+     "copywriting evaluation",
+     3
+    ],
+    [
+     "sales copy feedback",
+     3
+    ],
+    [
+     "ad headline review",
+     3
+    ],
+    [
+     "marketing copy review",
+     3
+    ],
+    [
+     "review copy quảng cáo",
+     3
+    ],
+    [
+     "sửa ad copy",
+     3
+    ],
+    [
+     "sửa headline quảng cáo",
+     3
+    ],
+    [
+     "góp ý tagline quảng cáo",
+     3
+    ],
+    [
+     "check câu CTA quảng cáo",
+     3
+    ],
+    [
+     "góp ý hook quảng cáo",
+     3
+    ],
+    [
+     "sửa caption quảng cáo",
+     3
+    ],
+    [
+     "so hai bản sales copy",
+     3
+    ]
+   ],
+   "negative": [
+    "viết bài đăng Facebook mới",
+    "lên kế hoạch quảng bá quán",
+    "rà tiền và nhóm khách chạy quảng cáo TikTok",
+    "xem mẫu quảng cáo Facebook nào ra đơn",
+    "xem trang đích vì sao ít người mua",
+    "kiểm tra bài viết có nguồn đáng tin",
+    "chỉnh giọng thương hiệu cho đồng nhất",
+    "soạn nội dung trang giới thiệu từ đầu",
+    "xem chiến dịch email có ít lượt mở"
+   ],
+   "devAdditions": {
+    "aliases": [
+     [
+      "lời rao nghe lố",
+      3
+     ],
+     [
+      "góp ý lời rao",
+      3
+     ],
+     [
+      "sửa lời quảng cáo",
+      3
+     ],
+     [
+      "tờ rơi nói quá",
+      3
+     ],
+     [
+      "lời quảng cáo thiếu tin",
+      3
+     ],
+     [
+      "lời giới thiệu dài dòng",
+      2
+     ],
+     [
+      "gọt chữ tờ rơi",
+      3
+     ],
+     [
+      "lời chào hàng dễ hiểu",
+      2
+     ],
+     [
+      "câu nào nên giữ",
+      1
+     ]
+    ],
+    "negative": []
+   }
+  },
+  "landing_page_cro": {
+   "aliases": [
+    [
+     "rà trang để tăng đơn",
+     3
+    ],
+    [
+     "trang bán hàng ít đơn",
+     3
+    ],
+    [
+     "trang đích ít chuyển đổi",
+     3
+    ],
+    [
+     "trang giới thiệu ít đăng ký",
+     3
+    ],
+    [
+     "trang dịch vụ ít đặt lịch",
+     3
+    ],
+    [
+     "xem trang sao ít chốt",
+     3
+    ],
+    [
+     "trang có lượt xem không đơn",
+     3
+    ],
+    [
+     "sửa trang để khách đăng ký",
+     2
+    ],
+    [
+     "rà trang để tăng đặt cọc",
+     3
+    ],
+    [
+     "xem trang sao ít người mua",
+     3
+    ],
+    [
+     "trang có khách không chốt",
+     3
+    ],
+    [
+     "tăng đơn từ trang đích",
+     3
+    ],
+    [
+     "tăng đăng ký từ trang đích",
+     3
+    ],
+    [
+     "kiểm tra trang đích bán hàng",
+     2
+    ],
+    [
+     "báo cáo chuyển đổi trang đích",
+     3
+    ],
+    [
+     "đánh giá hiệu quả trang đích",
+     3
+    ],
+    [
+     "soi nút mua trên trang",
+     2
+    ],
+    [
+     "nút đặt lịch ít người bấm",
+     2
+    ],
+    [
+     "trang đặt khám ít khách đặt",
+     3
+    ],
+    [
+     "trang khóa học ít ghi danh",
+     3
+    ],
+    [
+     "trang tuyển sinh ít hồ sơ",
+     2
+    ],
+    [
+     "trang giới thiệu ít hỏi giá",
+     3
+    ],
+    [
+     "trang báo giá ít khách hỏi",
+     2
+    ],
+    [
+     "trang phân bón ít đơn",
+     3
+    ],
+    [
+     "trang máy móc ít hỏi mua",
+     3
+    ],
+    [
+     "trang đặt bánh ít người mua",
+     3
+    ],
+    [
+     "trang combo chẳng ra đơn",
+     3
+    ],
+    [
+     "trang bán đồ ế đơn",
+     3
+    ],
+    [
+     "trang khuyến mãi ít người mua",
+     3
+    ],
+    [
+     "khách coi trang rồi thôi",
+     2
+    ],
+    [
+     "trang nhiều lượt ít khách hỏi",
+     3
+    ],
+    [
+     "trang bán hàng ít người bấm",
+     2
+    ],
+    [
+     "nhiều lượt vào ít hỏi",
+     3
+    ],
+    [
+     "trang đông ít khách hỏi",
+     3
+    ],
+    [
+     "ít lịch từ trang",
+     3
+    ],
+    [
+     "ít người bấm nút",
+     2
+    ],
+    [
+     "nút liên hệ khó thấy",
+     3
+    ],
+    [
+     "trang làm khách ngại",
+     3
+    ],
+    [
+     "thiếu thông tin chốt đơn",
+     2
+    ],
+    [
+     "tỷ lệ hỏi từ trang",
+     3
+    ],
+    [
+     "CRO",
+     3
+    ]
+   ],
+   "aliasesEn": [
+    [
+     "landing page CRO",
+     3
+    ],
+    [
+     "landing page conversion audit",
+     3
+    ],
+    [
+     "landing page conversion review",
+     3
+    ],
+    [
+     "landing page không ra đơn",
+     3
+    ],
+    [
+     "landing page ít người đăng ký",
+     3
+    ],
+    [
+     "landing page ít chốt",
+     3
+    ],
+    [
+     "landing page traffic no sales",
+     3
+    ],
+    [
+     "tăng conversion trang đích",
+     3
+    ],
+    [
+     "check CTA trang bán hàng",
+     2
+    ],
+    [
+     "landing page ít lead",
+     3
+    ],
+    [
+     "landing page low conversion",
+     3
+    ],
+    [
+     "audit landing page bán hàng",
+     3
+    ]
+   ],
+   "negative": [
+    "viết nội dung trang giới thiệu",
+    "soạn tiêu đề cho trang mới",
+    "làm lại cả website",
+    "kiểm tra web có lên Google",
+    "xem quảng cáo Facebook ít đơn",
+    "xem khách kẹt ở bước thanh toán",
+    "kiểm tra web cho người khiếm thị",
+    "sửa lời quảng cáo cho hấp dẫn"
+   ],
+   "devAdditions": {
+    "aliases": [
+     [
+      "nhiều lượt vào ít hỏi",
+      3
+     ],
+     [
+      "trang đông ít khách hỏi",
+      3
+     ],
+     [
+      "ít lịch từ trang",
+      3
+     ],
+     [
+      "ít người bấm nút",
+      2
+     ],
+     [
+      "nút liên hệ khó thấy",
+      3
+     ],
+     [
+      "trang làm khách ngại",
+      3
+     ],
+     [
+      "thiếu thông tin chốt đơn",
+      2
+     ],
+     [
+      "tỷ lệ hỏi từ trang",
+      3
+     ],
+     [
+      "CRO",
+      3
+     ]
+    ],
+    "negative": []
+   }
+  },
+  "pricing_strategy": {
+   "aliases": [
+    [
+     "rà lại bảng giá",
+     3
+    ],
+    [
+     "đánh giá cách đặt giá",
+     3
+    ],
+    [
+     "tư vấn định giá sản phẩm",
+     3
+    ],
+    [
+     "nên bán giá bao nhiêu",
+     3
+    ],
+    [
+     "giá này có cao quá",
+     3
+    ],
+    [
+     "tính lại giá bán lẻ",
+     3
+    ],
+    [
+     "xem có nên tăng giá",
+     3
+    ],
+    [
+     "xem có nên hạ giá",
+     3
+    ],
+    [
+     "cân nhắc tăng học phí",
+     3
+    ],
+    [
+     "xem học phí có hợp lý",
+     3
+    ],
+    [
+     "đặt giá khóa học",
+     3
+    ],
+    [
+     "rà giá gói khám",
+     3
+    ],
+    [
+     "xem lại phí khám bệnh",
+     2
+    ],
+    [
+     "chọn giá cho gói dịch vụ",
+     3
+    ],
+    [
+     "chia các mức giá dịch vụ",
+     3
+    ],
+    [
+     "tính giá combo có lời",
+     3
+    ],
+    [
+     "chọn giá sỉ cho đại lý",
+     3
+    ],
+    [
+     "rà lại giá bán buôn",
+     3
+    ],
+    [
+     "xem giá bỏ mối",
+     2
+    ],
+    [
+     "định giá cà phê rang",
+     3
+    ],
+    [
+     "rau sạch bán giá nào",
+     3
+    ],
+    [
+     "set bánh bán nhiêu tiền",
+     3
+    ],
+    [
+     "giá trứng bán sao có lời",
+     3
+    ],
+    [
+     "định giá hàng xưởng mới",
+     3
+    ],
+    [
+     "chọn mức giảm giá hợp lý",
+     3
+    ],
+    [
+     "tính mức giá để hòa vốn",
+     2
+    ],
+    [
+     "giảm giá bao nhiêu còn lời",
+     3
+    ],
+    [
+     "nên tính phí theo tháng",
+     2
+    ],
+    [
+     "so giá giữa các gói",
+     2
+    ],
+    [
+     "xem giá có dễ bán",
+     3
+    ],
+    [
+     "đặt giá theo từng nhóm khách",
+     3
+    ],
+    [
+     "chọn giá cho hàng mới",
+     3
+    ],
+    [
+     "rà cách tính phí giao hàng",
+     2
+    ],
+    [
+     "nên chênh bao nhiêu",
+     3
+    ],
+    [
+     "chênh giá giữa cỡ",
+     3
+    ],
+    [
+     "giá nào còn lời",
+     3
+    ],
+    [
+     "tính phần giá chênh",
+     3
+    ],
+    [
+     "giá theo chi phí",
+     3
+    ],
+    [
+     "giá vừa lời vừa hợp",
+     3
+    ],
+    [
+     "phụ thu bao nhiêu",
+     2
+    ],
+    [
+     "khách thấy mắc",
+     1
+    ]
+   ],
+   "aliasesEn": [
+    [
+     "pricing strategy review",
+     3
+    ],
+    [
+     "pricing audit",
+     3
+    ],
+    [
+     "product pricing",
+     3
+    ],
+    [
+     "price review",
+     3
+    ],
+    [
+     "review bảng giá",
+     3
+    ],
+    [
+     "pricing cho gói khám",
+     3
+    ],
+    [
+     "set giá khóa học",
+     3
+    ],
+    [
+     "check giá bán lẻ",
+     3
+    ],
+    [
+     "bundle pricing",
+     3
+    ],
+    [
+     "wholesale pricing",
+     3
+    ],
+    [
+     "subscription pricing",
+     3
+    ],
+    [
+     "tiered pricing",
+     3
+    ]
+   ],
+   "negative": [
+    "lập kế hoạch quảng bá đợt giảm giá",
+    "phân tích các cửa hàng cạnh tranh",
+    "làm bảng theo dõi công nợ",
+    "soạn báo giá gửi nhà tài trợ",
+    "viết bài đăng thông báo tăng giá",
+    "rà điều khoản thanh toán hợp đồng",
+    "tính tiền cho đơn này",
+    "thiết kế bảng giá để in",
+    "bản chào gói",
+    "phần chào gói",
+    "chào gói chụp"
+   ],
+   "devAdditions": {
+    "aliases": [
+     [
+      "nên chênh bao nhiêu",
+      3
+     ],
+     [
+      "chênh giá giữa cỡ",
+      3
+     ],
+     [
+      "giá nào còn lời",
+      3
+     ],
+     [
+      "tính phần giá chênh",
+      3
+     ],
+     [
+      "giá theo chi phí",
+      3
+     ],
+     [
+      "giá vừa lời vừa hợp",
+      3
+     ],
+     [
+      "phụ thu bao nhiêu",
+      2
+     ],
+     [
+      "khách thấy mắc",
+      1
+     ]
+    ],
+    "negative": [
+     "bản chào gói",
+     "phần chào gói",
+     "chào gói chụp"
+    ]
+   }
+  },
+  "content_quality": {
+   "aliases": [
+    [
+     "rà chất lượng bài viết",
+     3
+    ],
+    [
+     "kiểm tra độ tin cậy bài",
+     3
+    ],
+    [
+     "xem bài có đáng tin",
+     3
+    ],
+    [
+     "kiểm tra nguồn của bài",
+     3
+    ],
+    [
+     "xem bài thiếu nguồn nào",
+     3
+    ],
+    [
+     "bài này dẫn nguồn đủ chưa",
+     3
+    ],
+    [
+     "kiểm chứng thông tin bài viết",
+     3
+    ],
+    [
+     "bài có dẫn chứng không",
+     3
+    ],
+    [
+     "kiểm tra bài có nói quá",
+     2
+    ],
+    [
+     "xem tác giả có chuyên môn",
+     3
+    ],
+    [
+     "rà thông tin về tác giả",
+     2
+    ],
+    [
+     "soát nội dung trước khi đăng",
+     2
+    ],
+    [
+     "bảng kiểm chất lượng bài viết",
+     3
+    ],
+    [
+     "rà bài tư vấn sức khỏe",
+     2
+    ],
+    [
+     "bài bệnh viện có chuẩn không",
+     3
+    ],
+    [
+     "xem bài tư vấn có căn cứ",
+     3
+    ],
+    [
+     "rà nguồn bài về học phí",
+     3
+    ],
+    [
+     "xem bài trường có sai không",
+     2
+    ],
+    [
+     "bài kỹ thuật có bằng chứng",
+     3
+    ],
+    [
+     "rà nguồn bài về trồng rau",
+     3
+    ],
+    [
+     "kiểm tra bài tư vấn giống",
+     2
+    ],
+    [
+     "xem bài giới thiệu thiếu chứng cứ",
+     3
+    ],
+    [
+     "bài nhà thuốc có đáng tin",
+     3
+    ],
+    [
+     "xem nội dung nào đã cũ",
+     2
+    ],
+    [
+     "kiểm tra bài hướng dẫn lỗi thời",
+     3
+    ],
+    [
+     "rà số liệu trong bài viết",
+     3
+    ],
+    [
+     "xem bài có ghi nguồn",
+     3
+    ],
+    [
+     "soi bài coi đúng không",
+     2
+    ],
+    [
+     "bài ni nguồn có ổn",
+     2
+    ],
+    [
+     "bài viết có kinh nghiệm thật",
+     3
+    ],
+    [
+     "kiểm tra uy tín bài tư vấn",
+     3
+    ],
+    [
+     "xem bài đủ căn cứ chưa",
+     3
+    ],
+    [
+     "lời khuyên thiếu căn cứ",
+     3
+    ],
+    [
+     "bài viết thiếu nguồn",
+     3
+    ],
+    [
+     "nguồn cần kiểm lại",
+     3
+    ],
+    [
+     "độ tin cậy bài viết",
+     3
+    ],
+    [
+     "bài thiếu tên tác giả",
+     3
+    ],
+    [
+     "hướng dẫn đã lỗi thời",
+     2
+    ],
+    [
+     "ví dụ dễ gây nhầm",
+     2
+    ],
+    [
+     "bài nào cần cập nhật",
+     2
+    ]
+   ],
+   "aliasesEn": [
+    [
+     "content quality audit",
+     3
+    ],
+    [
+     "content quality checklist",
+     3
+    ],
+    [
+     "E-E-A-T",
+     3
+    ],
+    [
+     "check E-E-A-T bài viết",
+     3
+    ],
+    [
+     "fact check bài viết",
+     3
+    ],
+    [
+     "article credibility review",
+     3
+    ],
+    [
+     "check nguồn trong bài",
+     3
+    ],
+    [
+     "content trustworthiness review",
+     3
+    ],
+    [
+     "check author bio bài web",
+     2
+    ],
+    [
+     "review chất lượng blog",
+     3
+    ],
+    [
+     "blog content quality check",
+     3
+    ],
+    [
+     "check bài có evidence không",
+     3
+    ]
+   ],
+   "negative": [
+    "sửa lời quảng cáo cho dễ chốt",
+    "kiểm tra từ khóa và thứ hạng Google",
+    "soạn bài đăng cho Facebook",
+    "chỉnh giọng bài cho đúng thương hiệu",
+    "tóm tắt rồi dịch bài viết",
+    "viết bộ câu hỏi thường gặp",
+    "soạn bài giảng cho học sinh",
+    "chỉ sửa lỗi chính tả"
+   ],
+   "devAdditions": {
+    "aliases": [
+     [
+      "lời khuyên thiếu căn cứ",
+      3
+     ],
+     [
+      "bài viết thiếu nguồn",
+      3
+     ],
+     [
+      "nguồn cần kiểm lại",
+      3
+     ],
+     [
+      "độ tin cậy bài viết",
+      3
+     ],
+     [
+      "bài thiếu tên tác giả",
+      3
+     ],
+     [
+      "hướng dẫn đã lỗi thời",
+      2
+     ],
+     [
+      "ví dụ dễ gây nhầm",
+      2
+     ],
+     [
+      "bài nào cần cập nhật",
+      2
+     ]
+    ],
+    "negative": []
+   }
+  },
+  "email_campaign": {
+   "aliases": [
+    [
+     "rà chiến dịch thư quảng bá",
+     3
+    ],
+    [
+     "đánh giá đợt thư khuyến mãi",
+     3
+    ],
+    [
+     "xem hiệu quả loạt thư bán hàng",
+     3
+    ],
+    [
+     "soát loạt thư tiếp thị",
+     3
+    ],
+    [
+     "thư khuyến mãi ít người mở",
+     3
+    ],
+    [
+     "thư quảng bá ít người bấm",
+     3
+    ],
+    [
+     "xem vì sao thư ít mở",
+     2
+    ],
+    [
+     "phân tích lượt mở thư quảng bá",
+     3
+    ],
+    [
+     "rà tiêu đề thư khuyến mãi",
+     3
+    ],
+    [
+     "xem khách bỏ đọc thư nào",
+     2
+    ],
+    [
+     "xem đợt thư có ra đơn",
+     3
+    ],
+    [
+     "đo hiệu quả thư gửi hàng loạt",
+     3
+    ],
+    [
+     "rà thư ưu đãi gửi khách",
+     2
+    ],
+    [
+     "soát chuỗi thư nuôi khách",
+     3
+    ],
+    [
+     "xem chuỗi thư chăm khách",
+     2
+    ],
+    [
+     "rà bản tin gửi định kỳ",
+     3
+    ],
+    [
+     "bản tin ít người mở",
+     3
+    ],
+    [
+     "bản tin bị hủy nhận nhiều",
+     3
+    ],
+    [
+     "rà thư bán hàng vào rác",
+     3
+    ],
+    [
+     "xem tần suất thư quảng bá",
+     3
+    ],
+    [
+     "rà đợt thư mời nhập học",
+     3
+    ],
+    [
+     "thư tuyển sinh ít lượt mở",
+     3
+    ],
+    [
+     "rà loạt thư giới thiệu phòng khám",
+     3
+    ],
+    [
+     "thư ưu đãi khám ít bấm",
+     3
+    ],
+    [
+     "rà bản tin chào hàng xưởng",
+     3
+    ],
+    [
+     "rà thư quảng bá nông sản",
+     3
+    ],
+    [
+     "thư báo hàng mới ít mở",
+     3
+    ],
+    [
+     "thư ưu đãi coi ít quá",
+     2
+    ],
+    [
+     "khách ít bấm thư ưu đãi",
+     3
+    ],
+    [
+     "rà nhóm nhận thư khuyến mãi",
+     3
+    ],
+    [
+     "đánh giá chuỗi thư nhắc mua",
+     3
+    ],
+    [
+     "xem đợt thư ít đơn",
+     2
+    ],
+    [
+     "rà cả đợt email",
+     3
+    ],
+    [
+     "so từng lượt thư",
+     3
+    ],
+    [
+     "hiệu quả từng thư",
+     3
+    ],
+    [
+     "số mở từng thư",
+     3
+    ],
+    [
+     "thư nào nên bỏ",
+     3
+    ],
+    [
+     "tỷ lệ ngừng nhận",
+     3
+    ],
+    [
+     "lượt mở và đơn",
+     2
+    ],
+    [
+     "tần suất thư quảng bá",
+     3
+    ],
+    [
+     "tiêu đề và giờ gửi",
+     2
+    ]
+   ],
+   "aliasesEn": [
+    [
+     "email campaign review",
+     3
+    ],
+    [
+     "email marketing audit",
+     3
+    ],
+    [
+     "review email marketing",
+     3
+    ],
+    [
+     "audit newsletter",
+     3
+    ],
+    [
+     "email campaign ít mở",
+     3
+    ],
+    [
+     "email marketing ít click",
+     3
+    ],
+    [
+     "check open rate email",
+     3
+    ],
+    [
+     "check click rate email",
+     3
+    ],
+    [
+     "rà chuỗi email khuyến mãi",
+     3
+    ],
+    [
+     "review email flow bán hàng",
+     3
+    ],
+    [
+     "email sequence audit",
+     3
+    ],
+    [
+     "newsletter nhiều unsubscribe",
+     3
+    ]
+   ],
+   "negative": [
+    "viết một email báo giá",
+    "soạn email xin nghỉ phép",
+    "viết email ngắn nhắc lịch",
+    "lên kế hoạch tiếp thị qua email",
+    "gửi thư hàng loạt cho khách",
+    "rà quảng cáo trả phí Facebook",
+    "kiểm tra trang đích ít đơn",
+    "tạo chức năng gửi email tự động"
+   ],
+   "devAdditions": {
+    "aliases": [
+     [
+      "rà cả đợt email",
+      3
+     ],
+     [
+      "so từng lượt thư",
+      3
+     ],
+     [
+      "hiệu quả từng thư",
+      3
+     ],
+     [
+      "số mở từng thư",
+      3
+     ],
+     [
+      "thư nào nên bỏ",
+      3
+     ],
+     [
+      "tỷ lệ ngừng nhận",
+      3
+     ],
+     [
+      "lượt mở và đơn",
+      2
+     ],
+     [
+      "tần suất thư quảng bá",
+      3
+     ],
+     [
+      "tiêu đề và giờ gửi",
+      2
+     ]
+    ],
+    "negative": []
+   }
+  },
+  "social_ad_review": {
+   "aliases": [
+    [
+     "rà quảng cáo trên mạng xã hội",
+     3
+    ],
+    [
+     "soi quảng cáo trả phí",
+     2
+    ],
+    [
+     "tiền quảng cáo tốn không đơn",
+     2
+    ],
+    [
+     "xem quảng cáo tốn tiền quá",
+     2
+    ],
+    [
+     "soát quảng cáo ít người bấm",
+     2
+    ],
+    [
+     "xem quảng cáo nhắm đúng người",
+     2
+    ],
+    [
+     "rà nhóm người xem quảng cáo",
+     2
+    ],
+    [
+     "đánh giá tiền chạy quảng cáo",
+     2
+    ],
+    [
+     "quảng cáo mạng xã hội ế",
+     3
+    ],
+    [
+     "so sánh mẫu quảng cáo Facebook",
+     3
+    ],
+    [
+     "xem quảng cáo Facebook ít đơn",
+     3
+    ],
+    [
+     "rà bài chạy tiền Facebook",
+     3
+    ],
+    [
+     "xem bài chạy tiền hiệu quả",
+     3
+    ],
+    [
+     "xem bài được tài trợ",
+     2
+    ],
+    [
+     "soi bài tài trợ ít khách",
+     3
+    ],
+    [
+     "quảng cáo TikTok ít người bấm",
+     3
+    ],
+    [
+     "rà clip quảng cáo TikTok",
+     3
+    ],
+    [
+     "quảng cáo Instagram ít khách hỏi",
+     3
+    ],
+    [
+     "xem phí quảng cáo trên Facebook",
+     3
+    ],
+    [
+     "kiểm tra quảng cáo hội nhóm",
+     2
+    ],
+    [
+     "báo cáo hiệu quả quảng cáo Facebook",
+     3
+    ],
+    [
+     "rà quảng cáo tuyển sinh Facebook",
+     3
+    ],
+    [
+     "rà quảng cáo lớp học TikTok",
+     3
+    ],
+    [
+     "quảng cáo phòng khám ít hẹn",
+     2
+    ],
+    [
+     "rà quảng cáo xưởng trên Facebook",
+     3
+    ],
+    [
+     "quảng cáo trái cây ít đơn",
+     2
+    ],
+    [
+     "soi quảng cáo Facebook bán rau",
+     3
+    ],
+    [
+     "quảng cáo Facebook chẳng ra đơn",
+     3
+    ],
+    [
+     "quảng cáo TikTok toàn lượt xem",
+     3
+    ],
+    [
+     "quảng cáo Facebook mắc quá",
+     3
+    ],
+    [
+     "bài chạy tiền ít khách vô",
+     3
+    ],
+    [
+     "soát bài tài trợ trên Instagram",
+     3
+    ],
+    [
+     "so hai mẫu quảng cáo",
+     3
+    ],
+    [
+     "quảng cáo Facebook kém",
+     3
+    ],
+    [
+     "xem lại ads Facebook",
+     3
+    ],
+    [
+     "nhiều bấm ít hỏi",
+     2
+    ],
+    [
+     "đối chiếu mẫu ads",
+     3
+    ],
+    [
+     "hình lời nhóm xem",
+     2
+    ],
+    [
+     "quảng cáo gây hiểu nhầm",
+     2
+    ],
+    [
+     "hiệu quả mẫu quảng cáo",
+     3
+    ]
+   ],
+   "aliasesEn": [
+    [
+     "social ads audit",
+     3
+    ],
+    [
+     "social media ad review",
+     3
+    ],
+    [
+     "Facebook ads review",
+     3
+    ],
+    [
+     "check ads Facebook",
+     3
+    ],
+    [
+     "ads TikTok không ra đơn",
+     3
+    ],
+    [
+     "Instagram ads ít click",
+     3
+    ],
+    [
+     "Meta ads tốn tiền",
+     3
+    ],
+    [
+     "audit TikTok ads",
+     3
+    ],
+    [
+     "check target Facebook ads",
+     3
+    ],
+    [
+     "review boosted post",
+     3
+    ],
+    [
+     "check ROAS Facebook",
+     3
+    ],
+    [
+     "review ads performance TikTok",
+     3
+    ]
+   ],
+   "negative": [
+    "soạn bài đăng Facebook không chạy tiền",
+    "viết caption cho TikTok",
+    "lập kế hoạch quảng bá trên mạng",
+    "chạy quảng cáo giúp tôi",
+    "sửa câu chữ quảng cáo cho hay",
+    "kiểm tra trang đích không ra đơn",
+    "đánh giá email marketing",
+    "kiểm tra quảng cáo tìm kiếm Google"
+   ],
+   "devAdditions": {
+    "aliases": [
+     [
+      "so hai mẫu quảng cáo",
+      3
+     ],
+     [
+      "quảng cáo Facebook kém",
+      3
+     ],
+     [
+      "xem lại ads Facebook",
+      3
+     ],
+     [
+      "nhiều bấm ít hỏi",
+      2
+     ],
+     [
+      "đối chiếu mẫu ads",
+      3
+     ],
+     [
+      "hình lời nhóm xem",
+      2
+     ],
+     [
+      "quảng cáo gây hiểu nhầm",
+      2
+     ],
+     [
+      "hiệu quả mẫu quảng cáo",
+      3
+     ]
+    ],
+    "negative": []
+   }
+  },
+  "brand_voice": {
+   "aliases": [
+    [
+     "đồng bộ giọng thương hiệu",
+     3
+    ],
+    [
+     "rà giọng điệu thương hiệu",
+     3
+    ],
+    [
+     "thống nhất cách xưng hô",
+     3
+    ],
+    [
+     "xem bài có đúng giọng hãng",
+     3
+    ],
+    [
+     "soát lời lẽ cho cùng giọng",
+     3
+    ],
+    [
+     "bài đăng giọng mỗi nơi khác",
+     3
+    ],
+    [
+     "sao mỗi bài nói một kiểu",
+     3
+    ],
+    [
+     "giữ cách nói của tiệm",
+     3
+    ],
+    [
+     "lời thương hiệu chưa nhất quán",
+     3
+    ],
+    [
+     "so cách nói hai kênh",
+     2
+    ],
+    [
+     "rà giọng từ web tới fanpage",
+     3
+    ],
+    [
+     "thống nhất cách gọi khách hàng",
+     3
+    ],
+    [
+     "chỉnh giọng cho đúng chất tiệm",
+     3
+    ],
+    [
+     "xem bài có ra chất tiệm",
+     3
+    ],
+    [
+     "bài này khác giọng mọi khi",
+     3
+    ],
+    [
+     "đối chiếu giọng giữa các bài",
+     3
+    ],
+    [
+     "bảng kiểm giọng thương hiệu",
+     3
+    ],
+    [
+     "soát giọng giới thiệu sản phẩm",
+     2
+    ],
+    [
+     "xưng hô mỗi kênh một kiểu",
+     3
+    ],
+    [
+     "thống nhất giọng nói các chi nhánh",
+     3
+    ],
+    [
+     "rà cách trường gọi phụ huynh",
+     3
+    ],
+    [
+     "thống nhất giọng các bài trường",
+     3
+    ],
+    [
+     "rà cách phòng khám gọi bệnh nhân",
+     3
+    ],
+    [
+     "thống nhất giọng bài phòng khám",
+     3
+    ],
+    [
+     "so giọng bài của nhà xưởng",
+     3
+    ],
+    [
+     "giữ giọng bài của trang trại",
+     3
+    ],
+    [
+     "xem bài còn chất nhà mình",
+     2
+    ],
+    [
+     "chỉnh bài cùng tông với shop",
+     3
+    ],
+    [
+     "bài này nghe lạc giọng tiệm",
+     3
+    ],
+    [
+     "thống nhất lời chào các kênh",
+     2
+    ],
+    [
+     "soát cách gọi bên mình",
+     2
+    ],
+    [
+     "so giọng bản tin với trang web",
+     3
+    ],
+    [
+     "chỗ nào lệch giọng",
+     3
+    ],
+    [
+     "lệch tông giữa kênh",
+     3
+    ],
+    [
+     "quy ước cách nói",
+     3
+    ],
+    [
+     "giọng chung các kênh",
+     3
+    ],
+    [
+     "nhất quán cách xưng hô",
+     3
+    ],
+    [
+     "mỗi nơi một giọng",
+     2
+    ],
+    [
+     "ví dụ đúng giọng",
+     2
+    ],
+    [
+     "bớt giọng hành chính",
+     1
+    ]
+   ],
+   "aliasesEn": [
+    [
+     "brand voice check",
+     3
+    ],
+    [
+     "brand voice consistency",
+     3
+    ],
+    [
+     "brand voice audit",
+     3
+    ],
+    [
+     "check tone thương hiệu",
+     3
+    ],
+    [
+     "đồng bộ tone các kênh",
+     3
+    ],
+    [
+     "review tone of voice",
+     3
+    ],
+    [
+     "check giọng brand",
+     3
+    ],
+    [
+     "review brand voice shop",
+     3
+    ],
+    [
+     "tone fanpage lệch tone web",
+     3
+    ],
+    [
+     "check caption đúng voice brand",
+     3
+    ],
+    [
+     "tone consistency review",
+     3
+    ],
+    [
+     "so tone các bài social",
+     3
+    ]
+   ],
+   "negative": [
+    "thiết kế bộ nhận diện thương hiệu",
+    "đặt tên cho cửa hàng",
+    "viết khẩu hiệu mới",
+    "viết bài đăng giới thiệu sản phẩm",
+    "sửa quảng cáo để khách mua",
+    "kiểm tra bài có nguồn đáng tin",
+    "viết email cho khách giọng thân thiện",
+    "lập chiến lược xây dựng thương hiệu"
+   ],
+   "devAdditions": {
+    "aliases": [
+     [
+      "chỗ nào lệch giọng",
+      3
+     ],
+     [
+      "lệch tông giữa kênh",
+      3
+     ],
+     [
+      "quy ước cách nói",
+      3
+     ],
+     [
+      "giọng chung các kênh",
+      3
+     ],
+     [
+      "nhất quán cách xưng hô",
+      3
+     ],
+     [
+      "mỗi nơi một giọng",
+      2
+     ],
+     [
+      "ví dụ đúng giọng",
+      2
+     ],
+     [
+      "bớt giọng hành chính",
+      1
+     ]
+    ],
+    "negative": []
+   }
+  },
+  "accessibility_audit": {
+   "aliases": [
+    [
+     "rà khả năng tiếp cận web",
+     3
+    ],
+    [
+     "kiểm tra web cho người khuyết tật",
+     3
+    ],
+    [
+     "web người khuyết tật dùng được",
+     3
+    ],
+    [
+     "web hỗ trợ người khiếm thị",
+     3
+    ],
+    [
+     "người mù dùng được web không",
+     3
+    ],
+    [
+     "web cho người nhìn kém",
+     3
+    ],
+    [
+     "kiểm tra web dùng bàn phím",
+     3
+    ],
+    [
+     "web không chuột dùng được không",
+     3
+    ],
+    [
+     "kiểm tra web với trình đọc",
+     3
+    ],
+    [
+     "máy đọc màn hình đọc được",
+     3
+    ],
+    [
+     "soát mô tả ảnh cho người mù",
+     3
+    ],
+    [
+     "soát phụ đề cho người điếc",
+     3
+    ],
+    [
+     "chữ web có đủ tương phản",
+     3
+    ],
+    [
+     "kiểm tra màu cho người mù màu",
+     3
+    ],
+    [
+     "web phóng to chữ có vỡ",
+     3
+    ],
+    [
+     "chữ nhỏ người già khó đọc",
+     2
+    ],
+    [
+     "rà lối dùng web không chuột",
+     3
+    ],
+    [
+     "kiểm tra thứ tự bấm tab",
+     3
+    ],
+    [
+     "xem mẫu web có nhãn đọc được",
+     3
+    ],
+    [
+     "người khiếm thị đặt khám được",
+     3
+    ],
+    [
+     "người khiếm thính xem bài giảng",
+     3
+    ],
+    [
+     "rà tiếp cận web trường học",
+     3
+    ],
+    [
+     "rà tiếp cận web phòng khám",
+     3
+    ],
+    [
+     "kiểm tra tiếp cận trang bán rau",
+     3
+    ],
+    [
+     "kiểm tra tiếp cận web xưởng",
+     3
+    ],
+    [
+     "web shop dùng được khi mù màu",
+     3
+    ],
+    [
+     "coi web người mù dùng được",
+     3
+    ],
+    [
+     "web chữ mờ khó đọc quá",
+     2
+    ],
+    [
+     "tay yếu dùng được trang không",
+     3
+    ],
+    [
+     "rà trang cho người khuyết tật",
+     3
+    ],
+    [
+     "kiểm tra phóng chữ trên web",
+     3
+    ],
+    [
+     "video web thiếu phụ đề",
+     2
+    ],
+    [
+     "bảng kiểm tiếp cận website",
+     3
+    ],
+    [
+     "chỉ dùng bàn phím",
+     3
+    ],
+    [
+     "không cần chuột",
+     3
+    ],
+    [
+     "bàn phím không tới",
+     3
+    ],
+    [
+     "thứ tự phím Tab",
+     3
+    ],
+    [
+     "khả năng dùng bàn phím",
+     3
+    ],
+    [
+     "ô nhập khó tiếp cận",
+     2
+    ],
+    [
+     "điểm tới của Tab",
+     2
+    ]
+   ],
+   "aliasesEn": [
+    [
+     "WCAG",
+     3
+    ],
+    [
+     "accessibility audit",
+     3
+    ],
+    [
+     "web accessibility check",
+     3
+    ],
+    [
+     "check WCAG website",
+     3
+    ],
+    [
+     "a11y audit",
+     3
+    ],
+    [
+     "check web với screen reader",
+     3
+    ],
+    [
+     "keyboard accessibility check",
+     3
+    ],
+    [
+     "check color contrast web",
+     3
+    ],
+    [
+     "check alt text ảnh web",
+     3
+    ],
+    [
+     "check phụ đề accessibility",
+     3
+    ],
+    [
+     "WCAG audit web trường",
+     3
+    ],
+    [
+     "accessibility review app",
+     3
+    ]
+   ],
+   "negative": [
+    "kiểm tra web có dễ dùng nói chung",
+    "xem khách kẹt ở bước mua",
+    "soát hiển thị web trên điện thoại",
+    "kiểm tra Google tìm thấy web",
+    "thiết kế lại giao diện website",
+    "chèn phụ đề vào video",
+    "kiểm tra lối đi xe lăn",
+    "kiểm tra tốc độ tải trang"
+   ],
+   "devAdditions": {
+    "aliases": [
+     [
+      "chỉ dùng bàn phím",
+      3
+     ],
+     [
+      "không cần chuột",
+      3
+     ],
+     [
+      "bàn phím không tới",
+      3
+     ],
+     [
+      "thứ tự phím Tab",
+      3
+     ],
+     [
+      "khả năng dùng bàn phím",
+      3
+     ],
+     [
+      "ô nhập khó tiếp cận",
+      2
+     ],
+     [
+      "điểm tới của Tab",
+      2
+     ]
+    ],
+    "negative": []
+   }
+  },
+  "user_flow_analysis": {
+   "aliases": [
+    [
+     "rà các bước người dùng đi qua",
+     3
+    ],
+    [
+     "phân tích hành trình người dùng",
+     3
+    ],
+    [
+     "sơ đồ các bước khách mua",
+     3
+    ],
+    [
+     "vẽ lại đường đi của khách",
+     2
+    ],
+    [
+     "xem khách bỏ ở bước nào",
+     3
+    ],
+    [
+     "tìm bước khách hay mắc",
+     3
+    ],
+    [
+     "rà từ giỏ tới thanh toán",
+     3
+    ],
+    [
+     "xem mua hàng qua mấy bước",
+     3
+    ],
+    [
+     "rút bớt bước đặt hàng",
+     3
+    ],
+    [
+     "khách lạc khi chuyển trang",
+     3
+    ],
+    [
+     "bước nào làm khách bỏ giỏ",
+     3
+    ],
+    [
+     "rà luồng đặt lịch khám",
+     3
+    ],
+    [
+     "xem khách kẹt bước đặt khám",
+     3
+    ],
+    [
+     "soi các bước nộp hồ sơ",
+     3
+    ],
+    [
+     "học sinh kẹt bước nộp bài",
+     3
+    ],
+    [
+     "rà các bước đăng ký lớp",
+     3
+    ],
+    [
+     "xem thủ tục trực tuyến rườm rà",
+     2
+    ],
+    [
+     "soát đường đi khi đổi hàng",
+     3
+    ],
+    [
+     "rà luồng mua rau trên web",
+     3
+    ],
+    [
+     "rà luồng hỏi giá máy móc",
+     3
+    ],
+    [
+     "từ chọn hàng đến trả tiền",
+     2
+    ],
+    [
+     "từ chọn lịch tới xác nhận",
+     2
+    ],
+    [
+     "khách phải qua quá nhiều bước",
+     3
+    ],
+    [
+     "khách bấm vòng vòng không tới",
+     3
+    ],
+    [
+     "coi khách mắc chỗ mô",
+     2
+    ],
+    [
+     "xem khách kẹt khúc thanh toán",
+     3
+    ],
+    [
+     "rà bước chuyển qua trả tiền",
+     3
+    ],
+    [
+     "so các đường khách đặt hàng",
+     3
+    ],
+    [
+     "đánh dấu chỗ khách hay thoát",
+     3
+    ],
+    [
+     "xem đoạn nào khách bỏ dở",
+     2
+    ],
+    [
+     "rà các bước sau khi chọn món",
+     3
+    ],
+    [
+     "khách đặt lịch hay bỏ ngang",
+     3
+    ],
+    [
+     "lần theo từng bước",
+     3
+    ],
+    [
+     "sơ đồ đường đi khách",
+     3
+    ],
+    [
+     "bước nào khách bỏ",
+     3
+    ],
+    [
+     "gộp bớt bước",
+     3
+    ],
+    [
+     "vướng ở bước nào",
+     3
+    ],
+    [
+     "luồng từ đầu đến cuối",
+     3
+    ],
+    [
+     "vòng lặp giữa màn hình",
+     2
+    ],
+    [
+     "sơ đồ luồng đặt chỗ",
+     3
+    ],
+    [
+     "vẽ giùm từng bước",
+     3
+    ]
+   ],
+   "aliasesEn": [
+    [
+     "user flow analysis",
+     3
+    ],
+    [
+     "user journey review",
+     3
+    ],
+    [
+     "checkout flow audit",
+     3
+    ],
+    [
+     "review luồng checkout",
+     3
+    ],
+    [
+     "check khách drop ở bước nào",
+     3
+    ],
+    [
+     "booking flow review",
+     3
+    ],
+    [
+     "soi flow đặt lịch",
+     3
+    ],
+    [
+     "map hành trình mua online",
+     3
+    ],
+    [
+     "checkout bỏ nhiều bước nào",
+     3
+    ],
+    [
+     "flow nộp bài rườm rà",
+     3
+    ],
+    [
+     "journey map người dùng",
+     3
+    ],
+    [
+     "review steps đặt hàng",
+     3
+    ]
+   ],
+   "negative": [
+    "kiểm tra cả app có dễ dùng",
+    "rà lần đầu mở ứng dụng",
+    "đánh giá màn hình chào người mới",
+    "trang giới thiệu ít người bấm đăng ký",
+    "viết thông báo khi thanh toán lỗi",
+    "làm ứng dụng đặt lịch khám",
+    "viết quy trình bàn giao nội bộ",
+    "chân dung người hay bỏ giỏ"
+   ],
+   "devAdditions": {
+    "aliases": [
+     [
+      "lần theo từng bước",
+      3
+     ],
+     [
+      "sơ đồ đường đi khách",
+      3
+     ],
+     [
+      "bước nào khách bỏ",
+      3
+     ],
+     [
+      "gộp bớt bước",
+      3
+     ],
+     [
+      "vướng ở bước nào",
+      3
+     ],
+     [
+      "luồng từ đầu đến cuối",
+      3
+     ],
+     [
+      "vòng lặp giữa màn hình",
+      2
+     ],
+     [
+      "sơ đồ luồng đặt chỗ",
+      3
+     ],
+     [
+      "vẽ giùm từng bước",
+      3
+     ]
+    ],
+    "negative": []
+   }
+  },
+  "ux_heuristic_evaluation": {
+   "aliases": [
+    [
+     "kiểm tra web có dễ dùng",
+     3
+    ],
+    [
+     "đánh giá app có dễ dùng",
+     3
+    ],
+    [
+     "soát giao diện theo nguyên tắc",
+     3
+    ],
+    [
+     "bảng kiểm độ dễ dùng",
+     3
+    ],
+    [
+     "rà trải nghiệm toàn ứng dụng",
+     3
+    ],
+    [
+     "tìm chỗ rối trên giao diện",
+     3
+    ],
+    [
+     "xem giao diện có dễ hiểu",
+     3
+    ],
+    [
+     "giao diện mỗi trang một kiểu",
+     3
+    ],
+    [
+     "nút bấm lúc này lúc khác",
+     3
+    ],
+    [
+     "tên nút không đồng nhất",
+     3
+    ],
+    [
+     "xem nút có dễ hiểu không",
+     2
+    ],
+    [
+     "rà biểu tượng khó đoán",
+     3
+    ],
+    [
+     "xem trang có phản hồi rõ",
+     3
+    ],
+    [
+     "bấm nút chẳng biết đã xong",
+     3
+    ],
+    [
+     "xem thao tác dễ bấm nhầm",
+     3
+    ],
+    [
+     "xem có dễ quay lại không",
+     2
+    ],
+    [
+     "rà chỗ khó tìm trên web",
+     2
+    ],
+    [
+     "giao diện nhiều thứ quá rối",
+     3
+    ],
+    [
+     "soát các màn hình có nhất quán",
+     3
+    ],
+    [
+     "xem phần mềm trường dễ xài",
+     3
+    ],
+    [
+     "kiểm tra cổng trường dễ dùng",
+     3
+    ],
+    [
+     "xem bảng điểm điện tử dễ coi",
+     2
+    ],
+    [
+     "rà giao diện cổng phòng khám",
+     3
+    ],
+    [
+     "phần mềm xưởng khó dùng quá",
+     3
+    ],
+    [
+     "xem trang bán rau dễ xài",
+     3
+    ],
+    [
+     "coi giao diện tiệm có rối",
+     3
+    ],
+    [
+     "xem trang ni dễ xài không",
+     3
+    ],
+    [
+     "giao diện khó coi khó bấm",
+     3
+    ],
+    [
+     "soát giao diện có dễ thao tác",
+     3
+    ],
+    [
+     "kiểm tra bố cục có dễ hiểu",
+     2
+    ],
+    [
+     "rà web theo mười nguyên tắc",
+     3
+    ],
+    [
+     "xem các nút có cùng kiểu",
+     3
+    ],
+    [
+     "nút đổi nghĩa giữa màn",
+     3
+    ],
+    [
+     "cùng việc khác tên",
+     3
+    ],
+    [
+     "màn hình thiếu phản hồi",
+     3
+    ],
+    [
+     "lỡ xóa khó khôi phục",
+     3
+    ],
+    [
+     "không rõ máy đang làm",
+     2
+    ],
+    [
+     "rà từng màn hình",
+     2
+    ],
+    [
+     "chỗ giao diện dễ nhầm",
+     3
+    ],
+    [
+     "nhất quán tên nút",
+     3
+    ],
+    [
+     "Nielsen",
+     3
+    ]
+   ],
+   "aliasesEn": [
+    [
+     "UX heuristic evaluation",
+     3
+    ],
+    [
+     "heuristic review",
+     3
+    ],
+    [
+     "Nielsen heuristics",
+     3
+    ],
+    [
+     "10 nguyên tắc Nielsen",
+     3
+    ],
+    [
+     "usability audit",
+     3
+    ],
+    [
+     "UX audit toàn app",
+     3
+    ],
+    [
+     "review UX web khó dùng",
+     3
+    ],
+    [
+     "check app có dễ xài",
+     3
+    ],
+    [
+     "check UI nhất quán",
+     3
+    ],
+    [
+     "review usability web trường",
+     3
+    ],
+    [
+     "UX checklist giao diện",
+     3
+    ],
+    [
+     "check UX giao diện rối",
+     3
+    ]
+   ],
+   "negative": [
+    "kiểm tra chuẩn WCAG",
+    "xem người mù có dùng được web",
+    "xem khách bỏ ở bước nào",
+    "rà màn hình cho người dùng mới",
+    "viết lại câu báo lỗi thanh toán",
+    "thiết kế giao diện mới",
+    "chấm chất lượng bài viết trên web",
+    "xem trang đích có ra đơn"
+   ],
+   "devAdditions": {
+    "aliases": [
+     [
+      "nút đổi nghĩa giữa màn",
+      3
+     ],
+     [
+      "cùng việc khác tên",
+      3
+     ],
+     [
+      "màn hình thiếu phản hồi",
+      3
+     ],
+     [
+      "lỡ xóa khó khôi phục",
+      3
+     ],
+     [
+      "không rõ máy đang làm",
+      2
+     ],
+     [
+      "rà từng màn hình",
+      2
+     ],
+     [
+      "chỗ giao diện dễ nhầm",
+      3
+     ],
+     [
+      "nhất quán tên nút",
+      3
+     ],
+     [
+      "Nielsen",
+      3
+     ]
+    ],
+    "negative": []
+   }
+  },
+  "feature_prioritization": {
+   "aliases": [
+    [
+     "xếp thứ tự tính năng",
+     3
+    ],
+    [
+     "chọn chức năng làm trước",
+     3
+    ],
+    [
+     "bảng ưu tiên tính năng",
+     3
+    ],
+    [
+     "chấm điểm từng tính năng",
+     3
+    ],
+    [
+     "tính năng nào đáng làm trước",
+     3
+    ],
+    [
+     "chức năng nào để sau",
+     3
+    ],
+    [
+     "xếp hạng ý tưởng cho app",
+     3
+    ],
+    [
+     "xếp hạng chức năng theo ích lợi",
+     3
+    ],
+    [
+     "cân công làm với lợi ích",
+     2
+    ],
+    [
+     "tính năng nào đáng bỏ công",
+     3
+    ],
+    [
+     "chọn tính năng đáng đầu tư",
+     3
+    ],
+    [
+     "chọn chức năng cho bản đầu",
+     3
+    ],
+    [
+     "chọn tính năng cho đợt nâng cấp",
+     3
+    ],
+    [
+     "lọc bớt tính năng chưa cần",
+     3
+    ],
+    [
+     "tính năng nào hoãn được",
+     3
+    ],
+    [
+     "xếp việc nâng cấp phần mềm",
+     2
+    ],
+    [
+     "so chức năng nào lợi hơn",
+     3
+    ],
+    [
+     "xếp ưu tiên chức năng web",
+     3
+    ],
+    [
+     "chọn tính năng web bán hàng",
+     2
+    ],
+    [
+     "nên thêm đặt lịch hay nhắc hẹn",
+     3
+    ],
+    [
+     "trang trường thêm mục nào trước",
+     3
+    ],
+    [
+     "app lớp học làm gì trước",
+     2
+    ],
+    [
+     "phòng khám ưu tiên chức năng nào",
+     3
+    ],
+    [
+     "xếp tính năng phần mềm xưởng",
+     3
+    ],
+    [
+     "appa",
+     1
+    ],
+    [
+     "chọn chức năng app trang trại",
+     2
+    ],
+    [
+     "coi tính năng nào làm trước",
+     3
+    ],
+    [
+     "tính năng nào làm trước hè",
+     3
+    ],
+    [
+     "nên giữ chức năng nào",
+     2
+    ],
+    [
+     "so điểm các chức năng",
+     3
+    ],
+    [
+     "xếp tính năng theo nhu cầu khách",
+     3
+    ],
+    [
+     "chọn tính năng khi ít tiền",
+     3
+    ],
+    [
+     "tính năng nào trước",
+     3
+    ],
+    [
+     "chọn chức năng ưu tiên",
+     3
+    ],
+    [
+     "chỉ đủ một tính năng",
+     3
+    ],
+    [
+     "tính năng đáng làm trước",
+     3
+    ],
+    [
+     "công làm từng tính năng",
+     3
+    ],
+    [
+     "ai hưởng lợi nhiều nhất",
+     2
+    ],
+    [
+     "lợi ích và công làm",
+     2
+    ]
+   ],
+   "aliasesEn": [
+    [
+     "feature prioritization",
+     3
+    ],
+    [
+     "feature ranking",
+     3
+    ],
+    [
+     "RICE scoring",
+     3
+    ],
+    [
+     "ICE scoring",
+     3
+    ],
+    [
+     "chấm RICE cho tính năng",
+     3
+    ],
+    [
+     "xếp priority cho feature",
+     3
+    ],
+    [
+     "feature nào làm trước",
+     3
+    ],
+    [
+     "chọn feature cho MVP",
+     3
+    ],
+    [
+     "prioritize feature backlog",
+     3
+    ],
+    [
+     "rank tính năng app",
+     3
+    ],
+    [
+     "chọn feature cho release tới",
+     3
+    ],
+    [
+     "feature scoring matrix",
+     3
+    ]
+   ],
+   "negative": [
+    "viết yêu cầu ứng dụng đặt chỗ",
+    "mô tả cách từng chức năng hoạt động",
+    "viết tiêu chí nghiệm thu tính năng",
+    "sửa lỗi đăng ký tài khoản",
+    "chọn chiến lược tăng khách",
+    "chia ca và phân công nhân viên",
+    "lập bảng theo dõi việc cần làm",
+    "so sánh tính năng của đối thủ"
+   ],
+   "devAdditions": {
+    "aliases": [
+     [
+      "tính năng nào trước",
+      3
+     ],
+     [
+      "chọn chức năng ưu tiên",
+      3
+     ],
+     [
+      "chỉ đủ một tính năng",
+      3
+     ],
+     [
+      "tính năng đáng làm trước",
+      3
+     ],
+     [
+      "công làm từng tính năng",
+      3
+     ],
+     [
+      "ai hưởng lợi nhiều nhất",
+      2
+     ],
+     [
+      "lợi ích và công làm",
+      2
+     ]
+    ],
+    "negative": []
+   }
+  },
+  "user_persona": {
+   "aliases": [
+    [
+     "vẽ chân dung người dùng",
+     3
+    ],
+    [
+     "lập chân dung khách hàng",
+     3
+    ],
+    [
+     "mô tả khách hàng điển hình",
+     3
+    ],
+    [
+     "lập hồ sơ nhóm khách mẫu",
+     3
+    ],
+    [
+     "xác định người dùng điển hình",
+     3
+    ],
+    [
+     "hình dung người thường dùng app",
+     3
+    ],
+    [
+     "mô tả từng kiểu người dùng",
+     3
+    ],
+    [
+     "phác họa khách hay mua",
+     3
+    ],
+    [
+     "ai thường mua đồ tiệm",
+     2
+    ],
+    [
+     "khách tiệm thường là ai",
+     3
+    ],
+    [
+     "khách mỗi nhóm cần gì",
+     2
+    ],
+    [
+     "khách điển hình lo điều gì",
+     3
+    ],
+    [
+     "vẽ chân dung từ khảo sát",
+     3
+    ],
+    [
+     "chân dung khách theo phỏng vấn",
+     3
+    ],
+    [
+     "lập chân dung từ phản hồi",
+     3
+    ],
+    [
+     "mô tả thói quen khách mẫu",
+     3
+    ],
+    [
+     "động cơ của từng nhóm khách",
+     2
+    ],
+    [
+     "khắc họa người hay đặt lịch",
+     3
+    ],
+    [
+     "chân dung bệnh nhân phòng khám",
+     3
+    ],
+    [
+     "mô tả nhóm hay đi khám",
+     2
+    ],
+    [
+     "chân dung phụ huynh chọn trường",
+     3
+    ],
+    [
+     "chân dung học viên khóa học",
+     3
+    ],
+    [
+     "mô tả người dùng cổng trường",
+     2
+    ],
+    [
+     "chân dung người dùng phần mềm xưởng",
+     3
+    ],
+    [
+     "chân dung khách mua rau sạch",
+     3
+    ],
+    [
+     "mô tả kiểu khách mua giống",
+     3
+    ],
+    [
+     "chân dung đại lý mua sỉ",
+     3
+    ],
+    [
+     "coi khách mình thuộc kiểu nào",
+     3
+    ],
+    [
+     "người hay mua bên mình là ai",
+     3
+    ],
+    [
+     "mỗi kiểu khách ngại điều gì",
+     2
+    ],
+    [
+     "hồ sơ người dùng đại diện",
+     3
+    ],
+    [
+     "khách ruột tiệm có nét gì",
+     3
+    ],
+    [
+     "gom thành kiểu gia đình",
+     3
+    ],
+    [
+     "chân dung theo khảo sát",
+     3
+    ],
+    [
+     "phác họa từng nhóm khách",
+     3
+    ],
+    [
+     "chia nhóm theo nhu cầu",
+     3
+    ],
+    [
+     "đặc điểm từng kiểu người",
+     2
+    ],
+    [
+     "kiểu khách từ phản hồi",
+     3
+    ],
+    [
+     "nhu cầu mỗi nhóm",
+     2
+    ],
+    [
+     "persona",
+     3
+    ]
+   ],
+   "aliasesEn": [
+    [
+     "user persona",
+     3
+    ],
+    [
+     "buyer persona",
+     3
+    ],
+    [
+     "customer persona",
+     3
+    ],
+    [
+     "làm persona khách hàng",
+     3
+    ],
+    [
+     "persona từ survey",
+     3
+    ],
+    [
+     "persona từ feedback khách",
+     3
+    ],
+    [
+     "persona học viên khóa học",
+     3
+    ],
+    [
+     "persona bệnh nhân phòng khám",
+     3
+    ],
+    [
+     "user profile mẫu",
+     2
+    ],
+    [
+     "customer profile điển hình",
+     3
+    ],
+    [
+     "persona khách mua sỉ",
+     3
+    ],
+    [
+     "build persona cho app",
+     3
+    ]
+   ],
+   "negative": [
+    "lập danh sách tên và số điện thoại khách",
+    "phân tích doanh số theo nhóm khách",
+    "xem khách bỏ mua ở bước nào",
+    "chọn đối tượng chạy quảng cáo Facebook",
+    "lập kế hoạch thu hút khách mới",
+    "tạo chức năng hồ sơ tài khoản",
+    "mô tả công việc cho nhân viên",
+    "thu thập thông tin cá nhân khách"
+   ],
+   "devAdditions": {
+    "aliases": [
+     [
+      "gom thành kiểu gia đình",
+      3
+     ],
+     [
+      "chân dung theo khảo sát",
+      3
+     ],
+     [
+      "phác họa từng nhóm khách",
+      3
+     ],
+     [
+      "chia nhóm theo nhu cầu",
+      3
+     ],
+     [
+      "đặc điểm từng kiểu người",
+      2
+     ],
+     [
+      "kiểu khách từ phản hồi",
+      3
+     ],
+     [
+      "nhu cầu mỗi nhóm",
+      2
+     ],
+     [
+      "persona",
+      3
+     ]
+    ],
+    "negative": []
+   }
+  },
+  "error_handling_ux": {
+   "aliases": [
+    [
+     "viết lại thông báo lỗi",
+     3
+    ],
+    [
+     "sửa lời báo lỗi",
+     3
+    ],
+    [
+     "soạn câu báo lỗi",
+     3
+    ],
+    [
+     "góp ý câu báo lỗi",
+     3
+    ],
+    [
+     "báo lỗi sao cho dễ hiểu",
+     3
+    ],
+    [
+     "viết lời nhắc khi lỗi",
+     3
+    ],
+    [
+     "lỗi hiện lên khó hiểu",
+     3
+    ],
+    [
+     "báo lỗi mà không chỉ cách",
+     3
+    ],
+    [
+     "nhắc người dùng thử lại",
+     3
+    ],
+    [
+     "chỉ cách sửa khi nhập sai",
+     3
+    ],
+    [
+     "lời nhắc khi điền sai",
+     3
+    ],
+    [
+     "báo thiếu ô phải điền",
+     3
+    ],
+    [
+     "báo sai định dạng ngày",
+     3
+    ],
+    [
+     "lời báo sai mật khẩu",
+     2
+    ],
+    [
+     "lời báo hết phiên đăng nhập",
+     3
+    ],
+    [
+     "lời báo lỗi thanh toán",
+     3
+    ],
+    [
+     "lời báo giỏ hàng lỗi",
+     3
+    ],
+    [
+     "câu báo đơn không lưu",
+     3
+    ],
+    [
+     "câu báo đặt lịch thất bại",
+     3
+    ],
+    [
+     "câu báo không tải được",
+     3
+    ],
+    [
+     "lời báo khi mất mạng",
+     3
+    ],
+    [
+     "lời báo nộp bài lỗi",
+     3
+    ],
+    [
+     "câu báo phiếu khám lỗi",
+     3
+    ],
+    [
+     "lời báo lưu ca thất bại",
+     3
+    ],
+    [
+     "câu báo nhập trùng lô",
+     3
+    ],
+    [
+     "màn hình báo lỗi khó hiểu",
+     3
+    ],
+    [
+     "lỗi rồi bấm gì tiếp",
+     3
+    ],
+    [
+     "lời báo lỗi bớt cộc",
+     3
+    ],
+    [
+     "viết nút thử lại",
+     2
+    ],
+    [
+     "chỉ đường lui khi lỗi",
+     2
+    ],
+    [
+     "câu báo lỗi khó hiểu",
+     3
+    ],
+    [
+     "lỗi mà không báo",
+     2
+    ],
+    [
+     "hết chỗ lại treo",
+     3
+    ],
+    [
+     "màn hình quay mãi",
+     2
+    ],
+    [
+     "lỗi rồi làm gì",
+     3
+    ],
+    [
+     "báo sai nguyên nhân",
+     3
+    ],
+    [
+     "hướng dẫn khi gặp lỗi",
+     2
+    ]
+   ],
+   "aliasesEn": [
+    [
+     "error message review",
+     3
+    ],
+    [
+     "rewrite error messages",
+     3
+    ],
+    [
+     "form error copy",
+     3
+    ],
+    [
+     "error screen copy",
+     3
+    ],
+    [
+     "retry button text",
+     3
+    ],
+    [
+     "checkout failed message",
+     3
+    ],
+    [
+     "review lỗi UX",
+     3
+    ],
+    [
+     "copy cho màn báo lỗi",
+     3
+    ],
+    [
+     "message khi upload lỗi",
+     3
+    ],
+    [
+     "error recovery UX",
+     3
+    ]
+   ],
+   "negative": [
+    "sửa lỗi phần mềm",
+    "viết code bắt lỗi",
+    "lập phương án khi lộ dữ liệu",
+    "rà từng bước đặt hàng",
+    "viết tiêu chí nghiệm thu",
+    "hướng dẫn người mới dùng app"
+   ],
+   "devAdditions": {
+    "aliases": [
+     [
+      "câu báo lỗi khó hiểu",
+      3
+     ],
+     [
+      "lỗi mà không báo",
+      2
+     ],
+     [
+      "hết chỗ lại treo",
+      3
+     ],
+     [
+      "màn hình quay mãi",
+      2
+     ],
+     [
+      "lỗi rồi làm gì",
+      3
+     ],
+     [
+      "báo sai nguyên nhân",
+      3
+     ],
+     [
+      "hướng dẫn khi gặp lỗi",
+      2
+     ]
+    ],
+    "negative": []
+   }
+  },
+  "onboarding_review": {
+   "aliases": [
+    [
+     "rà trải nghiệm lần đầu",
+     3
+    ],
+    [
+     "xem lại màn chào mừng",
+     3
+    ],
+    [
+     "góp ý hướng dẫn dùng thử",
+     2
+    ],
+    [
+     "rà luồng cho người mới",
+     3
+    ],
+    [
+     "xem người mới vướng đâu",
+     3
+    ],
+    [
+     "lần đầu mở app khó hiểu",
+     3
+    ],
+    [
+     "mới vào app hơi rối",
+     3
+    ],
+    [
+     "vào lần đầu làm gì",
+     2
+    ],
+    [
+     "giúp người mới biết bấm đâu",
+     3
+    ],
+    [
+     "rút gọn bước làm quen",
+     3
+    ],
+    [
+     "chỉnh phần làm quen app",
+     3
+    ],
+    [
+     "sửa hướng dẫn mới vào app",
+     3
+    ],
+    [
+     "góp ý màn hình mở đầu",
+     2
+    ],
+    [
+     "rà các bước bắt đầu",
+     2
+    ],
+    [
+     "xem bước thiết lập ban đầu",
+     3
+    ],
+    [
+     "hướng dẫn xài lần đầu",
+     3
+    ],
+    [
+     "người mới xài bị ngợp",
+     3
+    ],
+    [
+     "người mới bỏ giữa chừng",
+     2
+    ],
+    [
+     "bớt bước cho người mới",
+     3
+    ],
+    [
+     "rà lần đầu vào web",
+     3
+    ],
+    [
+     "rà hướng dẫn sau đăng ký",
+     3
+    ],
+    [
+     "rà màn chào cửa hàng",
+     2
+    ],
+    [
+     "khách mới mở app bán hàng",
+     2
+    ],
+    [
+     "học sinh mới vào cổng",
+     2
+    ],
+    [
+     "bệnh nhân mới dùng app",
+     2
+    ],
+    [
+     "rà hướng dẫn quét mã lần đầu",
+     3
+    ],
+    [
+     "công nhân mới dùng app ca",
+     2
+    ],
+    [
+     "rà lần đầu khai nhật ký",
+     3
+    ],
+    [
+     "xem hướng dẫn buổi dùng đầu",
+     2
+    ],
+    [
+     "chỉnh lời chào người mới",
+     2
+    ],
+    [
+     "phần làm quen ứng dụng",
+     3
+    ],
+    [
+     "lần đầu mở app",
+     3
+    ],
+    [
+     "hướng dẫn lúc mới mở",
+     3
+    ],
+    [
+     "mắc ở màn hình chào",
+     3
+    ],
+    [
+     "bước đầu cho người mới",
+     2
+    ],
+    [
+     "từ mở đến dùng được",
+     3
+    ],
+    [
+     "thao tác đầu tiên",
+     2
+    ]
+   ],
+   "aliasesEn": [
+    [
+     "onboarding review",
+     3
+    ],
+    [
+     "app onboarding",
+     3
+    ],
+    [
+     "first run review",
+     3
+    ],
+    [
+     "first time user experience",
+     3
+    ],
+    [
+     "welcome screen review",
+     3
+    ],
+    [
+     "new user walkthrough",
+     3
+    ],
+    [
+     "review luồng onboarding",
+     3
+    ],
+    [
+     "chỉnh onboarding app",
+     3
+    ],
+    [
+     "setup wizard review",
+     3
+    ],
+    [
+     "first login experience",
+     3
+    ]
+   ],
+   "negative": [
+    "soạn tài liệu bàn giao nhân viên",
+    "lập lịch đào tạo nhân viên mới",
+    "phân tích toàn bộ luồng mua hàng",
+    "sửa lời báo sai mật khẩu",
+    "đặc tả chức năng đăng ký",
+    "tăng lượt đăng ký từ trang quảng cáo"
+   ],
+   "devAdditions": {
+    "aliases": [
+     [
+      "phần làm quen ứng dụng",
+      3
+     ],
+     [
+      "lần đầu mở app",
+      3
+     ],
+     [
+      "hướng dẫn lúc mới mở",
+      3
+     ],
+     [
+      "mắc ở màn hình chào",
+      3
+     ],
+     [
+      "bước đầu cho người mới",
+      2
+     ],
+     [
+      "từ mở đến dùng được",
+      3
+     ],
+     [
+      "thao tác đầu tiên",
+      2
+     ]
+    ],
+    "negative": []
+   }
+  },
+  "web_build_handoff": {
+   "aliases": [
+    [
+     "viết nội dung trang giới thiệu",
+     3
+    ],
+    [
+     "soạn lời giới thiệu trên web",
+     3
+    ],
+    [
+     "soạn chữ cho trang giới thiệu",
+     3
+    ],
+    [
+     "lên dàn ý trang giới thiệu",
+     3
+    ],
+    [
+     "viết trang giới thiệu dịch vụ",
+     3
+    ],
+    [
+     "soạn trang giới thiệu sản phẩm",
+     3
+    ],
+    [
+     "viết trang giới thiệu tổ chức",
+     3
+    ],
+    [
+     "lời giới thiệu doanh nghiệp",
+     2
+    ],
+    [
+     "nội dung trang về chúng tôi",
+     3
+    ],
+    [
+     "viết mục về tụi mình",
+     3
+    ],
+    [
+     "giới thiệu tiệm trên web",
+     3
+    ],
+    [
+     "soạn chữ giới thiệu quán",
+     2
+    ],
+    [
+     "lời giới thiệu xưởng trên web",
+     3
+    ],
+    [
+     "lời giới thiệu trường trên web",
+     3
+    ],
+    [
+     "nội dung trang giới thiệu lớp",
+     3
+    ],
+    [
+     "viết trang giới thiệu phòng khám",
+     3
+    ],
+    [
+     "giới thiệu phòng khám trên web",
+     3
+    ],
+    [
+     "giới thiệu nông trại trên web",
+     3
+    ],
+    [
+     "viết trang giới thiệu hợp tác xã",
+     3
+    ],
+    [
+     "nội dung web giới thiệu tiệm",
+     3
+    ],
+    [
+     "soạn tiêu đề trang giới thiệu",
+     3
+    ],
+    [
+     "lời mời liên hệ trên trang",
+     2
+    ],
+    [
+     "viết chữ nút liên hệ",
+     2
+    ],
+    [
+     "soạn mục dịch vụ trên web",
+     3
+    ],
+    [
+     "viết lời mở đầu trang dịch vụ",
+     3
+    ],
+    [
+     "nội dung cho trang tĩnh",
+     3
+    ],
+    [
+     "soạn chữ cho web một trang",
+     3
+    ],
+    [
+     "viết nội dung trang ra mắt",
+     3
+    ],
+    [
+     "soạn trang giới thiệu cơ sở",
+     3
+    ],
+    [
+     "bản chữ trang giới thiệu",
+     3
+    ],
+    [
+     "phần chữ trang giới thiệu",
+     3
+    ],
+    [
+     "soạn lời giới thiệu web",
+     3
+    ],
+    [
+     "chia mục trang giới thiệu",
+     3
+    ],
+    [
+     "chữ cho trang tĩnh",
+     3
+    ],
+    [
+     "nội dung web một trang",
+     3
+    ],
+    [
+     "tiêu đề từng mục web",
+     2
+    ],
+    [
+     "lời mời cuối trang",
+     2
+    ],
+    [
+     "trang giới thiệu nhóm",
+     2
+    ]
+   ],
+   "aliasesEn": [
+    [
+     "landing page copy",
+     3
+    ],
+    [
+     "landing page content",
+     3
+    ],
+    [
+     "viết copy landing page",
+     3
+    ],
+    [
+     "about us page copy",
+     3
+    ],
+    [
+     "product intro page copy",
+     3
+    ],
+    [
+     "service page content",
+     3
+    ],
+    [
+     "nội dung landing page",
+     3
+    ],
+    [
+     "copy cho web one page",
+     3
+    ],
+    [
+     "website intro text",
+     3
+    ],
+    [
+     "CTA trang giới thiệu",
+     2
+    ]
+   ],
+   "negative": [
+    "làm lại toàn bộ website",
+    "thiết kế giao diện trang chủ",
+    "viết mã cho trang giới thiệu",
+    "tăng tỷ lệ đăng ký trên landing page",
+    "kiểm tra web có lên Google không",
+    "soạn bài đăng giới thiệu quán"
+   ],
+   "devAdditions": {
+    "aliases": [
+     [
+      "phần chữ trang giới thiệu",
+      3
+     ],
+     [
+      "soạn lời giới thiệu web",
+      3
+     ],
+     [
+      "chia mục trang giới thiệu",
+      3
+     ],
+     [
+      "chữ cho trang tĩnh",
+      3
+     ],
+     [
+      "nội dung web một trang",
+      3
+     ],
+     [
+      "tiêu đề từng mục web",
+      2
+     ],
+     [
+      "lời mời cuối trang",
+      2
+     ],
+     [
+      "trang giới thiệu nhóm",
+      2
+     ]
+    ],
+    "negative": []
+   }
+  },
+  "gdpr_compliance": {
+   "aliases": [
+    [
+     "rà tuân thủ bảo mật EU",
+     3
+    ],
+    [
+     "kiểm tra tuân thủ GDPR",
+     3
+    ],
+    [
+     "rà nghĩa vụ dữ liệu EU",
+     3
+    ],
+    [
+     "bảng kiểm bảo vệ dữ liệu EU",
+     3
+    ],
+    [
+     "rà quy định riêng tư EU",
+     3
+    ],
+    [
+     "luật dữ liệu bên châu Âu",
+     3
+    ],
+    [
+     "kiểm tra quyền riêng tư EU",
+     3
+    ],
+    [
+     "dữ liệu khách châu Âu",
+     2
+    ],
+    [
+     "giữ hồ sơ khách EU",
+     2
+    ],
+    [
+     "bán cho khách EU đúng luật",
+     2
+    ],
+    [
+     "dùng dữ liệu khách đúng GDPR",
+     3
+    ],
+    [
+     "xin phép thu dữ liệu EU",
+     3
+    ],
+    [
+     "rà nút đồng ý theo GDPR",
+     3
+    ],
+    [
+     "rà đồng ý cookie theo GDPR",
+     3
+    ],
+    [
+     "rà quyền xóa theo GDPR",
+     3
+    ],
+    [
+     "khách EU đòi xóa hồ sơ",
+     3
+    ],
+    [
+     "khách EU xin bản sao",
+     2
+    ],
+    [
+     "rà quyền xem dữ liệu EU",
+     3
+    ],
+    [
+     "gửi dữ liệu ra ngoài EU",
+     3
+    ],
+    [
+     "rà bên nhận dữ liệu EU",
+     3
+    ],
+    [
+     "rà bên xử lý theo GDPR",
+     3
+    ],
+    [
+     "giữ dữ liệu EU bao lâu",
+     3
+    ],
+    [
+     "soát hồ sơ học viên EU",
+     2
+    ],
+    [
+     "rà hồ sơ bệnh nhân EU",
+     2
+    ],
+    [
+     "soát dữ liệu nhân viên EU",
+     2
+    ],
+    [
+     "rà dữ liệu khách sỉ EU",
+     2
+    ],
+    [
+     "kiểm tra dữ liệu tiệm theo GDPR",
+     3
+    ],
+    [
+     "rà thông báo vi phạm GDPR",
+     3
+    ],
+    [
+     "rà các mục còn thiếu GDPR",
+     3
+    ],
+    [
+     "quy định giữ thông tin GDPR",
+     3
+    ],
+    [
+     "luật dữ liệu EU",
+     3
+    ],
+    [
+     "bảo vệ dữ liệu EU",
+     3
+    ],
+    [
+     "trách nhiệm theo GDPR",
+     3
+    ],
+    [
+     "xử lý dữ liệu hộ",
+     2
+    ],
+    [
+     "cam kết xử lý dữ liệu",
+     2
+    ],
+    [
+     "bên kiểm soát dữ liệu",
+     2
+    ],
+    [
+     "thỏa thuận xử lý hộ",
+     2
+    ]
+   ],
+   "aliasesEn": [
+    [
+     "GDPR",
+     3
+    ],
+    [
+     "GDPR compliance",
+     3
+    ],
+    [
+     "GDPR check",
+     3
+    ],
+    [
+     "GDPR checklist",
+     3
+    ],
+    [
+     "EU privacy compliance",
+     3
+    ],
+    [
+     "GDPR cho shop",
+     3
+    ],
+    [
+     "rà cookie GDPR",
+     3
+    ],
+    [
+     "GDPR data retention",
+     3
+    ],
+    [
+     "GDPR deletion request",
+     3
+    ],
+    [
+     "EU data transfer review",
+     3
+    ]
+   ],
+   "negative": [
+    "rà chính sách riêng tư trên web",
+    "vẽ luồng dữ liệu khách hàng",
+    "xem ai mở được hồ sơ",
+    "lập phương án xử lý lộ dữ liệu",
+    "rà điều khoản sử dụng app",
+    "rà hợp đồng bán hàng sang EU"
+   ],
+   "devAdditions": {
+    "aliases": [
+     [
+      "luật dữ liệu EU",
+      3
+     ],
+     [
+      "bảo vệ dữ liệu EU",
+      3
+     ],
+     [
+      "trách nhiệm theo GDPR",
+      3
+     ],
+     [
+      "xử lý dữ liệu hộ",
+      2
+     ],
+     [
+      "cam kết xử lý dữ liệu",
+      2
+     ],
+     [
+      "bên kiểm soát dữ liệu",
+      2
+     ],
+     [
+      "thỏa thuận xử lý hộ",
+      2
+     ]
+    ],
+    "negative": []
+   }
+  },
+  "privacy_policy_audit": {
+   "aliases": [
+    [
+     "rà chính sách bảo mật",
+     3
+    ],
+    [
+     "kiểm tra chính sách riêng tư",
+     3
+    ],
+    [
+     "góp ý chính sách riêng tư",
+     3
+    ],
+    [
+     "sửa câu chữ chính sách bảo mật",
+     3
+    ],
+    [
+     "chính sách bảo mật thiếu gì",
+     3
+    ],
+    [
+     "rà thông báo về quyền riêng tư",
+     3
+    ],
+    [
+     "xem lại cam kết riêng tư",
+     3
+    ],
+    [
+     "chỉnh mục quyền riêng tư",
+     3
+    ],
+    [
+     "rà trang bảo mật web",
+     3
+    ],
+    [
+     "rà trang riêng tư app",
+     3
+    ],
+    [
+     "xem mục riêng tư tiệm",
+     2
+    ],
+    [
+     "rà chính sách bảo mật shop",
+     3
+    ],
+    [
+     "rà chính sách riêng tư trường",
+     3
+    ],
+    [
+     "rà bảo mật học bạ",
+     2
+    ],
+    [
+     "rà thông báo riêng tư phòng khám",
+     3
+    ],
+    [
+     "rà mục bảo mật bệnh án",
+     2
+    ],
+    [
+     "rà thông báo riêng tư xưởng",
+     3
+    ],
+    [
+     "rà cam kết riêng tư trại",
+     3
+    ],
+    [
+     "chính sách riêng tư dễ hiểu",
+     3
+    ],
+    [
+     "chính sách bảo mật khó đọc",
+     3
+    ],
+    [
+     "rà lời giải thích thu thập",
+     2
+    ],
+    [
+     "góp ý thông báo thu thông tin",
+     3
+    ],
+    [
+     "rà thông báo dùng thông tin",
+     3
+    ],
+    [
+     "rà thông báo chia sẻ thông tin",
+     3
+    ],
+    [
+     "rà thông báo cookie",
+     2
+    ],
+    [
+     "chỉnh lời báo quyền xóa",
+     2
+    ],
+    [
+     "cam kết giữ kín trên web",
+     2
+    ],
+    [
+     "xem lại lời hứa bảo mật",
+     3
+    ],
+    [
+     "thông báo riêng tư đủ chưa",
+     3
+    ],
+    [
+     "chính sách thông tin cá nhân",
+     3
+    ],
+    [
+     "rà trang thông tin khách",
+     3
+    ],
+    [
+     "mục quyền riêng tư",
+     3
+    ],
+    [
+     "lời cam kết thông tin",
+     2
+    ],
+    [
+     "chính sách khác thực tế",
+     3
+    ],
+    [
+     "đối chiếu chính sách khách",
+     3
+    ],
+    [
+     "sửa lời về riêng tư",
+     3
+    ],
+    [
+     "chính sách giữ thông tin",
+     3
+    ],
+    [
+     "công bố chia sẻ dữ liệu",
+     2
+    ]
+   ],
+   "aliasesEn": [
+    [
+     "privacy policy audit",
+     3
+    ],
+    [
+     "privacy policy review",
+     3
+    ],
+    [
+     "privacy notice review",
+     3
+    ],
+    [
+     "check privacy policy",
+     3
+    ],
+    [
+     "góp ý privacy policy",
+     3
+    ],
+    [
+     "privacy policy cho shop",
+     3
+    ],
+    [
+     "privacy statement review",
+     3
+    ],
+    [
+     "cookie notice review",
+     2
+    ],
+    [
+     "app privacy text review",
+     3
+    ],
+    [
+     "website privacy policy check",
+     3
+    ]
+   ],
+   "negative": [
+    "kiểm tra tuân thủ GDPR",
+    "rà điều kiện sử dụng dịch vụ",
+    "dữ liệu thực tế đi qua đâu",
+    "kiểm tra quyền mở hồ sơ",
+    "kế hoạch xử lý khi mất máy",
+    "kiểm tra web có lỗ hổng không"
+   ],
+   "devAdditions": {
+    "aliases": [
+     [
+      "rà trang thông tin khách",
+      3
+     ],
+     [
+      "mục quyền riêng tư",
+      3
+     ],
+     [
+      "lời cam kết thông tin",
+      2
+     ],
+     [
+      "chính sách khác thực tế",
+      3
+     ],
+     [
+      "đối chiếu chính sách khách",
+      3
+     ],
+     [
+      "sửa lời về riêng tư",
+      3
+     ],
+     [
+      "chính sách giữ thông tin",
+      3
+     ],
+     [
+      "công bố chia sẻ dữ liệu",
+      2
+     ]
+    ],
+    "negative": []
+   }
+  },
+  "incident_response": {
+   "aliases": [
+    [
+     "kế hoạch ứng phó lộ dữ liệu",
+     3
+    ],
+    [
+     "quy trình ứng phó sự cố",
+     2
+    ],
+    [
+     "phương án xử lý sự cố mạng",
+     3
+    ],
+    [
+     "kịch bản xử lý lộ thông tin",
+     3
+    ],
+    [
+     "hướng dẫn xử lý lộ mật khẩu",
+     3
+    ],
+    [
+     "lộ thông tin thì làm gì",
+     3
+    ],
+    [
+     "mất máy chứa hồ sơ",
+     2
+    ],
+    [
+     "mất điện thoại chứa dữ liệu",
+     2
+    ],
+    [
+     "xử lý gửi nhầm hồ sơ",
+     3
+    ],
+    [
+     "xử lý lỡ chia sẻ nhầm",
+     2
+    ],
+    [
+     "lộ danh sách khách xử lý sao",
+     3
+    ],
+    [
+     "mất tài khoản tiệm xử lý sao",
+     3
+    ],
+    [
+     "xử lý khi web bị chiếm",
+     3
+    ],
+    [
+     "mất quyền quản trị thì sao",
+     3
+    ],
+    [
+     "xử lý sự cố lộ học bạ",
+     3
+    ],
+    [
+     "lộ điểm học sinh báo ai",
+     3
+    ],
+    [
+     "xử lý lộ hồ sơ bệnh án",
+     3
+    ],
+    [
+     "lỡ gửi nhầm bệnh án",
+     2
+    ],
+    [
+     "xưởng bị khóa dữ liệu",
+     2
+    ],
+    [
+     "xử lý lộ bảng lương",
+     3
+    ],
+    [
+     "phương án khi mất file trại",
+     2
+    ],
+    [
+     "phân công khi lộ thông tin",
+     3
+    ],
+    [
+     "bảng việc khi bị lộ",
+     2
+    ],
+    [
+     "ai báo khi lộ dữ liệu",
+     3
+    ],
+    [
+     "đầu mối xử lý lộ dữ liệu",
+     3
+    ],
+    [
+     "thứ tự xử lý lộ dữ liệu",
+     3
+    ],
+    [
+     "cách báo cáo sự cố bảo mật",
+     3
+    ],
+    [
+     "kịch bản xử lý mã độc",
+     3
+    ],
+    [
+     "kịch bản khi hộp thư bị chiếm",
+     3
+    ],
+    [
+     "phương án khôi phục sau hack",
+     3
+    ],
+    [
+     "hộp thư bị xâm nhập",
+     3
+    ],
+    [
+     "tài khoản bị vào lạ",
+     3
+    ],
+    [
+     "hồ sơ lộ công khai",
+     3
+    ],
+    [
+     "máy hiện đòi tiền",
+     3
+    ],
+    [
+     "phân công lúc lộ dữ liệu",
+     3
+    ],
+    [
+     "thứ tự xử lý sự cố",
+     3
+    ],
+    [
+     "đầu mối báo sự cố",
+     3
+    ],
+    [
+     "bằng chứng sự cố",
+     2
+    ],
+    [
+     "an toàn trước khi dùng lại",
+     2
+    ]
+   ],
+   "aliasesEn": [
+    [
+     "incident response plan",
+     3
+    ],
+    [
+     "security incident checklist",
+     3
+    ],
+    [
+     "data breach response",
+     3
+    ],
+    [
+     "breach response playbook",
+     3
+    ],
+    [
+     "lost device response plan",
+     3
+    ],
+    [
+     "ransomware response plan",
+     3
+    ],
+    [
+     "plan khi account bị chiếm",
+     3
+    ],
+    [
+     "checklist khi leak dữ liệu",
+     3
+    ],
+    [
+     "quy trình xử lý email hack",
+     3
+    ],
+    [
+     "security incident roles",
+     3
+    ]
+   ],
+   "negative": [
+    "đánh giá rủi ro trước khi mở web",
+    "rà chính sách bảo mật công khai",
+    "kiểm tra ai đang dùng dữ liệu",
+    "sửa câu báo lỗi",
+    "lập lịch sao lưu định kỳ",
+    "kịch bản ứng phó cháy nổ"
+   ],
+   "devAdditions": {
+    "aliases": [
+     [
+      "hộp thư bị xâm nhập",
+      3
+     ],
+     [
+      "tài khoản bị vào lạ",
+      3
+     ],
+     [
+      "hồ sơ lộ công khai",
+      3
+     ],
+     [
+      "máy hiện đòi tiền",
+      3
+     ],
+     [
+      "phân công lúc lộ dữ liệu",
+      3
+     ],
+     [
+      "thứ tự xử lý sự cố",
+      3
+     ],
+     [
+      "đầu mối báo sự cố",
+      3
+     ],
+     [
+      "bằng chứng sự cố",
+      2
+     ],
+     [
+      "an toàn trước khi dùng lại",
+      2
+     ]
+    ],
+    "negative": []
+   }
+  },
+  "data_handling": {
+   "aliases": [
+    [
+     "rà cách giữ dữ liệu",
+     3
+    ],
+    [
+     "xem thông tin đi đâu",
+     3
+    ],
+    [
+     "vẽ luồng thông tin",
+     3
+    ],
+    [
+     "sơ đồ luồng dữ liệu",
+     3
+    ],
+    [
+     "rà đường đi của hồ sơ",
+     3
+    ],
+    [
+     "dữ liệu qua những bộ phận nào",
+     3
+    ],
+    [
+     "theo dấu thông tin khách",
+     2
+    ],
+    [
+     "xem ai dùng hồ sơ",
+     3
+    ],
+    [
+     "kiểm tra ai xem được hồ sơ",
+     3
+    ],
+    [
+     "ai được mở danh sách khách",
+     3
+    ],
+    [
+     "xem ai giữ bản sao",
+     3
+    ],
+    [
+     "bảng nơi lưu thông tin",
+     3
+    ],
+    [
+     "thông tin khách nằm ở đâu",
+     3
+    ],
+    [
+     "bên nào nhận dữ liệu",
+     3
+    ],
+    [
+     "rà khâu chuyển hồ sơ",
+     3
+    ],
+    [
+     "rà chỗ dễ lộ thông tin",
+     3
+    ],
+    [
+     "soát từ lúc thu đến xóa",
+     3
+    ],
+    [
+     "rà thời hạn giữ hồ sơ",
+     3
+    ],
+    [
+     "hồ sơ cũ giữ bao lâu",
+     3
+    ],
+    [
+     "rà cách xóa dữ liệu cũ",
+     3
+    ],
+    [
+     "rà cách shop giữ thông tin",
+     3
+    ],
+    [
+     "rà đường đi của học bạ",
+     3
+    ],
+    [
+     "ai xem được sổ điểm",
+     3
+    ],
+    [
+     "soát nơi lưu bệnh án",
+     3
+    ],
+    [
+     "rà cách chuyển bệnh án",
+     3
+    ],
+    [
+     "ai giữ bảng lương xưởng",
+     2
+    ],
+    [
+     "rà nơi lưu hồ sơ xưởng",
+     3
+    ],
+    [
+     "rà cách giữ nhật ký trại",
+     3
+    ],
+    [
+     "bảng kiểm kê dữ liệu",
+     3
+    ],
+    [
+     "rà chỗ chứa file khách",
+     3
+    ],
+    [
+     "chỗ lưu thông tin khách",
+     3
+    ],
+    [
+     "thông tin khách đi đâu",
+     3
+    ],
+    [
+     "ai xem được thông tin",
+     2
+    ],
+    [
+     "giữ thông tin bao lâu",
+     2
+    ],
+    [
+     "dữ liệu qua những đâu",
+     3
+    ],
+    [
+     "vòng đời thông tin",
+     3
+    ],
+    [
+     "đường đi thông tin",
+     3
+    ],
+    [
+     "nơi lưu hồ sơ",
+     2
+    ],
+    [
+     "rủi ro chỗ lưu",
+     2
+    ]
+   ],
+   "aliasesEn": [
+    [
+     "data handling review",
+     3
+    ],
+    [
+     "data flow map",
+     3
+    ],
+    [
+     "data lifecycle review",
+     3
+    ],
+    [
+     "data retention review",
+     3
+    ],
+    [
+     "data inventory checklist",
+     3
+    ],
+    [
+     "data access review",
+     3
+    ],
+    [
+     "map luồng dữ liệu",
+     3
+    ],
+    [
+     "rà file khách trên Drive",
+     2
+    ],
+    [
+     "review nơi lưu data",
+     3
+    ],
+    [
+     "check ai xem được data",
+     3
+    ]
+   ],
+   "negative": [
+    "phân tích dữ liệu doanh số",
+    "làm bảng theo dõi công nợ",
+    "kiểm tra tuân thủ GDPR",
+    "sửa chính sách quyền riêng tư",
+    "phương án khi lộ hồ sơ",
+    "viết chức năng lưu dữ liệu"
+   ],
+   "devAdditions": {
+    "aliases": [
+     [
+      "chỗ lưu thông tin khách",
+      3
+     ],
+     [
+      "thông tin khách đi đâu",
+      3
+     ],
+     [
+      "ai xem được thông tin",
+      2
+     ],
+     [
+      "giữ thông tin bao lâu",
+      2
+     ],
+     [
+      "dữ liệu qua những đâu",
+      3
+     ],
+     [
+      "vòng đời thông tin",
+      3
+     ],
+     [
+      "đường đi thông tin",
+      3
+     ],
+     [
+      "nơi lưu hồ sơ",
+      2
+     ],
+     [
+      "rủi ro chỗ lưu",
+      2
+     ]
+    ],
+    "negative": []
+   }
+  },
+  "tos_review": {
+   "aliases": [
+    [
+     "rà điều khoản dịch vụ",
+     3
+    ],
+    [
+     "kiểm tra điều khoản sử dụng",
+     3
+    ],
+    [
+     "góp ý điều kiện sử dụng",
+     3
+    ],
+    [
+     "xem lại điều khoản dùng app",
+     3
+    ],
+    [
+     "rà quy định dùng trang",
+     3
+    ],
+    [
+     "rà mục đồng ý sử dụng",
+     3
+    ],
+    [
+     "rà điều khoản tạo tài khoản",
+     3
+    ],
+    [
+     "điều khoản dùng app thiếu gì",
+     3
+    ],
+    [
+     "điều kiện dịch vụ quá gắt",
+     3
+    ],
+    [
+     "điều khoản có ép người dùng",
+     3
+    ],
+    [
+     "điều khoản có thiệt cho khách",
+     3
+    ],
+    [
+     "rà quyền lợi người dùng app",
+     3
+    ],
+    [
+     "rà nghĩa vụ thành viên",
+     2
+    ],
+    [
+     "rà điều khoản hủy gói",
+     3
+    ],
+    [
+     "rà điều khoản gia hạn gói",
+     3
+    ],
+    [
+     "rà điều khoản hoàn tiền",
+     2
+    ],
+    [
+     "rà điều khoản khóa tài khoản",
+     3
+    ],
+    [
+     "rà quyền ngưng dịch vụ",
+     3
+    ],
+    [
+     "rà miễn trách nhiệm trên web",
+     3
+    ],
+    [
+     "rà điều khoản gói dùng thử",
+     3
+    ],
+    [
+     "điều khoản mua hàng trên web",
+     3
+    ],
+    [
+     "rà điều kiện đổi trả shop",
+     2
+    ],
+    [
+     "rà quy định chợ trực tuyến",
+     3
+    ],
+    [
+     "rà điều khoản cổng học",
+     3
+    ],
+    [
+     "rà điều khoản tư vấn online",
+     3
+    ],
+    [
+     "rà điều kiện dùng app khám",
+     3
+    ],
+    [
+     "rà điều khoản cổng đặt gia công",
+     3
+    ],
+    [
+     "rà điều khoản đặt rau định kỳ",
+     3
+    ],
+    [
+     "soát điều khoản dành cho hội viên",
+     3
+    ],
+    [
+     "điều khoản dịch vụ dễ hiểu",
+     3
+    ],
+    [
+     "quy định trước khi đặt",
+     3
+    ],
+    [
+     "điều khoản khách đồng ý",
+     3
+    ],
+    [
+     "rà quy định cho khách",
+     3
+    ],
+    [
+     "điều khoản thiếu tình huống",
+     3
+    ],
+    [
+     "điều khoản học bù",
+     3
+    ],
+    [
+     "quy định cọc và hủy",
+     3
+    ],
+    [
+     "quy định hoàn tiền",
+     2
+    ],
+    [
+     "điều khoản có công bằng",
+     3
+    ]
+   ],
+   "aliasesEn": [
+    [
+     "terms of service review",
+     3
+    ],
+    [
+     "terms and conditions review",
+     3
+    ],
+    [
+     "terms of use check",
+     3
+    ],
+    [
+     "TOS review",
+     3
+    ],
+    [
+     "check app terms",
+     3
+    ],
+    [
+     "rà terms của app",
+     3
+    ],
+    [
+     "review điều khoản subscription",
+     3
+    ],
+    [
+     "website user terms review",
+     3
+    ],
+    [
+     "membership terms review",
+     3
+    ],
+    [
+     "refund terms check",
+     2
+    ]
+   ],
+   "negative": [
+    "rà hợp đồng thuê mặt bằng",
+    "xem lại hợp đồng gia công đã ký",
+    "rà chính sách quyền riêng tư",
+    "kiểm tra tuân thủ GDPR",
+    "soạn câu hỏi thường gặp về đổi trả",
+    "xem nên bán gói giá bao nhiêu"
+   ],
+   "devAdditions": {
+    "aliases": [
+     [
+      "quy định trước khi đặt",
+      3
+     ],
+     [
+      "điều khoản khách đồng ý",
+      3
+     ],
+     [
+      "rà quy định cho khách",
+      3
+     ],
+     [
+      "điều khoản thiếu tình huống",
+      3
+     ],
+     [
+      "điều khoản học bù",
+      3
+     ],
+     [
+      "quy định cọc và hủy",
+      3
+     ],
+     [
+      "quy định hoàn tiền",
+      2
+     ],
+     [
+      "điều khoản có công bằng",
+      3
+     ]
+    ],
+    "negative": []
+   }
+  },
+  "app_requirements_spec": {
+   "aliases": [
+    [
+     "bản yêu cầu ứng dụng",
+     3
+    ],
+    [
+     "viết yêu cầu cho app",
+     3
+    ],
+    [
+     "tài liệu chức năng phần mềm",
+     3
+    ],
+    [
+     "liệt kê chức năng app",
+     3
+    ],
+    [
+     "mô tả app cần làm gì",
+     3
+    ],
+    [
+     "lên yêu cầu làm lại web",
+     3
+    ],
+    [
+     "bản yêu cầu đổi toàn bộ web",
+     3
+    ],
+    [
+     "mô tả chức năng trang web",
+     3
+    ],
+    [
+     "yêu cầu trang đặt chỗ",
+     3
+    ],
+    [
+     "mô tả app đặt lịch",
+     3
+    ],
+    [
+     "yêu cầu cổng đăng ký",
+     3
+    ],
+    [
+     "yêu cầu web có tài khoản",
+     3
+    ],
+    [
+     "mô tả app gửi thư tự động",
+     3
+    ],
+    [
+     "yêu cầu app cập nhật hồ sơ",
+     3
+    ],
+    [
+     "yêu cầu app quản lý đơn",
+     3
+    ],
+    [
+     "bản yêu cầu web bán hàng",
+     3
+    ],
+    [
+     "mô tả web cho khách đặt món",
+     3
+    ],
+    [
+     "chức năng đặt hàng của tiệm",
+     3
+    ],
+    [
+     "yêu cầu cổng phụ huynh",
+     3
+    ],
+    [
+     "mô tả app điểm danh",
+     3
+    ],
+    [
+     "yêu cầu web đăng ký lớp",
+     3
+    ],
+    [
+     "yêu cầu app đặt lịch khám",
+     3
+    ],
+    [
+     "chức năng cổng bệnh nhân",
+     3
+    ],
+    [
+     "mô tả app phân ca xưởng",
+     3
+    ],
+    [
+     "yêu cầu phần mềm nhập kho",
+     3
+    ],
+    [
+     "yêu cầu app theo dõi đàn",
+     3
+    ],
+    [
+     "mô tả app ghi nhật ký trại",
+     3
+    ],
+    [
+     "chốt app cần có gì",
+     3
+    ],
+    [
+     "ghi đầu bài làm phần mềm",
+     3
+    ],
+    [
+     "bản mô tả hệ thống mới",
+     3
+    ],
+    [
+     "yêu cầu cho app",
+     3
+    ],
+    [
+     "chức năng theo vai trò",
+     3
+    ],
+    [
+     "yêu cầu làm phần mềm",
+     3
+    ],
+    [
+     "ứng dụng cần chức năng",
+     3
+    ],
+    [
+     "mô tả tính năng app",
+     3
+    ],
+    [
+     "quyền từng nhóm dùng",
+     2
+    ],
+    [
+     "quy tắc đổi khung giờ",
+     2
+    ],
+    [
+     "trường hợp hết chỗ",
+     1
+    ],
+    [
+     "thông tin cần nhập",
+     1
+    ]
+   ],
+   "aliasesEn": [
+    [
+     "app requirements",
+     3
+    ],
+    [
+     "application requirements spec",
+     3
+    ],
+    [
+     "website redesign requirements",
+     3
+    ],
+    [
+     "functional requirements",
+     3
+    ],
+    [
+     "booking app spec",
+     3
+    ],
+    [
+     "spec web bán hàng",
+     3
+    ],
+    [
+     "brief làm lại cả website",
+     3
+    ],
+    [
+     "app feature requirements",
+     3
+    ],
+    [
+     "viết PRD cho app",
+     3
+    ],
+    [
+     "software requirements document",
+     3
+    ]
+   ],
+   "negative": [
+    "viết nội dung trang giới thiệu",
+    "thiết kế giao diện ứng dụng",
+    "lập trình web đặt lịch",
+    "đặt lịch khám cho tôi",
+    "viết tiêu chí nghiệm thu tính năng",
+    "chọn tính năng làm trước"
+   ],
+   "devAdditions": {
+    "aliases": [
+     [
+      "yêu cầu cho app",
+      3
+     ],
+     [
+      "chức năng theo vai trò",
+      3
+     ],
+     [
+      "yêu cầu làm phần mềm",
+      3
+     ],
+     [
+      "ứng dụng cần chức năng",
+      3
+     ],
+     [
+      "mô tả tính năng app",
+      3
+     ],
+     [
+      "quyền từng nhóm dùng",
+      2
+     ],
+     [
+      "quy tắc đổi khung giờ",
+      2
+     ],
+     [
+      "trường hợp hết chỗ",
+      1
+     ],
+     [
+      "thông tin cần nhập",
+      1
+     ]
+    ],
+    "negative": []
+   }
+  },
+  "meeting_notes": {
+   "aliases": [
+    [
+     "tóm tắt cuộc họp",
+     3
+    ],
+    [
+     "soạn biên bản họp",
+     3
+    ],
+    [
+     "viết lại ghi chú họp",
+     3
+    ],
+    [
+     "gom ý chính buổi họp",
+     3
+    ],
+    [
+     "chốt ý sau cuộc họp",
+     3
+    ],
+    [
+     "tóm tắt nội dung đã họp",
+     3
+    ],
+    [
+     "chuyển ghi chép thành biên bản",
+     3
+    ],
+    [
+     "soạn bản ghi cuộc họp",
+     3
+    ],
+    [
+     "làm biên bản buổi làm việc",
+     3
+    ],
+    [
+     "tổng hợp ý kiến trong họp",
+     3
+    ],
+    [
+     "họp xong chốt ai làm gì",
+     3
+    ],
+    [
+     "liệt kê việc sau buổi họp",
+     3
+    ],
+    [
+     "tóm tắt quyết định cuộc họp",
+     3
+    ],
+    [
+     "gom đầu việc sau họp",
+     3
+    ],
+    [
+     "ráp lại ghi chép buổi họp",
+     3
+    ],
+    [
+     "ghi gọn nội dung buổi họp",
+     3
+    ],
+    [
+     "tóm tắt họp giao ban",
+     3
+    ],
+    [
+     "biên bản họp cuối ca",
+     3
+    ],
+    [
+     "biên bản họp cửa hàng",
+     3
+    ],
+    [
+     "tóm tắt họp với nhà cung cấp",
+     3
+    ],
+    [
+     "biên bản họp phụ huynh",
+     3
+    ],
+    [
+     "tóm tắt họp tổ chuyên môn",
+     3
+    ],
+    [
+     "tóm tắt họp phòng khám",
+     3
+    ],
+    [
+     "biên bản họp hội chẩn",
+     3
+    ],
+    [
+     "tóm tắt họp tổ xưởng",
+     3
+    ],
+    [
+     "biên bản họp đầu tuần",
+     3
+    ],
+    [
+     "biên bản họp hợp tác xã",
+     3
+    ],
+    [
+     "tóm tắt họp nhóm làm vườn",
+     3
+    ],
+    [
+     "ghi lại chuyện đã bàn",
+     2
+    ],
+    [
+     "biên bản họp nội bộ",
+     3
+    ],
+    [
+     "gom ghi chép họp",
+     3
+    ],
+    [
+     "tóm ghi chú cuộc họp",
+     3
+    ],
+    [
+     "ghi gọn việc đã chốt",
+     3
+    ],
+    [
+     "tóm ý đã thống nhất",
+     3
+    ],
+    [
+     "việc còn phải bàn",
+     2
+    ],
+    [
+     "kết luận từ ghi chép",
+     2
+    ],
+    [
+     "việc được giao sau họp",
+     3
+    ]
+   ],
+   "aliasesEn": [
+    [
+     "meeting notes",
+     3
+    ],
+    [
+     "meeting summary",
+     3
+    ],
+    [
+     "meeting minutes",
+     3
+    ],
+    [
+     "recap buổi họp",
+     3
+    ],
+    [
+     "tóm tắt meeting",
+     3
+    ],
+    [
+     "minutes of meeting",
+     3
+    ],
+    [
+     "notes họp giao ban",
+     3
+    ],
+    [
+     "action items sau họp",
+     3
+    ],
+    [
+     "team meeting recap",
+     3
+    ],
+    [
+     "tóm tắt transcript cuộc họp",
+     3
+    ]
+   ],
+   "negative": [
+    "lên chương trình cuộc họp",
+    "soạn thư mời họp",
+    "ghi âm cuộc họp giúp tôi",
+    "làm bảng theo dõi công việc",
+    "soạn biên bản bàn giao tài sản",
+    "tóm tắt rồi dịch đoạn văn"
+   ],
+   "devAdditions": {
+    "aliases": [
+     [
+      "gom ghi chép họp",
+      3
+     ],
+     [
+      "tóm ghi chú cuộc họp",
+      3
+     ],
+     [
+      "ghi gọn việc đã chốt",
+      3
+     ],
+     [
+      "tóm ý đã thống nhất",
+      3
+     ],
+     [
+      "việc còn phải bàn",
+      2
+     ],
+     [
+      "kết luận từ ghi chép",
+      2
+     ],
+     [
+      "việc được giao sau họp",
+      3
+     ]
+    ],
+    "negative": []
+   }
+  },
+  "job_description": {
+   "aliases": [
+    [
+     "soạn mô tả công việc",
+     3
+    ],
+    [
+     "viết bản mô tả vị trí",
+     3
+    ],
+    [
+     "viết tin tuyển dụng",
+     3
+    ],
+    [
+     "soạn nội dung tuyển người",
+     3
+    ],
+    [
+     "viết thông báo tuyển nhân viên",
+     3
+    ],
+    [
+     "mô tả việc phải làm",
+     2
+    ],
+    [
+     "soạn yêu cầu cho ứng viên",
+     3
+    ],
+    [
+     "viết nhiệm vụ từng vị trí",
+     2
+    ],
+    [
+     "mô tả vị trí tuyển mới",
+     3
+    ],
+    [
+     "nội dung đăng tuyển",
+     3
+    ],
+    [
+     "soạn tin kiếm người phụ",
+     3
+    ],
+    [
+     "viết tin tuyển phụ quán",
+     3
+    ],
+    [
+     "viết tin tuyển phụ bếp",
+     3
+    ],
+    [
+     "soạn tin tuyển thợ may",
+     3
+    ],
+    [
+     "soạn tuyển người coi tiệm",
+     3
+    ],
+    [
+     "mô tả việc thu ngân",
+     3
+    ],
+    [
+     "mô tả việc bán hàng",
+     3
+    ],
+    [
+     "mô tả việc giữ kho",
+     3
+    ],
+    [
+     "soạn tin tuyển giáo viên",
+     3
+    ],
+    [
+     "viết yêu cầu vị trí trợ giảng",
+     3
+    ],
+    [
+     "mô tả việc điều dưỡng",
+     3
+    ],
+    [
+     "soạn tin tuyển lễ tân khám",
+     3
+    ],
+    [
+     "mô tả việc kế toán",
+     3
+    ],
+    [
+     "viết mô tả việc tổ trưởng",
+     3
+    ],
+    [
+     "soạn tin tuyển công nhân",
+     3
+    ],
+    [
+     "mô tả việc chăm đàn",
+     3
+    ],
+    [
+     "soạn tin tuyển người làm vườn",
+     3
+    ],
+    [
+     "viết tin tuyển lao động vụ",
+     3
+    ],
+    [
+     "mô tả việc cho thực tập",
+     3
+    ],
+    [
+     "viết trách nhiệm vị trí mới",
+     3
+    ],
+    [
+     "mô tả vị trí tuyển",
+     3
+    ],
+    [
+     "viết rõ việc ứng viên",
+     3
+    ],
+    [
+     "đầu việc vị trí tuyển",
+     3
+    ],
+    [
+     "nhiệm vụ vị trí mới",
+     3
+    ],
+    [
+     "yêu cầu khi vào làm",
+     2
+    ],
+    [
+     "tiêu chí ứng viên",
+     2
+    ],
+    [
+     "công việc một ngày",
+     1
+    ]
+   ],
+   "aliasesEn": [
+    [
+     "JD",
+     3
+    ],
+    [
+     "job description",
+     3
+    ],
+    [
+     "job posting draft",
+     3
+    ],
+    [
+     "role description",
+     3
+    ],
+    [
+     "JD nhân viên bán hàng",
+     3
+    ],
+    [
+     "JD trợ giảng",
+     3
+    ],
+    [
+     "JD điều dưỡng",
+     3
+    ],
+    [
+     "JD công nhân xưởng",
+     3
+    ],
+    [
+     "JD part-time cho quán",
+     3
+    ],
+    [
+     "job requirements cho ứng viên",
+     3
+    ]
+   ],
+   "negative": [
+    "viết CV xin việc",
+    "soạn thư mời phỏng vấn",
+    "viết nhận xét nhân viên",
+    "lập bảng chia ca cửa hàng",
+    "soạn hợp đồng lao động",
+    "soạn caption Facebook dẫn link tuyển dụng"
+   ],
+   "devAdditions": {
+    "aliases": [
+     [
+      "mô tả vị trí tuyển",
+      3
+     ],
+     [
+      "viết rõ việc ứng viên",
+      3
+     ],
+     [
+      "đầu việc vị trí tuyển",
+      3
+     ],
+     [
+      "nhiệm vụ vị trí mới",
+      3
+     ],
+     [
+      "yêu cầu khi vào làm",
+      2
+     ],
+     [
+      "tiêu chí ứng viên",
+      2
+     ],
+     [
+      "công việc một ngày",
+      1
+     ]
+    ],
+    "negative": []
+   }
+  },
+  "performance_review": {
+   "aliases": [
+    [
+     "đánh giá hiệu suất nhân viên",
+     3
+    ],
+    [
+     "nhận xét cuối năm nhân viên",
+     3
+    ],
+    [
+     "viết đánh giá nhân viên",
+     3
+    ],
+    [
+     "phiếu đánh giá nhân viên",
+     3
+    ],
+    [
+     "bản nhận xét công tác",
+     2
+    ],
+    [
+     "bản tự đánh giá nhân viên",
+     3
+    ],
+    [
+     "nhận xét kết quả làm việc",
+     3
+    ],
+    [
+     "đánh giá sau thử việc",
+     3
+    ],
+    [
+     "nhận xét để xét tăng lương",
+     3
+    ],
+    [
+     "đánh giá trước kỳ tăng lương",
+     3
+    ],
+    [
+     "nhận xét nhân viên cuối tháng",
+     3
+    ],
+    [
+     "đánh giá nhân viên giữa năm",
+     3
+    ],
+    [
+     "đánh giá nhân viên cuối quý",
+     3
+    ],
+    [
+     "nhận xét nhân viên bán hàng",
+     3
+    ],
+    [
+     "đánh giá cô thu ngân",
+     2
+    ],
+    [
+     "nhận xét bạn phụ quán",
+     2
+    ],
+    [
+     "đánh giá công nhân chuyền may",
+     3
+    ],
+    [
+     "nhận xét tay nghề thợ mới",
+     2
+    ],
+    [
+     "đánh giá nhân viên trực quầy",
+     3
+    ],
+    [
+     "nhận xét điều dưỡng cuối kỳ",
+     3
+    ],
+    [
+     "đánh giá lễ tân phòng khám",
+     3
+    ],
+    [
+     "nhận xét giáo viên cuối năm",
+     3
+    ],
+    [
+     "đánh giá cô nuôi ở trường",
+     2
+    ],
+    [
+     "nhận xét kế toán sau thử việc",
+     3
+    ],
+    [
+     "đánh giá tổ trưởng sản xuất",
+     3
+    ],
+    [
+     "nhận xét người làm ở trại",
+     2
+    ],
+    [
+     "góp ý cụ thể cho nhân viên",
+     2
+    ],
+    [
+     "ghi điểm mạnh của nhân viên",
+     2
+    ],
+    [
+     "ghi điểm nhân viên cần sửa",
+     2
+    ],
+    [
+     "viết nhận xét cho cấp dưới",
+     3
+    ],
+    [
+     "soạn lời góp ý cuối kỳ",
+     2
+    ],
+    [
+     "nhận xét mức hoàn thành việc",
+     3
+    ],
+    [
+     "xếp loại nhân viên cuối năm",
+     3
+    ],
+    [
+     "nhận xét nhân viên có tiến bộ",
+     3
+    ],
+    [
+     "nhận xét cuối thử việc",
+     3
+    ],
+    [
+     "nhận xét nhân viên quý",
+     3
+    ],
+    [
+     "góp ý dựa trên KPI",
+     3
+    ],
+    [
+     "nhận xét bạn thử việc",
+     3
+    ],
+    [
+     "điểm mạnh và điểm yếu",
+     1
+    ],
+    [
+     "dẫn chứng hiệu suất",
+     3
+    ],
+    [
+     "mục tiêu cải thiện quý",
+     2
+    ],
+    [
+     "nhận xét sau thử việc",
+     3
+    ]
+   ],
+   "aliasesEn": [
+    [
+     "employee performance review",
+     3
+    ],
+    [
+     "staff appraisal comments",
+     3
+    ],
+    [
+     "annual employee review",
+     3
+    ],
+    [
+     "probation review comments",
+     3
+    ],
+    [
+     "employee self assessment",
+     3
+    ],
+    [
+     "performance review template",
+     3
+    ],
+    [
+     "year end staff review",
+     3
+    ],
+    [
+     "midyear staff review",
+     3
+    ],
+    [
+     "review nhân viên cuối quý",
+     3
+    ],
+    [
+     "feedback cho nhân viên thử việc",
+     3
+    ],
+    [
+     "review KPI từng nhân viên",
+     3
+    ],
+    [
+     "mẫu performance review",
+     3
+    ]
+   ],
+   "negative": [
+    "soạn mô tả công việc",
+    "viết tin tuyển nhân viên",
+    "xếp ca cho nhân viên",
+    "làm bảng chấm công",
+    "phân tích doanh số cả đội",
+    "viết email nhắc nhân viên",
+    "soạn đề kiểm tra tay nghề",
+    "chấm điểm bài kiểm tra"
+   ],
+   "devAdditions": {
+    "aliases": [
+     [
+      "nhận xét cuối thử việc",
+      3
+     ],
+     [
+      "nhận xét nhân viên quý",
+      3
+     ],
+     [
+      "góp ý dựa trên KPI",
+      3
+     ],
+     [
+      "nhận xét bạn thử việc",
+      3
+     ],
+     [
+      "điểm mạnh và điểm yếu",
+      1
+     ],
+     [
+      "dẫn chứng hiệu suất",
+      3
+     ],
+     [
+      "mục tiêu cải thiện quý",
+      2
+     ],
+     [
+      "nhận xét sau thử việc",
+      3
+     ]
+    ],
+    "negative": []
+   }
+  },
+  "short_message": {
+   "aliases": [
+    [
+     "soạn tin nhắn ngắn",
+     3
+    ],
+    [
+     "viết tin nhắn cho khách",
+     3
+    ],
+    [
+     "mẫu tin nhắn Zalo",
+     3
+    ],
+    [
+     "lời nhắn qua điện thoại",
+     3
+    ],
+    [
+     "viết thư điện tử vài dòng",
+     2
+    ],
+    [
+     "soạn tin nhắn nhắc hẹn",
+     3
+    ],
+    [
+     "mẫu tin nhắn nhắc nợ",
+     3
+    ],
+    [
+     "viết tin nhắc lấy hàng",
+     3
+    ],
+    [
+     "soạn lời nhắn chốt đơn",
+     3
+    ],
+    [
+     "mẫu tin xác nhận đơn hàng",
+     3
+    ],
+    [
+     "viết tin nhắn đổi lịch",
+     3
+    ],
+    [
+     "mẫu tin nhắn hẹn khám",
+     3
+    ],
+    [
+     "soạn tin nhắc lịch tái khám",
+     3
+    ],
+    [
+     "viết tin nhắn báo nghỉ học",
+     3
+    ],
+    [
+     "viết lời nhắn cho phụ huynh",
+     3
+    ],
+    [
+     "soạn tin dặn bé mang vở",
+     2
+    ],
+    [
+     "mẫu tin báo đổi ca",
+     3
+    ],
+    [
+     "viết tin nhắn xin đổi ca",
+     3
+    ],
+    [
+     "soạn lời nhắn xin nghỉ",
+     3
+    ],
+    [
+     "viết lời nhắn báo tới trễ",
+     3
+    ],
+    [
+     "soạn tin nhắn báo đến muộn",
+     3
+    ],
+    [
+     "soạn tin nhắn báo hàng về",
+     3
+    ],
+    [
+     "viết tin nhắn hỏi tiền hàng",
+     3
+    ],
+    [
+     "mẫu tin xin lỗi khách",
+     3
+    ],
+    [
+     "tin nhắn cảm ơn khách",
+     3
+    ],
+    [
+     "soạn tin hẹn giờ giao rau",
+     3
+    ],
+    [
+     "lời nhắn dời buổi họp",
+     3
+    ],
+    [
+     "soạn tin Zalo nhắc đóng tiền",
+     3
+    ],
+    [
+     "soạn tin báo đã nhận cọc",
+     3
+    ],
+    [
+     "viết vài dòng nhờ trực thay",
+     2
+    ],
+    [
+     "mẫu tin báo hết hàng",
+     3
+    ],
+    [
+     "soạn lời nhắn trả lời khách",
+     3
+    ],
+    [
+     "mẫu tin nhắn nhắc đóng học phí",
+     3
+    ],
+    [
+     "soạn tin báo xe giao cám",
+     3
+    ],
+    [
+     "hai dòng báo nhanh",
+     3
+    ],
+    [
+     "lời nhắn nhóm Zalo",
+     3
+    ],
+    [
+     "tin đổi điểm đón",
+     3
+    ],
+    [
+     "soạn lời nhắn ngắn",
+     3
+    ],
+    [
+     "mẫu nhắc qua Zalo",
+     3
+    ],
+    [
+     "tin báo đổi chỗ",
+     2
+    ],
+    [
+     "tin nhắc phụ huynh",
+     2
+    ],
+    [
+     "SMS",
+     2
+    ]
+   ],
+   "aliasesEn": [
+    [
+     "mẫu SMS nhắc hẹn",
+     3
+    ],
+    [
+     "soạn SMS xác nhận đơn",
+     3
+    ],
+    [
+     "viết SMS nhắc thanh toán",
+     3
+    ],
+    [
+     "short text message",
+     3
+    ],
+    [
+     "appointment reminder text",
+     3
+    ],
+    [
+     "payment reminder SMS",
+     3
+    ],
+    [
+     "order confirmation SMS",
+     3
+    ],
+    [
+     "short email reply",
+     3
+    ],
+    [
+     "viết email thật ngắn",
+     3
+    ],
+    [
+     "soạn reply Zalo cho khách",
+     3
+    ],
+    [
+     "mẫu inbox trả lời khách",
+     2
+    ],
+    [
+     "viết tin DM xin lỗi",
+     3
+    ]
+   ],
+   "negative": [
+    "viết bài đăng lên trang quán",
+    "soạn nội dung cho trang Facebook",
+    "soạn email chuyên nghiệp",
+    "viết thư mời hợp tác",
+    "rà soát chiến dịch email",
+    "soạn câu hỏi thường gặp",
+    "lập bảng theo dõi đơn",
+    "nhắn khách giùm tôi",
+    "gọi điện nhắc lịch",
+    "hỏi đáp cho khách",
+    "nên bắt đầu kiểu nào"
+   ],
+   "devAdditions": {
+    "aliases": [
+     [
+      "hai dòng báo nhanh",
+      3
+     ],
+     [
+      "lời nhắn nhóm Zalo",
+      3
+     ],
+     [
+      "tin đổi điểm đón",
+      3
+     ],
+     [
+      "soạn lời nhắn ngắn",
+      3
+     ],
+     [
+      "mẫu nhắc qua Zalo",
+      3
+     ],
+     [
+      "tin báo đổi chỗ",
+      2
+     ],
+     [
+      "tin nhắc phụ huynh",
+      2
+     ],
+     [
+      "SMS",
+      2
+     ]
+    ],
+    "negative": [
+     "hỏi đáp cho khách",
+     "nên bắt đầu kiểu nào"
+    ]
+   }
+  },
+  "social_post": {
+   "aliases": [
+    [
+     "soạn bài đăng mạng xã hội",
+     3
+    ],
+    [
+     "nội dung đăng trang quán",
+     3
+    ],
+    [
+     "viết bài giới thiệu món mới",
+     2
+    ],
+    [
+     "soạn bài đăng bán hàng",
+     3
+    ],
+    [
+     "viết bài đăng mở bán",
+     3
+    ],
+    [
+     "soạn bài đăng khai trương",
+     3
+    ],
+    [
+     "soạn bài đăng khoe hàng mới",
+     3
+    ],
+    [
+     "viết bài đăng báo hàng về",
+     3
+    ],
+    [
+     "soạn bài đăng thanh lý",
+     3
+    ],
+    [
+     "viết bài đăng xả kho",
+     3
+    ],
+    [
+     "soạn bài đăng mời ghé tiệm",
+     3
+    ],
+    [
+     "viết bài đăng mừng sinh nhật quán",
+     3
+    ],
+    [
+     "soạn bài đăng bán rau sạch",
+     3
+    ],
+    [
+     "viết bài đăng bán trái vườn",
+     3
+    ],
+    [
+     "soạn bài đăng giới thiệu trại",
+     3
+    ],
+    [
+     "viết bài đăng tuyển thợ may",
+     3
+    ],
+    [
+     "soạn bài đăng tìm người phụ quán",
+     3
+    ],
+    [
+     "viết bài đăng cảm ơn khách",
+     3
+    ],
+    [
+     "soạn bài đăng báo quán nghỉ",
+     3
+    ],
+    [
+     "viết bài đăng báo giờ mở cửa",
+     3
+    ],
+    [
+     "soạn bài đăng tuyển sinh",
+     3
+    ],
+    [
+     "viết bài đăng về hội trường",
+     2
+    ],
+    [
+     "soạn bài đăng tổng kết lớp",
+     3
+    ],
+    [
+     "viết lời đăng ảnh lớp",
+     3
+    ],
+    [
+     "soạn bài đăng lịch khám",
+     3
+    ],
+    [
+     "viết bài đăng giới thiệu bác sĩ",
+     3
+    ],
+    [
+     "soạn bài đăng cho nhóm phụ huynh",
+     3
+    ],
+    [
+     "viết lời đăng ảnh món ăn",
+     3
+    ],
+    [
+     "soạn đôi dòng đăng nhóm cư dân",
+     3
+    ],
+    [
+     "soạn bài đăng tìm đồ thất lạc",
+     3
+    ],
+    [
+     "viết lời đăng ảnh đi chơi",
+     3
+    ],
+    [
+     "soạn bài đăng thông báo giảm giá",
+     3
+    ],
+    [
+     "soạn bài đăng mời đi hội chợ",
+     3
+    ],
+    [
+     "soạn bài đăng lên tường nhà",
+     3
+    ],
+    [
+     "lời đăng nhóm phụ huynh",
+     3
+    ],
+    [
+     "bài kể hoạt động lớp",
+     3
+    ],
+    [
+     "caption cho nhóm lớp",
+     3
+    ],
+    [
+     "nội dung bài đăng nhóm",
+     3
+    ],
+    [
+     "vài dòng kể hoạt động",
+     2
+    ],
+    [
+     "bài chia sẻ cuối tuần",
+     2
+    ]
+   ],
+   "aliasesEn": [
+    [
+     "viết caption Facebook",
+     3
+    ],
+    [
+     "caption bán hàng",
+     3
+    ],
+    [
+     "caption ảnh Instagram",
+     3
+    ],
+    [
+     "soạn post cho fanpage",
+     3
+    ],
+    [
+     "nội dung post khai trương",
+     3
+    ],
+    [
+     "viết status bán hàng",
+     3
+    ],
+    [
+     "soạn status báo nghỉ lễ",
+     3
+    ],
+    [
+     "caption TikTok giới thiệu món",
+     3
+    ],
+    [
+     "viết caption cho reel",
+     3
+    ],
+    [
+     "draft a social media post",
+     3
+    ],
+    [
+     "Facebook post for shop",
+     3
+    ],
+    [
+     "soạn bài cho Zalo OA",
+     3
+    ]
+   ],
+   "negative": [
+    "soạn tin nhắn riêng cho khách",
+    "viết câu trả lời trong hộp thư",
+    "soạn email giới thiệu sản phẩm",
+    "lập kế hoạch quảng bá quán",
+    "rà soát quảng cáo Facebook",
+    "góp ý lời quảng cáo đã viết",
+    "viết nội dung trang web giới thiệu",
+    "đăng bài này hộ tôi",
+    "thiết kế ảnh cho bài đăng"
+   ],
+   "devAdditions": {
+    "aliases": [
+     [
+      "lời đăng nhóm phụ huynh",
+      3
+     ],
+     [
+      "bài kể hoạt động lớp",
+      3
+     ],
+     [
+      "caption cho nhóm lớp",
+      3
+     ],
+     [
+      "nội dung bài đăng nhóm",
+      3
+     ],
+     [
+      "vài dòng kể hoạt động",
+      2
+     ],
+     [
+      "bài chia sẻ cuối tuần",
+      2
+     ]
+    ],
+    "negative": []
+   }
+  },
+  "tracking_table": {
+   "aliases": [
+    [
+     "bảng thu chi",
+     2
+    ],
+    [
+     "bảng ghi tiền vô tiền ra",
+     3
+    ],
+    [
+     "làm bảng theo dõi đơn hàng",
+     3
+    ],
+    [
+     "mẫu bảng ghi đơn",
+     3
+    ],
+    [
+     "bảng theo dõi công nợ",
+     3
+    ],
+    [
+     "làm sổ ghi tiền thiếu",
+     3
+    ],
+    [
+     "bảng ghi ai còn thiếu tiền",
+     3
+    ],
+    [
+     "làm bảng theo dõi việc",
+     3
+    ],
+    [
+     "bảng đánh dấu việc đã xong",
+     3
+    ],
+    [
+     "bảng theo dõi hạn nộp",
+     3
+    ],
+    [
+     "làm bảng quản lý đầu việc",
+     3
+    ],
+    [
+     "bảng ghi việc từng người",
+     2
+    ],
+    [
+     "mẫu bảng theo dõi tiến độ",
+     3
+    ],
+    [
+     "bảng ghi đơn chưa giao",
+     3
+    ],
+    [
+     "sổ ghi khách mua chịu",
+     3
+    ],
+    [
+     "bảng ghi tiền đã thu",
+     3
+    ],
+    [
+     "bảng theo dõi tiền cọc",
+     3
+    ],
+    [
+     "bảng theo dõi hàng trả lại",
+     3
+    ],
+    [
+     "bảng theo dõi nhập xuất kho",
+     3
+    ],
+    [
+     "làm bảng ghi hàng tồn",
+     3
+    ],
+    [
+     "bảng ghi số lượng hàng hư",
+     3
+    ],
+    [
+     "làm sổ theo dõi đặt bánh",
+     3
+    ],
+    [
+     "bảng theo dõi học phí",
+     3
+    ],
+    [
+     "bảng theo dõi bài nộp",
+     3
+    ],
+    [
+     "bảng đánh dấu học sinh vắng",
+     3
+    ],
+    [
+     "mẫu sổ điểm danh lớp",
+     3
+    ],
+    [
+     "bảng theo dõi lịch tái khám",
+     3
+    ],
+    [
+     "bảng ghi thuốc gần hết hạn",
+     3
+    ],
+    [
+     "bảng ghi việc vệ sinh xưởng",
+     2
+    ],
+    [
+     "bảng theo dõi bảo dưỡng máy",
+     3
+    ],
+    [
+     "bảng ghi sản lượng từng ca",
+     3
+    ],
+    [
+     "bảng theo dõi phân bón",
+     3
+    ],
+    [
+     "sổ ghi tiền bán rau",
+     3
+    ],
+    [
+     "bảng theo dõi lứa gà",
+     3
+    ],
+    [
+     "bảng theo dõi giao cám",
+     3
+    ],
+    [
+     "bảng ghi giờ công thợ",
+     3
+    ],
+    [
+     "bảng đã thu còn thiếu",
+     3
+    ],
+    [
+     "bảng tiền theo phòng",
+     3
+    ],
+    [
+     "bảng ghi theo từng bé",
+     3
+    ],
+    [
+     "bảng hẹn trả đồ",
+     3
+    ],
+    [
+     "cột phải đóng",
+     2
+    ],
+    [
+     "cột đã nhận tiền",
+     2
+    ],
+    [
+     "bảng tình trạng từng món",
+     3
+    ],
+    [
+     "bảng ghi ngày nhận",
+     3
+    ],
+    [
+     "bảng đối chiếu cuối tháng",
+     2
+    ]
+   ],
+   "aliasesEn": [
+    [
+     "mẫu file Excel theo dõi đơn",
+     3
+    ],
+    [
+     "bảng Excel ghi công nợ",
+     3
+    ],
+    [
+     "Google Sheet theo dõi việc",
+     3
+    ],
+    [
+     "file tracking đơn hàng",
+     3
+    ],
+    [
+     "order tracking sheet",
+     3
+    ],
+    [
+     "task tracker template",
+     3
+    ],
+    [
+     "inventory tracking sheet",
+     3
+    ],
+    [
+     "payment tracker",
+     3
+    ],
+    [
+     "to-do list dạng bảng",
+     3
+    ],
+    [
+     "bảng checklist việc hằng ngày",
+     2
+    ],
+    [
+     "mẫu attendance sheet",
+     3
+    ],
+    [
+     "mẫu timesheet cho thợ",
+     3
+    ]
+   ],
+   "negative": [
+    "phân tích số liệu bán hàng",
+    "đọc báo cáo công nợ",
+    "lập kế hoạch vận hành quán",
+    "xếp lịch làm cho nhân viên",
+    "viết quy trình bàn giao ca",
+    "soạn tin nhắn đòi nợ",
+    "làm ứng dụng quản lý đơn",
+    "viết mã tự động điền bảng",
+    "ghi biên bản cuộc họp"
+   ],
+   "devAdditions": {
+    "aliases": [
+     [
+      "bảng đã thu còn thiếu",
+      3
+     ],
+     [
+      "bảng tiền theo phòng",
+      3
+     ],
+     [
+      "bảng ghi theo từng bé",
+      3
+     ],
+     [
+      "bảng hẹn trả đồ",
+      3
+     ],
+     [
+      "cột phải đóng",
+      2
+     ],
+     [
+      "cột đã nhận tiền",
+      2
+     ],
+     [
+      "bảng tình trạng từng món",
+      3
+     ],
+     [
+      "bảng ghi ngày nhận",
+      3
+     ],
+     [
+      "bảng đối chiếu cuối tháng",
+      2
+     ]
+    ],
+    "negative": []
+   }
+  },
+  "lesson_or_test": {
+   "aliases": [
+    [
+     "soạn giáo án",
+     3
+    ],
+    [
+     "viết bài giảng",
+     3
+    ],
+    [
+     "làm dàn ý tiết dạy",
+     3
+    ],
+    [
+     "soạn kế hoạch bài dạy",
+     3
+    ],
+    [
+     "soạn đề kiểm tra",
+     3
+    ],
+    [
+     "ra đề thi thử",
+     3
+    ],
+    [
+     "làm đề ôn tập",
+     3
+    ],
+    [
+     "soạn phiếu bài tập",
+     3
+    ],
+    [
+     "soạn câu hỏi trắc nghiệm",
+     3
+    ],
+    [
+     "ra đề tự luận",
+     3
+    ],
+    [
+     "đề kiểm tra có đáp án",
+     3
+    ],
+    [
+     "soạn đề kiểm tra miệng",
+     3
+    ],
+    [
+     "ra đề giữa kỳ",
+     3
+    ],
+    [
+     "soạn bài ôn cuối kỳ",
+     3
+    ],
+    [
+     "làm đề khảo sát đầu năm",
+     3
+    ],
+    [
+     "soạn bài dạy trẻ đếm số",
+     3
+    ],
+    [
+     "giáo án kể chuyện mầm non",
+     3
+    ],
+    [
+     "ra đề toán lớp bốn",
+     3
+    ],
+    [
+     "soạn tiết luyện đọc",
+     3
+    ],
+    [
+     "làm đề luyện nghe",
+     3
+    ],
+    [
+     "soạn bài dạy vỡ lòng",
+     3
+    ],
+    [
+     "làm bài tập phát cho lớp",
+     3
+    ],
+    [
+     "soạn câu hỏi kiểm tra bài cũ",
+     3
+    ],
+    [
+     "soạn bài tập về nhà",
+     3
+    ],
+    [
+     "soạn bài tập phụ đạo",
+     3
+    ],
+    [
+     "bài dạy kèm hoạt động nhóm",
+     3
+    ],
+    [
+     "soạn bài dạy pha cà phê",
+     3
+    ],
+    [
+     "soạn đề kiểm tra thợ mới",
+     3
+    ],
+    [
+     "soạn bài dạy rửa tay",
+     3
+    ],
+    [
+     "làm bài kiểm tra điều dưỡng",
+     3
+    ],
+    [
+     "soạn bài tập huấn trồng rau",
+     3
+    ],
+    [
+     "soạn đề sát hạch tay nghề",
+     3
+    ],
+    [
+     "ra bài tập cho học trò",
+     3
+    ],
+    [
+     "soạn bài dạy an toàn xưởng",
+     3
+    ],
+    [
+     "đề ôn theo lớp",
+     3
+    ],
+    [
+     "đề mười lăm phút",
+     3
+    ],
+    [
+     "đề kèm đáp án",
+     3
+    ],
+    [
+     "đề ôn chính tả",
+     3
+    ],
+    [
+     "soạn buổi học ngắn",
+     3
+    ],
+    [
+     "bài học cho bé",
+     2
+    ],
+    [
+     "buổi luyện đọc hiểu",
+     3
+    ],
+    [
+     "bài tập theo độ tuổi",
+     2
+    ]
+   ],
+   "aliasesEn": [
+    [
+     "lesson plan cho lớp",
+     3
+    ],
+    [
+     "soạn lesson plan mầm non",
+     3
+    ],
+    [
+     "teaching materials for beginners",
+     2
+    ],
+    [
+     "practice test with answers",
+     3
+    ],
+    [
+     "soạn mock test tiếng Anh",
+     3
+    ],
+    [
+     "làm quiz ôn bài",
+     3
+    ],
+    [
+     "soạn quiz cuối tiết",
+     3
+    ],
+    [
+     "worksheet cho học sinh",
+     3
+    ],
+    [
+     "mẫu reading comprehension test",
+     3
+    ],
+    [
+     "soạn final test cho lớp",
+     3
+    ],
+    [
+     "lesson plan template",
+     3
+    ],
+    [
+     "soạn bài tập multiple choice",
+     3
+    ]
+   ],
+   "negative": [
+    "giải hộ bài tập này",
+    "dịch một câu tiếng Anh",
+    "soạn câu hỏi khách hay hỏi",
+    "viết quy trình rửa tay",
+    "nhận xét giáo viên cuối năm",
+    "làm bảng theo dõi điểm",
+    "viết yêu cầu làm ứng dụng học",
+    "soạn tin báo lịch thi"
+   ],
+   "devAdditions": {
+    "aliases": [
+     [
+      "đề ôn theo lớp",
+      3
+     ],
+     [
+      "đề mười lăm phút",
+      3
+     ],
+     [
+      "đề kèm đáp án",
+      3
+     ],
+     [
+      "đề ôn chính tả",
+      3
+     ],
+     [
+      "soạn buổi học ngắn",
+      3
+     ],
+     [
+      "bài học cho bé",
+      2
+     ],
+     [
+      "buổi luyện đọc hiểu",
+      3
+     ],
+     [
+      "bài tập theo độ tuổi",
+      2
+     ]
+    ],
+    "negative": []
+   }
+  },
+  "summary_translation": {
+   "aliases": [
+    [
+     "tóm tắt rồi dịch",
+     3
+    ],
+    [
+     "rút gọn rồi dịch",
+     3
+    ],
+    [
+     "tóm ý rồi dịch",
+     3
+    ],
+    [
+     "dịch bản tóm tắt",
+     2
+    ],
+    [
+     "tóm lại rồi chuyển ngữ",
+     3
+    ],
+    [
+     "dịch phần ý chính thôi",
+     2
+    ],
+    [
+     "tóm đoạn này rồi dịch",
+     3
+    ],
+    [
+     "tóm bài rồi dịch sang Anh",
+     3
+    ],
+    [
+     "rút ý rồi dịch qua Anh",
+     3
+    ],
+    [
+     "tóm gọn rồi dịch ra Việt",
+     3
+    ],
+    [
+     "dịch bài dài thành bản tóm",
+     3
+    ],
+    [
+     "lấy ý chính rồi dịch",
+     3
+    ],
+    [
+     "lọc ý chính rồi dịch",
+     3
+    ],
+    [
+     "dịch tóm lược bài viết",
+     3
+    ],
+    [
+     "tóm tắt bài bằng tiếng Anh",
+     3
+    ],
+    [
+     "tóm tài liệu bằng tiếng Việt",
+     2
+    ],
+    [
+     "tóm lược báo cáo bằng tiếng Anh",
+     3
+    ],
+    [
+     "tóm bài báo sang tiếng Việt",
+     3
+    ],
+    [
+     "tóm nội dung ra tiếng Việt",
+     2
+    ],
+    [
+     "tóm tắt văn bản sang tiếng Pháp",
+     3
+    ],
+    [
+     "tóm tắt truyện bằng tiếng Nhật",
+     3
+    ],
+    [
+     "rút gọn rồi dịch sang Hàn",
+     3
+    ],
+    [
+     "túm ý rồi dịch sang Anh",
+     3
+    ],
+    [
+     "dịch ngắn gọn ý chính bài",
+     2
+    ],
+    [
+     "tóm thông báo trường sang Anh",
+     3
+    ],
+    [
+     "tóm bài đọc sang tiếng Anh",
+     3
+    ],
+    [
+     "tóm tài liệu thuốc sang Việt",
+     3
+    ],
+    [
+     "tóm hướng dẫn máy sang Việt",
+     3
+    ],
+    [
+     "tóm tài liệu nuôi gà sang Việt",
+     3
+    ],
+    [
+     "tóm giới thiệu hàng sang Anh",
+     3
+    ],
+    [
+     "dịch tóm tắt danh mục hàng",
+     2
+    ],
+    [
+     "tóm báo cáo xưởng sang Anh",
+     3
+    ],
+    [
+     "tóm đoạn dài sang tiếng Trung",
+     3
+    ],
+    [
+     "tóm thư dài rồi dịch",
+     3
+    ]
+   ],
+   "aliasesEn": [
+    [
+     "summarize then translate",
+     3
+    ],
+    [
+     "summarise and translate",
+     3
+    ],
+    [
+     "summarize in English",
+     3
+    ],
+    [
+     "summarize into Vietnamese",
+     3
+    ],
+    [
+     "summary in Vietnamese",
+     2
+    ],
+    [
+     "short English summary of this",
+     3
+    ],
+    [
+     "tóm ý thành English summary",
+     3
+    ],
+    [
+     "tóm rồi translate sang Anh",
+     3
+    ],
+    [
+     "summarize bài này sang tiếng Anh",
+     3
+    ],
+    [
+     "translate main points only",
+     2
+    ],
+    [
+     "condense and translate this text",
+     3
+    ],
+    [
+     "Vietnamese summary of English article",
+     3
+    ]
+   ],
+   "negative": [
+    "dịch giùm một câu",
+    "dịch dòng này sang Anh",
+    "dịch nguyên văn cả bài",
+    "dịch từng dòng",
+    "chỉ tóm tắt không cần dịch",
+    "làm biên bản từ ghi chú họp",
+    "phân tích số liệu báo cáo",
+    "viết email mới bằng tiếng Anh",
+    "giải nghĩa từ này"
+   ],
+   "devAdditions": []
+  },
+  "home_proposal": {
+   "aliases": [
+    [
+     "soạn bản đề xuất",
+     2
+    ],
+    [
+     "viết thư xin tài trợ",
+     3
+    ],
+    [
+     "soạn hồ sơ xin tài trợ",
+     3
+    ],
+    [
+     "soạn đề nghị duyệt kinh phí",
+     3
+    ],
+    [
+     "bản đề nghị mua thiết bị",
+     3
+    ],
+    [
+     "viết đề xuất xin ngân sách",
+     3
+    ],
+    [
+     "soạn tờ trình xin tiền",
+     3
+    ],
+    [
+     "soạn tờ trình xin duyệt chi",
+     3
+    ],
+    [
+     "mẫu tờ trình xin mua máy",
+     3
+    ],
+    [
+     "viết lời trình sếp duyệt mua",
+     3
+    ],
+    [
+     "soạn đề xuất cho khách hàng",
+     3
+    ],
+    [
+     "viết đề nghị hợp tác bán hàng",
+     3
+    ],
+    [
+     "soạn bản chào dịch vụ",
+     3
+    ],
+    [
+     "soạn bản chào giá dịch vụ",
+     2
+    ],
+    [
+     "viết đề nghị bên kia góp vốn",
+     3
+    ],
+    [
+     "soạn bản mời góp vốn",
+     3
+    ],
+    [
+     "soạn đề nghị siêu thị nhập hàng",
+     3
+    ],
+    [
+     "viết lời chào mối rau",
+     2
+    ],
+    [
+     "soạn đề nghị quán lấy bánh",
+     3
+    ],
+    [
+     "soạn đề xuất nhận may đồng phục",
+     3
+    ],
+    [
+     "bản đề nghị tài trợ học bổng",
+     3
+    ],
+    [
+     "viết đề xuất xin quỹ lớp",
+     3
+    ],
+    [
+     "tờ trình xin mua quạt lớp",
+     3
+    ],
+    [
+     "soạn đề nghị tài trợ hội trường",
+     3
+    ],
+    [
+     "viết lời xin mạnh thường quân",
+     2
+    ],
+    [
+     "soạn đề xuất mua máy siêu âm",
+     3
+    ],
+    [
+     "tờ trình xin thêm giường bệnh",
+     3
+    ],
+    [
+     "đề nghị hãng tài trợ khám bệnh",
+     3
+    ],
+    [
+     "soạn tờ trình xin thay máy",
+     3
+    ],
+    [
+     "soạn đề nghị duyệt tiền sửa xưởng",
+     3
+    ],
+    [
+     "soạn đề nghị hỗ trợ giống",
+     3
+    ],
+    [
+     "tờ trình xin mua máy bơm",
+     3
+    ],
+    [
+     "bản xin hỗ trợ vốn trồng rau",
+     3
+    ],
+    [
+     "soạn đề xuất hợp tác trồng rau",
+     3
+    ],
+    [
+     "lời ngỏ tài trợ",
+     3
+    ],
+    [
+     "bản xin tài trợ",
+     3
+    ],
+    [
+     "quyền lợi nhà tài trợ",
+     3
+    ],
+    [
+     "ghi nhận bên tài trợ",
+     2
+    ],
+    [
+     "bản chào gói dịch vụ",
+     3
+    ],
+    [
+     "lời chào gói thi công",
+     3
+    ],
+    [
+     "đề nghị khách duyệt",
+     3
+    ],
+    [
+     "lý do nên duyệt",
+     2
+    ],
+    [
+     "chi phí gói đề xuất",
+     2
+    ]
+   ],
+   "aliasesEn": [
+    [
+     "sponsorship proposal",
+     3
+    ],
+    [
+     "business proposal for client",
+     3
+    ],
+    [
+     "service proposal template",
+     3
+    ],
+    [
+     "partnership proposal",
+     3
+    ],
+    [
+     "funding proposal cho trường",
+     3
+    ],
+    [
+     "soạn proposal xin tài trợ",
+     3
+    ],
+    [
+     "proposal chào dịch vụ",
+     3
+    ],
+    [
+     "proposal trình sếp duyệt chi",
+     3
+    ],
+    [
+     "proposal xin mua thiết bị",
+     3
+    ],
+    [
+     "write a sales proposal",
+     3
+    ],
+    [
+     "equipment purchase request",
+     3
+    ],
+    [
+     "mẫu sponsorship letter",
+     3
+    ]
+   ],
+   "negative": [
+    "lập đề cương nghiên cứu",
+    "viết kế hoạch xin làm luận văn",
+    "lên chiến dịch quảng bá",
+    "lập kế hoạch tăng khách",
+    "lên kế hoạch vận hành nội bộ",
+    "tính lại giá bán",
+    "soạn email hẹn gặp đối tác",
+    "xem điều khoản hợp đồng tài trợ",
+    "làm hóa đơn bán hàng",
+    "vay tiền giùm tôi"
+   ],
+   "devAdditions": {
+    "aliases": [
+     [
+      "lời ngỏ tài trợ",
+      3
+     ],
+     [
+      "bản xin tài trợ",
+      3
+     ],
+     [
+      "quyền lợi nhà tài trợ",
+      3
+     ],
+     [
+      "ghi nhận bên tài trợ",
+      2
+     ],
+     [
+      "bản chào gói dịch vụ",
+      3
+     ],
+     [
+      "lời chào gói thi công",
+      3
+     ],
+     [
+      "đề nghị khách duyệt",
+      3
+     ],
+     [
+      "lý do nên duyệt",
+      2
+     ],
+     [
+      "chi phí gói đề xuất",
+      2
+     ]
+    ],
+    "negative": []
+   }
+  },
+  "home_contract_review": {
+   "aliases": [
+    [
+     "rà soát hợp đồng",
+     3
+    ],
+    [
+     "xem giùm bản hợp đồng",
+     3
+    ],
+    [
+     "soi hợp đồng trước khi ký",
+     3
+    ],
+    [
+     "đọc kỹ điều khoản hợp đồng",
+     3
+    ],
+    [
+     "chỉ chỗ bất lợi trong hợp đồng",
+     3
+    ],
+    [
+     "tìm chỗ mập mờ trong hợp đồng",
+     3
+    ],
+    [
+     "góp ý hợp đồng sắp ký",
+     3
+    ],
+    [
+     "xem hợp đồng có gì lấn cấn",
+     3
+    ],
+    [
+     "kiểm tra hợp đồng thuê nhà",
+     3
+    ],
+    [
+     "xem hợp đồng thuê mặt bằng",
+     3
+    ],
+    [
+     "rà điều khoản cọc thuê tiệm",
+     3
+    ],
+    [
+     "xem lại giấy đặt cọc",
+     2
+    ],
+    [
+     "đọc giùm hợp đồng mua bán",
+     3
+    ],
+    [
+     "kiểm tra hợp đồng nhập hàng",
+     3
+    ],
+    [
+     "rà hợp đồng giao rau",
+     3
+    ],
+    [
+     "xem hợp đồng bao tiêu lúa",
+     3
+    ],
+    [
+     "kiểm tra hợp đồng thuê ruộng",
+     3
+    ],
+    [
+     "rà hợp đồng mua giống",
+     3
+    ],
+    [
+     "xem hợp đồng gia công may",
+     3
+    ],
+    [
+     "rà hợp đồng thuê máy xưởng",
+     3
+    ],
+    [
+     "đọc hợp đồng giao hàng",
+     3
+    ],
+    [
+     "xem hợp đồng suất ăn trường",
+     3
+    ],
+    [
+     "rà hợp đồng thuê xe trường",
+     3
+    ],
+    [
+     "kiểm tra hợp đồng mua thuốc",
+     3
+    ],
+    [
+     "xem hợp đồng bảo trì máy khám",
+     3
+    ],
+    [
+     "kiểm tra hợp đồng lao động",
+     3
+    ],
+    [
+     "rà hợp đồng thuê người làm",
+     3
+    ],
+    [
+     "xem lại phụ lục hợp đồng",
+     3
+    ],
+    [
+     "rà điều khoản phạt hợp đồng",
+     3
+    ],
+    [
+     "xem mục hủy hợp đồng",
+     3
+    ],
+    [
+     "kiểm tra hạn trả tiền hợp đồng",
+     3
+    ],
+    [
+     "xem trách nhiệm hai bên ký",
+     2
+    ],
+    [
+     "ghi câu hỏi trước khi ký",
+     2
+    ],
+    [
+     "ráp lại chỗ lệch giữa phụ lục",
+     2
+    ]
+   ],
+   "aliasesEn": [
+    [
+     "contract review",
+     3
+    ],
+    [
+     "review hợp đồng thuê nhà",
+     3
+    ],
+    [
+     "check hợp đồng trước ký",
+     3
+    ],
+    [
+     "review hợp đồng lao động",
+     3
+    ],
+    [
+     "check điều khoản phạt hợp đồng",
+     3
+    ],
+    [
+     "lease agreement review",
+     3
+    ],
+    [
+     "employment contract review",
+     3
+    ],
+    [
+     "supplier contract review",
+     3
+    ],
+    [
+     "spot red flags in contract",
+     3
+    ],
+    [
+     "contract review checklist",
+     3
+    ],
+    [
+     "check contract payment terms",
+     3
+    ],
+    [
+     "questions before signing a contract",
+     3
+    ]
+   ],
+   "negative": [
+    "soạn hợp đồng từ đầu",
+    "rà điều khoản sử dụng trang web",
+    "xem lại chính sách bảo mật",
+    "kiểm tra tuân thủ bảo vệ dữ liệu",
+    "soạn bản chào hợp tác",
+    "viết thư đòi tiền cọc",
+    "dịch nguyên văn hợp đồng",
+    "ký hợp đồng giúp tôi",
+    "nộp đơn kiện thay tôi"
+   ],
+   "devAdditions": []
+  }
+ },
+ "devRefinement": {
+  "note": "One refinement pass written from DEV failures only (split.json dev ids). Entries are also listed per template under devAdditions.",
+  "aliasesAdded": 295,
+  "negativesAdded": 10,
+  "teencodeSeenInDev": {
+   "mik": "mình",
+   "rùi": "rồi",
+   "đc": "được",
+   "dc": "được",
+   "j": "gì",
+   "vs": "với",
+   "ko": "không",
+   "k": "không",
+   "bít": "biết",
+   "nhìu": "nhiều",
+   "m.n": "mọi người",
+   "e": "em",
+   "bn": "bao nhiêu",
+   "ib": "nhắn riêng"
+  }
+ }
+}

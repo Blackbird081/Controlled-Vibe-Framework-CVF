@@ -1,5 +1,5 @@
 // Text Encoding Exception: assertions use the Vietnamese Home specification UI.
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { HomeSpecComposer } from './HomeSpecComposer';
 
@@ -34,7 +34,7 @@ function start(goal = original, language: 'vi' | 'en' = 'vi') {
 }
 
 async function clarify(detail = clarification) {
-    fireEvent.change(await screen.findByLabelText(clarifyLabel), { target: { value: detail } });
+    fireEvent.change(within(await screen.findByRole('form', { name: clarifyLabel })).getAllByRole('textbox')[0], { target: { value: detail } });
     fireEvent.click(screen.getByRole('button', { name: 'Tiếp tục' }));
 }
 
@@ -48,12 +48,53 @@ beforeEach(() => {
 });
 
 describe('Home specification clarification', () => {
+    it('offers emergency contacts before routing a new hazard from an answer', async () => {
+        jev.mockImplementation(async request => request.action === 'choose' ? firstChoice : {});
+        start('Tôi muốn ghi lại lịch kiểm tra thiết bị.');
+        const form = await screen.findByRole('form', { name: clarifyLabel });
+        expect(within(form).getAllByRole('textbox')).toHaveLength(3);
+        fireEvent.change(within(form).getAllByRole('textbox')[0], {
+            target: { value: 'Nước đang chảy lên ổ cắm điện ngay bây giờ.' },
+        });
+        fireEvent.click(within(form).getByRole('button', { name: 'Tiếp tục' }));
+        expect(await screen.findByRole('heading', { name: 'Ưu tiên an toàn ngay' })).toBeTruthy();
+        expect(screen.getAllByRole('link').slice(0, 2).map(link => link.getAttribute('href'))).toEqual(['tel:114', 'tel:115']);
+        expect(screen.getByText('Nước đang chảy lên ổ cắm điện ngay bây giờ')).toBeTruthy();
+        expect(chooseRequests()).toHaveLength(1);
+    });
+
+    it('keeps unrelated answers when correcting a warning and routes the edited description as the same task', async () => {
+        jev.mockImplementation(async request => request.action === 'choose'
+            ? request.goal.startsWith('Tôi muốn ghi') ? firstChoice : secondChoice
+            : {});
+        start('Tôi muốn ghi lại lịch kiểm tra thiết bị.');
+        const form = await screen.findByRole('form', { name: clarifyLabel });
+        const [context, deliverable] = within(form).getAllByRole('textbox');
+        const saved = 'Một bảng gửi cho tôi xem trên máy tính.';
+        fireEvent.change(context, { target: { value: 'Ổ cắm đang bốc khói.' } });
+        fireEvent.change(deliverable, { target: { value: saved } });
+        fireEvent.click(within(form).getByRole('button', { name: 'Tiếp tục' }));
+        fireEvent.click(await screen.findByRole('button', { name: 'Sửa mô tả' }));
+        fireEvent.click(screen.getByText('Sửa thông tin đã nhập'));
+        expect(screen.getByDisplayValue(saved)).toBeTruthy();
+        const correction = screen.getByDisplayValue('Ổ cắm đang bốc khói.');
+        fireEvent.change(correction, { target: { value: '' } });
+        expect(correction.isConnected).toBe(true);
+        fireEvent.change(correction, { target: { value: 'Tổ kiểm tra nội bộ.' } });
+        fireEvent.change(screen.getByLabelText('Bạn muốn tạo gì?'), { target: { value: 'Tạo tài liệu cho đội phụ trách tòa nhà.' } });
+        fireEvent.click(screen.getByRole('button', { name: 'Tiếp tục' }));
+        expect(await screen.findByRole('button', { name: 'Dùng loại kết quả này' })).toBeTruthy();
+        expect(screen.queryByRole('heading', { name: 'Đây là việc mới phải không?' })).toBeNull();
+        expect(chooseRequests()[1].goal).toContain(saved);
+        expect(chooseRequests()[1].goal).not.toContain('bốc khói');
+    });
+
     it('shows first-round candidates beside clarification and permits their confirmation', async () => {
         jev.mockImplementation(async request => request.action === 'choose'
             ? { decision: 'clarify', runId: 'first', candidates: ['documentation'] }
             : request.action === 'fields' ? { missing: [] } : {});
         start();
-        expect(await screen.findByLabelText(clarifyLabel)).toBeTruthy();
+        expect(await screen.findByRole('form', { name: clarifyLabel })).toBeTruthy();
         expect(screen.getByRole('heading', { name: 'Có thể phù hợp' })).toBeTruthy();
         expect(screen.getByRole('button', { name: 'Không mẫu nào phù hợp — tạo bản chung' })).toBeTruthy();
         expect(screen.getByRole('button', { name: 'Mở thư viện mẫu' })).toBeTruthy();
@@ -108,7 +149,7 @@ describe('Home specification clarification', () => {
         if (prior) await clarify();
         expect(await screen.findByRole('heading', { name: 'CVF chưa có mẫu cho việc này' })).toBeTruthy();
         expect(screen.queryByRole('heading', { name: 'Có thể phù hợp' })).toBeNull();
-        expect(screen.getByRole('button', { name: 'Tạo đặc tả chung' })).toBeTruthy();
+        expect(screen.getByRole('button', { name: 'Tạo bản mô tả yêu cầu chung' })).toBeTruthy();
         expect(screen.getByRole('button', { name: 'Mở thư viện mẫu' })).toBeTruthy();
     });
 
@@ -119,7 +160,7 @@ describe('Home specification clarification', () => {
         expect(chooseRequests()).toHaveLength(0);
         fireEvent.change(screen.getByLabelText('Bạn muốn tạo gì?'), { target: { value: original } });
         fireEvent.click(screen.getByRole('button', { name: 'Tiếp tục' }));
-        await screen.findByLabelText(clarifyLabel);
+        await screen.findByRole('form', { name: clarifyLabel });
         fireEvent.click(screen.getByRole('button', { name: 'Tiếp tục' }));
         expect(screen.getByRole('alert').textContent).toBe('Bổ sung câu trả lời trước khi tiếp tục.');
         expect(chooseRequests()).toHaveLength(1);
@@ -133,7 +174,7 @@ describe('Home specification clarification', () => {
             ? { decision: 'preselect', runId: 'quick', templateId } : {});
         if (source === 'keywords') keywords.mockReturnValue({ confidence: 'strong', recommendedTemplateId: templateId });
         start(goal);
-        const spec = await screen.findByRole('button', { name: 'Tạo đặc tả' });
+        const spec = await screen.findByRole('button', { name: 'Tạo bản mô tả yêu cầu' });
         const quick = screen.getByRole('button', { name: 'Làm ngay với trợ lý AI' });
         expect(quick.nextElementSibling).toBe(spec);
         expect(quick.className).toContain('bg-indigo-600');
@@ -148,7 +189,7 @@ describe('Home specification clarification', () => {
             window.removeEventListener('cvf:openAgent', opened);
         }
         fireEvent.click(spec);
-        expect(await screen.findByRole('button', { name: 'Xem lại đặc tả' })).toBeTruthy();
+        expect(await screen.findByRole('button', { name: 'Xem lại' })).toBeTruthy();
     });
 
     it.each([
@@ -157,29 +198,39 @@ describe('Home specification clarification', () => {
         ['H10.5', 'vi', 'gọi thợ sửa ống nước lên ngay căn 302 giùm mình', true],
         ['V1.4', 'vi', 'Máy lạnh ở tiệm bị chảy nước, tôi phải làm sao?', true],
         ['gas', 'en', 'I smell gas next to the stove. What should I do?', true],
-    ] as const)('explains the real-world boundary and offers a draft for %s', async (_case, language, goal, hazard) => {
+    ] as const)('explains the real-world boundary and presents the correct next step for %s', async (_case, language, goal, hazard) => {
         jev.mockResolvedValueOnce(secondChoice);
         start(goal, language);
         const viLanguage = language === 'vi';
         expect(await screen.findByRole('heading', {
-            name: viLanguage ? 'CVF không thực hiện hành động bên ngoài' : 'CVF cannot take actions outside this site',
+            name: hazard ? viLanguage ? 'Ưu tiên an toàn ngay' : 'Get to safety first'
+                : viLanguage ? 'CVF không thực hiện hành động bên ngoài' : 'CVF cannot take actions outside this site',
         })).toBeTruthy();
         const safety = screen.queryByText(viLanguage ? /Hãy rời vùng nguy hiểm/ : /Move away from the danger/);
         expect(Boolean(safety)).toBe(hazard);
         if (safety) expect(safety.textContent).not.toMatch(/\d/);
-        expect(screen.queryByRole('button', { name: /tạo đặc tả chung|create a general specification/i })).toBeNull();
+        expect(screen.queryByRole('button', { name: /tạo bản mô tả yêu cầu chung|create a general specification/i })).toBeNull();
         expect(chooseRequests()).toEqual([]);
 
-        const opened = vi.fn();
-        window.addEventListener('cvf:openAgent', opened, { once: true });
-        try {
-            fireEvent.click(screen.getByRole('button', { name: viLanguage
-                ? 'Soạn tin nhắn hoặc danh sách việc cần làm' : 'Draft a message or checklist' }));
-            expect(opened).toHaveBeenCalledWith(expect.objectContaining({ detail: {
-                draft: expect.stringContaining(goal),
-            } }));
-        } finally {
-            window.removeEventListener('cvf:openAgent', opened);
+        const draftLabel = viLanguage ? 'Lập danh sách việc tự làm' : 'Make a checklist to follow yourself';
+        if (hazard) {
+            expect(screen.getAllByRole('link').slice(0, 2).map(link => link.getAttribute('href'))).toEqual(['tel:114', 'tel:115']);
+            const draftOnlyLabel = viLanguage ? 'Tôi chỉ cần viết mô tả, không nhờ CVF làm việc này' : 'I only want to write a specification for this task';
+            expect(screen.queryByRole('button', { name: draftOnlyLabel })).toBeNull();
+            expect(screen.queryByRole('button', { name: draftLabel })).toBeNull();
+        } else {
+            const opened = vi.fn();
+            window.addEventListener('cvf:openAgent', opened, { once: true });
+            try {
+                const checklist = screen.getByRole('button', { name: draftLabel });
+                fireEvent.click(checklist);
+                expect(checklist.getAttribute('aria-expanded')).toBe('true');
+                expect(screen.getByText(goal)).toBeTruthy();
+                expect(screen.getByRole('list').children).toHaveLength(3);
+                expect(opened).not.toHaveBeenCalled();
+            } finally {
+                window.removeEventListener('cvf:openAgent', opened);
+            }
         }
         fireEvent.click(screen.getByRole('button', { name: viLanguage ? 'Sửa mô tả' : 'Edit your description' }));
         expect((screen.getByLabelText(viLanguage ? 'Bạn muốn tạo gì?' : 'What do you want to create?') as HTMLTextAreaElement).value).toBe(goal);
@@ -246,13 +297,13 @@ describe('Home specification clarification', () => {
         jev.mockImplementation(async request => request.action === 'choose' ? firstChoice : {});
         start(goal);
         await clarify('We open at five on Fridays.');
-        fireEvent.click(await screen.findByRole('button', { name: 'Tạo đặc tả chung' }));
+        fireEvent.click(await screen.findByRole('button', { name: 'Tạo bản mô tả yêu cầu chung' }));
         const result = screen.getByLabelText('Kết quả cần nhận') as HTMLTextAreaElement;
         expect(result.value).toBe(expected);
         expect(Boolean(result.closest('details'))).toBe(known);
         expect((screen.getByLabelText('Mục tiêu') as HTMLTextAreaElement).value).toBe(goal);
         fireEvent.change(result, { target: { value: 'A one-page checklist' } });
-        fireEvent.click(screen.getByRole('button', { name: 'Xem lại đặc tả' }));
+        fireEvent.click(screen.getByRole('button', { name: 'Xem lại' }));
         expect(screen.getByRole('article').textContent).toContain('A one-page checklist');
         expect(screen.getByRole('article').textContent).toContain('We open at five');
     });
@@ -262,16 +313,16 @@ describe('Home specification clarification', () => {
         start();
         await clarify();
         expect(await screen.findByRole('heading', { name: 'CVF chưa có mẫu cho việc này' })).toBeTruthy();
-        expect(screen.queryByLabelText(clarifyLabel)).toBeNull();
+        expect(screen.queryByRole('form', { name: clarifyLabel })).toBeNull();
         expect(chooseRequests()).toHaveLength(2);
         fireEvent.click(screen.getByRole('button', { name: 'Mở thư viện mẫu' }));
         expect(await screen.findByRole('combobox')).toBeTruthy();
-        fireEvent.click(screen.getByRole('button', { name: 'Tạo đặc tả chung' }));
+        fireEvent.click(screen.getByRole('button', { name: 'Tạo bản mô tả yêu cầu chung' }));
         expect((screen.getByLabelText('Mục tiêu') as HTMLTextAreaElement).value).toBe(original);
         expect(screen.getByLabelText('Bối cảnh')).toBeTruthy();
         expect((screen.getByLabelText('Kết quả cần nhận') as HTMLTextAreaElement).value).toContain('Viết quy trình');
         expect(screen.getByLabelText('Giới hạn')).toBeTruthy();
-        fireEvent.click(screen.getByRole('button', { name: 'Xem lại đặc tả' }));
+        fireEvent.click(screen.getByRole('button', { name: 'Xem lại' }));
         expect(screen.getByRole('article').textContent).toContain(original);
         expect(screen.getByRole('article').textContent).toContain(clarification);
         expect(jev.mock.calls.some(([request]) => request.action === 'fields')).toBe(false);

@@ -1,71 +1,77 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, type Page } from '@playwright/test';
 import { seedStorage, login, openSettingsModal } from './utils';
 
-// All tests in this spec use mock mode (NEXT_PUBLIC_CVF_MOCK_AI=1).
-// Badge data comes from static PROVIDER_LANE_EVIDENCE; no live API call needed.
+// Text Encoding Exception: Vietnamese selectors verify the bilingual Settings surface.
+// All tests in this spec use mock mode (NEXT_PUBLIC_CVF_MOCK_AI=1); the Settings
+// modal edits an unsaved local draft, so no provider call is made.
 // Run under: npx playwright test --config playwright.config.mock.ts tests/e2e/provider-lane-ui.spec.ts
-// L-003 closure: provider lane badge rendering and no-parity-language assertions.
-// Alibaba lane evidence was reconciled to EXPERIMENTAL by EAFR-R4 (commit
-// 55d485166): the target model moved to qwen-flash and historical receipts do
-// not transfer, so only DeepSeek currently carries a Certified badge.
+//
+// Product change (commit c9d989a24, account-scoped assistant model selection):
+// Settings no longer renders the per-provider lane evidence badges (Certified /
+// Experimental / "Fresh live proof pending") that L-003 originally asserted, and
+// ProviderSwitcher is not mounted in the app shell. The Settings provider list now
+// states which providers the governed route can run. These tests assert that
+// current behaviour; the badge rendering itself stays covered by the unit test
+// src/components/Settings.test.tsx (ProviderSwitcher). The no-parity-language
+// guard from L-003 is kept.
+const UNSUPPORTED_NOTE = /Chưa hỗ trợ nhà cung cấp này trong quy trình có kiểm soát|Not supported on the governed route/i;
+const DESCRIPTIONS = {
+    alibaba: /Qwen Plus Character, Qwen Flash Character/,
+    openai: /GPT-6 Luna, GPT-6\.1 Terra, GPT-4o mini, GPT-4o/,
+    gemini: /Gemini 4 (và|and) Gemini Flash-Lite/,
+    openrouter: /Nhiều mô hình AI|Multi-model hub/,
+    deepseek: /DeepSeek V4\.1 Flash (và|and) V4 Pro/,
+};
 
 test.beforeEach(async ({ page }) => {
     await seedStorage(page);
 });
 
-test('Settings shows Experimental badge for Alibaba', async ({ page }) => {
+/** The unsupported-route note paragraph that follows a provider's description line, if any. */
+function unsupportedNoteFor(page: Page, description: RegExp) {
+    return page.getByText(description).first().locator('xpath=following-sibling::p').filter({ hasText: UNSUPPORTED_NOTE });
+}
+
+test('Settings offers Alibaba character models on the governed route', async ({ page }) => {
     await login(page);
     await openSettingsModal(page);
 
-    // Alibaba's current evidence-based status is Experimental, not Certified.
-    await expect(
-        page.getByText('Experimental').first()
-    ).toBeVisible({ timeout: 20_000 });
+    await expect(page.getByText(DESCRIPTIONS.alibaba).first()).toBeVisible({ timeout: 20_000 });
+    await expect(unsupportedNoteFor(page, DESCRIPTIONS.alibaba)).toHaveCount(0);
 
-    // Fresh live proof pending note must be present for the Alibaba lane
-    await expect(
-        page.getByText(/Fresh live proof pending/i).first()
-    ).toBeVisible({ timeout: 5_000 });
-
-    // No parity language in provider section
-    const providerSection = page.locator('[class*="provider"], [class*="settings"], main').first();
-    const sectionText = await providerSection.textContent();
-    expect(sectionText).not.toMatch(/fastest|cheapest|best provider|equal quality|parity/i);
+    // Enabling the lane (unsaved draft) exposes exactly the character model catalog.
+    await page.getByText('Alibaba DashScope').first().locator('xpath=ancestor::div[contains(@class,"border-2")][1]')
+        .getByRole('button').first().click();
+    const model = page.locator('#settings-model-alibaba');
+    await expect(model).toBeVisible({ timeout: 5_000 });
+    const offered = await model.locator('option').evaluateAll(options => options.map(o => (o as HTMLOptionElement).value));
+    expect(offered).toEqual(['qwen-plus-character', 'qwen-flash-character']);
 });
 
-test('Settings shows Certified badge for DeepSeek', async ({ page }) => {
+test('Settings marks DeepSeek, Gemini and OpenRouter unsupported on the governed route', async ({ page }) => {
     await login(page);
     await openSettingsModal(page);
 
-    // Only DeepSeek currently carries Certified evidence: exactly one badge.
-    const certifiedBadges = page.getByText('Certified');
-    const count = await certifiedBadges.count();
-    expect(count).toBeGreaterThanOrEqual(1);
-
-    // DeepSeek row visible
-    await expect(
-        page.getByText(/deepseek/i).first()
-    ).toBeVisible({ timeout: 20_000 });
-});
-
-test('ProviderSwitcher shows at least one lane badge', async ({ page }) => {
-    await login(page);
-    await openSettingsModal(page);
-
-    // Open ProviderSwitcher and look for the button that triggers provider switching
-    const switcherBtn = page.locator(
-        'button[aria-label*="provider"], button[title*="provider"], [data-testid="provider-switcher"]'
-    ).first();
-
-    // If a dedicated switcher button exists, click it; otherwise check the header area
-    const switcherCount = await switcherBtn.count();
-    if (switcherCount > 0) {
-        await switcherBtn.click();
+    await expect(page.getByText(/deepseek/i).first()).toBeVisible({ timeout: 20_000 });
+    for (const description of [DESCRIPTIONS.deepseek, DESCRIPTIONS.gemini, DESCRIPTIONS.openrouter]) {
+        await expect(unsupportedNoteFor(page, description)).toHaveCount(1);
     }
+    await expect(unsupportedNoteFor(page, DESCRIPTIONS.openai)).toHaveCount(0);
+});
 
-    // At least one lane status badge must be visible somewhere in the provider surface.
-    const badge = page.getByText(/Certified|Canary Pass|Experimental|Unconfigured/i).first();
-    await expect(badge).toBeVisible({ timeout: 20_000 });
+test('Default provider choice can select only governed-route providers', async ({ page }) => {
+    await login(page);
+    await openSettingsModal(page);
+
+    await page.getByRole('button', { name: /Tùy chọn|Preferences/i }).click();
+    const select = page.locator('select').filter({ has: page.locator('option[value="deepseek"]') }).first();
+    await expect(select).toBeVisible({ timeout: 20_000 });
+    for (const supported of ['openai', 'alibaba']) {
+        await expect(select.locator(`option[value="${supported}"]`)).toBeEnabled();
+    }
+    for (const unsupported of ['deepseek', 'gemini', 'openrouter']) {
+        await expect(select.locator(`option[value="${unsupported}"]`)).toBeDisabled();
+    }
 });
 
 test('Provider section contains no parity or quality comparison language', async ({ page }) => {
@@ -76,8 +82,6 @@ test('Provider section contains no parity or quality comparison language', async
     const fullText = await page.locator('main, [role="main"], body').first().textContent();
     expect(fullText).not.toMatch(/fastest|cheapest|best provider|equal quality|parity/i);
 
-    // Evidence / certification language SHOULD be present
-    await expect(
-        page.getByText(/Certified|canary|evidence|User-paid/i).first()
-    ).toBeVisible({ timeout: 5_000 });
+    // The governed-route status language SHOULD be present on the provider list.
+    await expect(page.getByText(UNSUPPORTED_NOTE).first()).toBeVisible({ timeout: 5_000 });
 });

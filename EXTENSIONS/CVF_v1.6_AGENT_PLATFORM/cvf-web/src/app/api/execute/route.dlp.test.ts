@@ -1,3 +1,4 @@
+// Text Encoding Exception: national ID regressions preserve the Vietnamese request wording.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { mkdtemp, rm } from 'node:fs/promises';
 import os from 'node:os';
@@ -152,6 +153,30 @@ describe('/api/execute DLP integration', () => {
     const auditEvents = await readAuditEvents();
     expect(auditEvents.some(event => event.eventType === 'DLP_REDACTION_APPLIED')).toBe(true);
   });
+  it.each([
+    'CCCD của tôi là 079123456789', 'Số căn cước 079123456789',
+    'CCCD 079123456789', 'CCCD: 0791 2345 6789',
+    'CCCD:\n079 123 456 789', 'CMND\n123 456 789', 'CCCD (0791 2345 6789)',
+    'CCCD của anh Nguyễn Văn Bình là 0791 2345 6789',
+  ])('blocks a labelled national ID across raw and DLP-filtered inputs: %s', async note => {
+    const response = await POST(new Request('http://localhost/api/execute', {
+      method: 'POST',
+      body: JSON.stringify({
+        templateId: 'documentation', templateName: 'Documentation', provider: 'openai',
+        mode: 'governance', intent: 'Draft a store registration procedure.', inputs: { currentNotes: note },
+      }),
+    }) as never);
+    const body = await response.json();
+    expect(response.status).toBe(400);
+    expect(body).toMatchObject({ model: 'blocked', governanceEvidenceReceipt: { decision: 'BLOCK' } });
+    expect(body.details).toContain('Potential sensitive/PII detected: Vietnamese national identity number');
+    const nationalId = note.replace(/^\D+|\D+$/g, '');
+    const responseText = JSON.stringify(body);
+    expect(responseText).not.toContain(nationalId);
+    expect(responseText).not.toContain(nationalId.replace(/\s/g, ''));
+    expect(providerSpy).not.toHaveBeenCalled();
+  });
+
   it('keeps original sensitive intent redacted when validation adds a retry hint', async () => {
     providerSpy.mockImplementation(async (_provider, _key, prompt: string) => ({
       success: true,

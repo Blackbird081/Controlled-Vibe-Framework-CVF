@@ -10,15 +10,16 @@ import {
 const copy = {
     vi: {
         action: 'Nhờ AI làm rõ', pending: 'AI đang làm rõ…',
-        missing_key: 'Cần khóa OpenAI của bạn để dùng nút này. Bạn vẫn có thể tải bản đặc tả.',
-        invalid_key: 'OpenAI từ chối khóa này. Hãy kiểm tra khóa và quyền dùng AI trong Cài đặt. Bạn vẫn có thể tải bản đặc tả.',
-        limit: 'OpenAI đang giới hạn lượt gọi. Hãy kiểm tra hạn mức của khóa hoặc thử lại sau. Bạn vẫn có thể tải bản đặc tả.',
-        billing: 'Lượt làm rõ này được tính vào khóa OpenAI của bạn.',
-        timeout: 'AI mất quá nhiều thời gian. Bạn vẫn có thể tải bản đặc tả.',
-        provider_error: 'Chưa kết nối được với AI. Bạn vẫn có thể tải bản đặc tả.',
-        format_error: 'Chưa dùng được câu trả lời của AI. Bạn vẫn có thể tải bản đặc tả.',
-        outside_scope: 'Yêu cầu này nằm ngoài phần AI làm rõ. Bạn vẫn có thể tải bản đặc tả.',
-        invalid_input: 'Nội dung quá dài hoặc còn thiếu. Bạn vẫn có thể tải bản đặc tả.',
+        missing_key: 'Cần khóa OpenAI của bạn để dùng nút này. Bạn vẫn có thể tải bản mô tả yêu cầu.',
+        invalid_key: 'OpenAI từ chối khóa này. Hãy kiểm tra khóa và quyền dùng AI trong Cài đặt. Bạn vẫn có thể tải bản mô tả yêu cầu.',
+        limit: 'OpenAI đang giới hạn lượt gọi. Hãy kiểm tra hạn mức của khóa hoặc thử lại sau. Bạn vẫn có thể tải bản mô tả yêu cầu.',
+        billing: 'Lượt nhờ AI làm rõ này được tính vào mức sử dụng dịch vụ OpenAI của bạn.',
+        timeout: 'AI mất quá nhiều thời gian. Bạn vẫn có thể tải bản mô tả yêu cầu.',
+        provider_error: 'Dịch vụ AI chưa xử lý được yêu cầu. Bạn vẫn có thể soạn bản mô tả yêu cầu.',
+        connection_unknown: 'Chưa xác định được kết nối hay khóa có vấn đề. Bạn có thể kiểm tra khóa trong Cài đặt hoặc tiếp tục soạn bản mô tả yêu cầu.',
+        format_error: 'Chưa dùng được câu trả lời của AI. Bạn vẫn có thể tải bản mô tả yêu cầu.',
+        outside_scope: 'Yêu cầu này nằm ngoài phần AI làm rõ. Bạn vẫn có thể tải bản mô tả yêu cầu.',
+        invalid_input: 'Nội dung quá dài hoặc còn thiếu. Bạn vẫn có thể tải bản mô tả yêu cầu.',
     },
     en: {
         action: 'Ask AI to clarify', pending: 'AI is clarifying…',
@@ -28,6 +29,7 @@ const copy = {
         billing: 'This clarification is billed to your OpenAI key.',
         timeout: 'AI took too long to respond. You can still download the specification.',
         provider_error: 'Could not connect to AI. You can still download the specification.',
+        connection_unknown: 'The connection or key could not be verified. Check your key in Settings or continue drafting the specification.',
         format_error: 'Could not use the answer from AI. You can still download the specification.',
         outside_scope: 'AI clarification cannot help with this request. You can still download the specification.',
         invalid_input: 'Your text is too long or incomplete. You can still download the specification.',
@@ -72,7 +74,8 @@ export function useHomeSpecClarification(input: HomeClarificationInput, active: 
 
     const message = !key ? labels.missing_key
         : current && current.status !== 'ready' ? labels[current.status] : '';
-    return { clarify, clear, message, missingKey: !key, billing: labels.billing, result: current?.result ?? null,
+    return { clarify, clear, message, missingKey: !key, keyHelp: !key || current?.status === 'invalid_key'
+        || current?.status === 'connection_unknown', billing: labels.billing, result: current?.result ?? null,
         label: labels.action, disabled: !key || current?.status === 'pending' };
 }
 

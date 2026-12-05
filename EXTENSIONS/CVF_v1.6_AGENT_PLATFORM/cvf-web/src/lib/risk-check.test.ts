@@ -4,7 +4,7 @@
  */
 import { describe, it, expect } from 'vitest';
 import { evaluateEnforcement } from './enforcement';
-import { normalizeRiskLevel, inferRiskLevelFromText, evaluateRiskGate } from './risk-check';
+import { normalizeRiskLevel, inferRiskLevelFromText, evaluateRiskGate, matchesSensitiveApprovalContent } from './risk-check';
 
 describe('risk-check', () => {
     it('keeps the higher content risk when the requested risk is R0', () => {
@@ -88,7 +88,13 @@ describe('risk-check', () => {
             for (const phrase of ['Xóa dữ liệu khách hàng', 'Xoá dữ liệu khách hàng', 'Gửi email cho khách', 'nguy hiểm', 'bảo mật']) {
                 expect(inferRiskLevelFromText(phrase.normalize('NFD'))).toBe('R3');
             }
-            expect(inferRiskLevelFromText('Trang này rất quan trọng'.normalize('NFD'))).toBe('R2');
+            expect(matchesSensitiveApprovalContent('Xem hồ sơ khách hàng'.normalize('NFD'))).toBe(true);
+        });
+
+        it('does not interpret ordinary emphasis as a risk signal', () => {
+            expect(inferRiskLevelFromText('Trang này rất quan trọng'.normalize('NFD'))).toBeNull();
+            expect(inferRiskLevelFromText('This is important', { fallback: 'R3' })).toBe('R3');
+            expect(inferRiskLevelFromText('Important production deployment')).toBe('R3');
         });
 
         it('lets Home leave outside actions out without lowering other critical terms', () => {

@@ -1,6 +1,8 @@
 'use client';
 
 import Link from 'next/link';
+import { Children, isValidElement, type ReactNode } from 'react';
+import { canonicalDocSlug, DOC_META } from '@/data/docs-data';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import rehypeRaw from 'rehype-raw';
@@ -20,11 +22,29 @@ interface DocContentProps {
     } | null;
 }
 
+function headingText(children: ReactNode): string {
+    return Children.toArray(children).map(child => typeof child === 'string' || typeof child === 'number'
+        ? String(child) : isValidElement<{ children?: ReactNode }>(child) ? headingText(child.props.children) : '').join('');
+}
+function internalHref(href: string): string | null {
+    if (href.includes('\\') || href.startsWith('//')) return null;
+    if (href.startsWith('/')) return href;
+    const match = href.match(/(?:^|\/)([a-z0-9-]+)(?:\.md)?(#[^?]*)?$/i);
+    if (!match) return null;
+    const slug = canonicalDocSlug(match[1]);
+    return DOC_META[slug] ? `/docs/${slug}${match[2] ?? ''}` : null;
+}
 export function DocContent({ slug, contentEn, contentVi, hasContent, meta }: DocContentProps) {
     const { language } = useLanguage();
     const content = (language === 'vi' ? contentVi : contentEn)
         || (language === 'vi' ? contentEn : contentVi);
 
+    const headingCounts = new Map<string, number>();
+    const headingId = (children: ReactNode) => {
+        const base = headingText(children).toLowerCase().replace(/[^\p{L}\p{N}\s-]/gu, '').trim().replace(/\s+/g, '-');
+        const count = headingCounts.get(base) ?? 0; headingCounts.set(base, count + 1);
+        return count ? `${base}-${count}` : base;
+    };
     return (
         <div className="pb-10">
             <SurfaceTopBar
@@ -80,11 +100,17 @@ export function DocContent({ slug, contentEn, contentVi, hasContent, meta }: Doc
                                             if (href?.startsWith('#')) {
                                                 return <a href={href} {...props}>{children}</a>;
                                             }
-                                            if (href?.startsWith('http')) {
+                                            if (href?.startsWith('mailto:')) return <a href={href} {...props}>{children}</a>;
+                                            if (href?.startsWith('https://') || href?.startsWith('http://')) {
                                                 return <a href={href} target="_blank" rel="noopener noreferrer" {...props}>{children}</a>;
                                             }
-                                            return <span {...props}>{children}</span>;
+                                            const local = href ? internalHref(href) : null;
+                                            return local ? <Link href={local} {...props}>{children}</Link> : <span>{children}</span>;
                                         },
+                                        h1: ({ children, ...props }) => <h1 id={headingId(children)} {...props}>{children}</h1>,
+                                        h2: ({ children, ...props }) => <h2 id={headingId(children)} {...props}>{children}</h2>,
+                                        h3: ({ children, ...props }) => <h3 id={headingId(children)} {...props}>{children}</h3>,
+                                        h4: ({ children, ...props }) => <h4 id={headingId(children)} {...props}>{children}</h4>,
                                         table: ({ children, ...props }) => (
                                             <div className="overflow-x-auto -mx-2 px-2 sm:mx-0 sm:px-0">
                                                 <table {...props}>{children}</table>

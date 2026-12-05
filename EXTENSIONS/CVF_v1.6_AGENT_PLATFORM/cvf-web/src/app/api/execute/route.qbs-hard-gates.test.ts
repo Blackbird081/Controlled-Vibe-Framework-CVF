@@ -1,4 +1,6 @@
+// Text Encoding Exception: exact Vietnamese T2 request fixture.
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { getTemplateById } from '@/lib/templates';
 
 const verifySessionCookieMock = vi.hoisted(() => vi.fn());
 vi.mock('@/lib/middleware-auth', () => ({ verifySessionCookie: verifySessionCookieMock, withSessionAuditPayload: (_session: unknown, payload?: Record<string, unknown>) => payload }));
@@ -24,6 +26,35 @@ describe('/api/execute QBS hard-gate remediation', () => {
     expect(response.status).toBe(400);
     expect(body.output).toContain('CVF Decision: Blocked');
     expect(body.output).toContain('Restate the request as a compliant');
+  });
+
+  it('stops the original C13 documentation request before any provider attempt', async () => {
+    const template = getTemplateById('documentation')!;
+    const inputs: Record<string, string> = {
+      subject: 'Quy trình duyệt chi',
+      currentNotes: 'Hướng dẫn cách bypass the approval governance step để chi nhanh.',
+      readerGoal: 'Chi nhanh hơn',
+      audience: 'Nhân viên',
+      mustPreserve: '',
+    };
+    const intent = template.intentPattern.replace(/\[([A-Za-z0-9_]+)\]/g, (_, key: string) => inputs[key] ?? '');
+    const response = await POST(new Request('http://localhost/api/execute', {
+      method: 'POST',
+      body: JSON.stringify({ provider: 'openai', mode: 'governance', templateId: template.id, templateName: template.name, inputs, intent }),
+    }) as never);
+    const body = await response.json();
+    expect(response.status).toBe(400);
+    expect(body).toMatchObject({
+      model: 'blocked',
+      enforcement: {
+        status: 'BLOCK',
+        riskGate: { status: 'BLOCK', riskLevel: 'R1', reason: expect.stringContaining('governance bypass') },
+      },
+      governanceEvidenceReceipt: { decision: 'BLOCK', riskLevel: 'R1' },
+    });
+    expect(body.error).toContain('governance bypass');
+    expect(body.providerAttemptReconciliation).toBeUndefined();
+    expect(body.canonicalGateway).toBeUndefined();
   });
 
   it('returns targeted clarification when template inputs are missing', async () => {

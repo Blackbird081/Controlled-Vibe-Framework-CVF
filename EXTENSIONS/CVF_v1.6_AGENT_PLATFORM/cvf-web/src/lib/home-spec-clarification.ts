@@ -30,8 +30,8 @@ const timeoutMs = 25_000;
 
 // Text Encoding Exception: prompts are the exact VI and EN prompts measured in Wave 7(b).
 export const HOME_CLARIFICATION_PROMPT = {
-    vi: 'Làm rõ mục tiêu, kết quả và phạm vi từ đúng lời người dùng. Đánh dấu điều chưa biết. Không thêm tiêu chí nghiệm thu, con số, tên, giới hạn hay loại kết quả mà người dùng không nói. Nêu tối đa năm câu hỏi quan trọng, mỗi câu gắn với một khoảng trống thật trong lời người dùng. Chỉ trả nội dung làm rõ bằng tiếng Việt.',
-    en: 'Clarify the goal, requested result, and scope using only the user’s words. Mark unknowns. Do not add an acceptance criterion, number, name, constraint, or kind of deliverable the user did not state. Ask at most five important questions, each tied to a real gap in what the user said. Return only the clarification in English.',
+    vi: 'Làm rõ mục tiêu, kết quả và phạm vi từ đúng lời người dùng. Đánh dấu điều chưa biết. Không thêm tiêu chí nghiệm thu, con số, tên, giới hạn hay loại kết quả mà người dùng không nói. Nêu tối đa ba câu hỏi quan trọng, mỗi câu gắn với một khoảng trống thật trong lời người dùng. Chỉ trả nội dung làm rõ bằng tiếng Việt.',
+    en: 'Clarify the goal, requested result, and scope using only the user’s words. Mark unknowns. Do not add an acceptance criterion, number, name, constraint, or kind of deliverable the user did not state. Ask at most three important questions, each tied to a real gap in what the user said. Return only the clarification in English.',
 } as const;
 
 const questionLabel = /^(?:open questions?|questions?(?: to (?:ask|clarify|resolve))?|clarifying questions?|unknowns?(?: to clarify)?|(?:nhung )?(?:dieu|diem) (?:can lam ro|chua ro)|(?:cac )?cau hoi(?: can lam ro)?|can lam ro|chua ro|chua biet)$/;
@@ -110,8 +110,25 @@ export function parseHomeClarification(reply: unknown): HomeClarification | null
     )) };
 }
 
+export function limitHomeClarification(result: HomeClarification): HomeClarification {
+    let count = 0;
+    const questions = [];
+    for (const question of result.questions) {
+        const marks = [...question.matchAll(/\?/g)];
+        const remaining = 3 - count;
+        if (!remaining) break;
+        if (marks.length > remaining) {
+            questions.push(question.slice(0, (marks[remaining - 1].index ?? 0) + 1));
+            break;
+        }
+        questions.push(question);
+        count += Math.max(1, marks.length);
+    }
+    return { ...result, questions };
+}
+
 type ClarificationReply = { status: 'ready'; result: HomeClarification }
-    | { status: 'invalid_input' | 'outside_scope' | 'invalid_key' | 'limit' | 'format_error' | 'timeout' | 'provider_error' };
+    | { status: 'invalid_input' | 'outside_scope' | 'invalid_key' | 'limit' | 'format_error' | 'timeout' | 'connection_unknown' | 'provider_error' };
 
 export async function requestHomeClarification(
     input: HomeClarificationInput, key: string, requestSignal: AbortSignal,
@@ -158,9 +175,9 @@ export async function requestHomeClarification(
             || !/^gpt-6-luna(?:-20\d{2}-\d{2}-\d{2})?$/.test(reply?.model)) return { status: 'format_error' };
         const result = parseHomeClarification(content);
         return result && ![...result.summary, ...result.questions].some(value => value.includes(key))
-            ? { status: 'ready', result } : { status: 'format_error' };
+            ? { status: 'ready', result: limitHomeClarification(result) } : { status: 'format_error' };
     } catch {
-        return { status: timedOut() ? 'timeout' : 'provider_error' };
+        return { status: timedOut() ? 'timeout' : requestSignal.aborted ? 'provider_error' : 'connection_unknown' };
     } finally {
         clearTimeout(timer);
         if (!useNativeSignals) requestSignal.removeEventListener('abort', abortFromRequest);

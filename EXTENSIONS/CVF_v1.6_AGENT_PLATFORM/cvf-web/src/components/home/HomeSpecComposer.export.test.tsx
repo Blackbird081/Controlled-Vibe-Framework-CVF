@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -48,7 +48,7 @@ async function openTemplate(description = goal, detail = 'Accept weekend orders'
     renderComposer();
     fireEvent.change(screen.getByRole('textbox', { name: 'What do you want to create?' }), { target: { value: description } });
     fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
-    fireEvent.change(await screen.findByRole('textbox', { name: 'What other details should the assistant know?' }), { target: { value: detail } });
+    fireEvent.change(within(await screen.findByRole('form', { name: 'What other details should the assistant know?' })).getAllByRole('textbox')[0], { target: { value: detail } });
     fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
     fireEvent.click(await screen.findByRole('button', { name: 'Use this outcome' }));
     fireEvent.change(await screen.findByRole('textbox', { name: 'Who will use this website?' }), { target: { value: topic } });
@@ -91,6 +91,56 @@ describe('Home specification without a writing provider', () => {
         fixture.request.mockReset();
     });
 
+    it('continues an outside-action request as a text-only specification without losing answers or lowering risk', async () => {
+        const description = 'Đặt lịch tư vấn giúp tôi vào sáng mai.';
+        const answer = 'Kết quả dùng nội bộ cho nhóm điều phối.';
+        const inputKey = `cvf:home-spec-input:v1:${verified.accountScope}`;
+        sessionStorage.setItem(inputKey, JSON.stringify({ goal: description, extra: '', values: { context: answer }, draft: '' }));
+        fixture.request.mockImplementation(async payload => {
+            if (payload.action === 'choose') return { runId: 'draft-only', templateId: 'email_template', decision: 'preselect' };
+            return payload.action === 'fields' ? { missing: [] } : {};
+        });
+        const captured = captureDownloads();
+        renderComposer('vi');
+        fireEvent.click(screen.getByRole('button', { name: 'Tiếp tục' }));
+        expect(screen.getByRole('heading', { name: 'CVF không thực hiện hành động bên ngoài' })).toBeTruthy();
+        expect(fixture.request).not.toHaveBeenCalled();
+
+        fireEvent.click(screen.getByRole('button', { name: 'Tôi chỉ cần viết mô tả, không nhờ CVF làm việc này' }));
+        expect(fixture.request).toHaveBeenCalledWith({ action: 'choose', goal: expect.stringContaining(description) });
+        expect(fixture.request).toHaveBeenCalledWith({ action: 'choose', goal: expect.stringContaining(answer) });
+        fireEvent.click(await screen.findByRole('button', { name: 'Dùng loại kết quả này' }));
+        fireEvent.click(await screen.findByRole('button', { name: 'Xem lại' }));
+        expect(screen.getByRole('article').textContent).toContain(answer);
+        expect(screen.queryByRole('button', { name: 'Làm ngay với trợ lý AI' })).toBeNull();
+        fireEvent.click(screen.getByRole('button', { name: 'Tải tệp tiếng Anh cho trợ lý AI' }));
+        const { text } = await captured.get(0);
+        expect(text).toContain(answer);
+        expect(text).toContain('| Risk Level | R3 |');
+        expect(text).not.toContain('first local preview permitted');
+    });
+
+    it.each([
+        ['app bán vé của mình khách hay bấm nhầm ngày', false],
+        ['Trang đặt lịch bên mình không hiện buổi chiều.', true],
+    ] as const)('keeps the answer when routing a product description: %s', async (description, outside) => {
+        const answer = 'Dùng trên điện thoại tại quầy.';
+        const inputKey = `cvf:home-spec-input:v1:${verified.accountScope}`;
+        sessionStorage.setItem(inputKey, JSON.stringify({ goal: description, extra: '', values: { context: answer }, draft: '' }));
+        fixture.request.mockImplementation(async payload => payload.action === 'choose'
+            ? { decision: 'preselect', templateId: template.id, runId: 'product-topic' }
+            : payload.action === 'fields' ? { missing: [] } : {});
+        renderComposer('vi');
+        fireEvent.click(screen.getByRole('button', { name: 'Tiếp tục' }));
+        if (outside) {
+            fireEvent.click(await screen.findByRole('button', { name: 'Tôi chỉ cần viết mô tả, không nhờ CVF làm việc này' }));
+        }
+        fireEvent.click(await screen.findByRole('button', { name: 'Dùng loại kết quả này' }));
+        fireEvent.click(await screen.findByRole('button', { name: 'Xem lại' }));
+        expect(screen.getByRole('article').textContent).toContain(answer);
+        expect(fixture.request).toHaveBeenCalledWith({ action: 'choose', goal: expect.stringContaining(answer) });
+    });
+
     it.each([
         ...homeSpecTemplates,
         makeHomeGeneralTemplate('en', 'General specification', { goal: 'Goal', deliverable: 'Expected result' }),
@@ -117,6 +167,10 @@ describe('Home specification without a writing provider', () => {
         fireEvent.change(screen.getByRole('textbox', { name: 'Bạn muốn tạo gì?' }), { target: { value: appGoal } });
         fireEvent.click(screen.getByRole('button', { name: 'Tiếp tục' }));
         fireEvent.click(await screen.findByRole('button', { name: 'Dùng loại kết quả này' }));
+        await screen.findByRole('heading', { name: 'Bổ sung thông tin còn thiếu' });
+        while (!screen.queryByRole('textbox', { name: 'Thế nào thì coi là xong?' })) {
+            fireEvent.click(screen.getByRole('button', { name: 'Câu hỏi tiếp theo' }));
+        }
         const criteria = await screen.findByRole('textbox', { name: 'Thế nào thì coi là xong?' });
         const exclusions = screen.getByRole('textbox', { name: 'Bản đầu KHÔNG cần làm gì?' });
         const references = screen.getByRole('textbox', { name: 'Bạn sẽ gửi kèm tệp, mẫu hay đường dẫn nào cho người làm?' });
@@ -129,11 +183,11 @@ describe('Home specification without a writing provider', () => {
             expect(field.getAttribute('required')).toBeNull();
             fireEvent.change(field, { target: { value } });
         }
-        fireEvent.click(screen.getByRole('button', { name: 'Xem lại đặc tả' }));
+        fireEvent.click(screen.getByRole('button', { name: 'Xem lại' }));
         expect(screen.getByRole('heading', { name: 'Đã có' })).toBeTruthy();
         expect(screen.getByRole('heading', { name: 'Người dùng sẽ bổ sung' })).toBeTruthy();
         expect(screen.getByRole('heading', { name: 'Câu hỏi mở' })).toBeTruthy();
-        fireEvent.click(screen.getByRole('button', { name: 'Tải bản đặc tả' }));
+        fireEvent.click(screen.getByRole('button', { name: 'Tải tệp tiếng Anh cho trợ lý AI' }));
         const { text } = await captured.get(0);
         expect(text.split('### Provided')[1].split('### User Will Supply')[0]).toContain(success);
         expect(text.split('### Provided')[1].split('### User Will Supply')[0]).toContain(excluded);
@@ -246,12 +300,14 @@ describe('Home specification without a writing provider', () => {
         renderComposer();
         fireEvent.change(screen.getByRole('textbox', { name: 'What do you want to create?' }), { target: { value: 'Observe migratory owls' } });
         fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
-        fireEvent.change(await screen.findByRole('textbox', { name: 'What other details should the assistant know?' }), { target: { value: 'Record appearances at dawn' } });
+        fireEvent.change(within(await screen.findByRole('form', { name: 'What other details should the assistant know?' })).getAllByRole('textbox')[0], { target: { value: 'Record appearances at dawn' } });
         fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
         fireEvent.click(await screen.findByRole('button', { name: 'Create a general specification' }));
+        fireEvent.click(screen.getByRole('button', { name: 'Next questions' }));
         expect(screen.getByRole('textbox', { name: 'What will tell you the work is done?' })).toBeTruthy();
         expect(screen.getByRole('textbox', { name: 'What should the first version leave out?' })).toBeTruthy();
         expect(screen.getByRole('textbox', { name: 'What files, examples or links will you send to the person doing the work?' })).toBeTruthy();
+        fireEvent.click(screen.getByText('Edit filled-in details'));
         fireEvent.change(screen.getByRole('textbox', { name: 'Context' }), { target: { value: 'North footpath' } });
         fireEvent.click(screen.getByRole('button', { name: 'Review specification' }));
         fixture.request.mockClear();
@@ -285,10 +341,10 @@ describe('Home specification without a writing provider', () => {
         renderComposer('vi');
         fireEvent.change(screen.getByRole('textbox', { name: 'Bạn muốn tạo gì?' }), { target: { value: goal } });
         fireEvent.click(screen.getByRole('button', { name: 'Tiếp tục' }));
-        fireEvent.change(await screen.findByRole('textbox', { name: 'Trợ lý cần biết thêm chi tiết nào?' }), { target: { value: detail } });
+        fireEvent.change(within(await screen.findByRole('form', { name: 'Trợ lý cần biết thêm chi tiết nào?' })).getAllByRole('textbox')[0], { target: { value: detail } });
         fireEvent.click(screen.getByRole('button', { name: 'Tiếp tục' }));
-        fireEvent.click(await screen.findByRole('button', { name: 'Tạo đặc tả chung' }));
-        const deliverable = screen.getByRole<HTMLTextAreaElement>('textbox', { name: 'Kết quả cần nhận' });
+        fireEvent.click(await screen.findByRole('button', { name: 'Tạo bản mô tả yêu cầu chung' }));
+        const deliverable = screen.getByLabelText<HTMLTextAreaElement>('Kết quả cần nhận');
         expect(deliverable.value).toBe(expected);
         expect(Boolean(deliverable.closest('details'))).toBe(Boolean(expected));
     });
@@ -317,11 +373,11 @@ describe('Home specification without a writing provider', () => {
         renderComposer('vi');
         fireEvent.change(screen.getByRole('textbox', { name: 'Bạn muốn tạo gì?' }), { target: { value: appGoal } });
         fireEvent.click(screen.getByRole('button', { name: 'Tiếp tục' }));
-        fireEvent.change(await screen.findByRole('textbox', { name: 'Trợ lý cần biết thêm chi tiết nào?' }), { target: { value: appDetail } });
+        fireEvent.change(within(await screen.findByRole('form', { name: 'Trợ lý cần biết thêm chi tiết nào?' })).getAllByRole('textbox')[0], { target: { value: appDetail } });
         fireEvent.click(screen.getByRole('button', { name: 'Tiếp tục' }));
         fireEvent.click(await screen.findByRole('button', { name: 'Dùng loại kết quả này' }));
-        fireEvent.click(await screen.findByRole('button', { name: 'Xem lại đặc tả' }));
-        fireEvent.click(screen.getByRole('button', { name: 'Tải bản đặc tả' }));
+        fireEvent.click(await screen.findByRole('button', { name: 'Xem lại' }));
+        fireEvent.click(screen.getByRole('button', { name: 'Tải tệp tiếng Anh cho trợ lý AI' }));
         const { text } = await captured.get(0);
         const [coverage, task] = text.split('## ✅ Input Coverage')[1].split('## 🎯 Task');
         expect(coverage.split('### User Will Supply')[0]).toContain(fromUserContext);
@@ -413,7 +469,7 @@ describe('Home specification without a writing provider', () => {
         const { text } = await captured.get(0);
         expect(text).toContain('Confirm the delivery date');
         expect(text).not.toContain(previousContract);
-        expect(text).toContain('| Risk Level | R3 |');
+        expect(text).toContain('| Risk Level | R1 |');
         expect(sessionStorage.getItem(`cvf:home-spec-input:v1:${verified.accountScope}`)).toContain(previousContract);
     });
 });

@@ -26,7 +26,7 @@ describe('a message to one person on Home', () => {
 
         fireEvent.click(screen.getByRole('button', { name: continueLabel }));
         const assistant = await screen.findByRole('button', { name: quickLabel });
-        const spec = screen.getByRole('button', { name: viLanguage ? 'Tạo đặc tả' : 'Create specification' });
+        const spec = screen.getByRole('button', { name: viLanguage ? 'Tạo bản mô tả yêu cầu' : 'Create specification' });
         expect(assistant.className).toContain('bg-indigo-600');
         expect(spec.className).not.toContain('bg-indigo-600');
         expect(jev).not.toHaveBeenCalled();
@@ -40,7 +40,7 @@ describe('a message to one person on Home', () => {
             window.removeEventListener('cvf:openAgent', opened);
         }
         fireEvent.click(spec);
-        expect(screen.getByRole('button', { name: viLanguage ? 'Xem lại đặc tả' : 'Review specification' })).toBeTruthy();
+        expect(screen.getByRole('button', { name: viLanguage ? 'Xem lại' : 'Review specification' })).toBeTruthy();
     });
 
     it('keeps the assistant primary for a personal message after the suggestion service actually failed', async () => {
@@ -68,7 +68,7 @@ describe('a message to one person on Home', () => {
         fireEvent.change(screen.getByRole('textbox'), { target: { value: goal } });
         expect(screen.getByRole('button', { name: 'Continue' }).className).toContain('bg-indigo-600');
         fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
-        expect(await screen.findByRole('heading', { name: 'CVF cannot take actions outside this site' })).toBeTruthy();
+        expect(await screen.findByRole('heading', { name: /CVF cannot take actions outside this site|Get to safety first/ })).toBeTruthy();
         expect(Boolean(screen.queryByText(/^Move away from the danger/))).toBe(hazard);
         expect(jev).not.toHaveBeenCalled();
     });

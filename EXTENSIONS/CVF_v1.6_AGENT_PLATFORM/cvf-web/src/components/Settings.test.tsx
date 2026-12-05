@@ -32,7 +32,7 @@ describe('SettingsPage', () => {
         renderSettingsPage();
 
         await waitFor(() => expect(screen.getByText('⚙️ Cài đặt')).toBeTruthy());
-        const apiInput = screen.getByPlaceholderText(/OpenAI API Key/i);
+        const apiInput = screen.getByPlaceholderText(/OpenAI Khóa API/i);
         fireEvent.change(apiInput, { target: { value: 'abc' } });
 
         // Edits are a draft until "Lưu cài đặt" (operator request 2026-11-16).
@@ -49,7 +49,7 @@ describe('SettingsPage', () => {
         const confirmSpy = vi.spyOn(window, 'confirm').mockReturnValue(false);
         render(<SettingsPage onClose={onClose} />);
         await waitFor(() => expect(screen.getByText('⚙️ Cài đặt')).toBeTruthy());
-        const apiInput = screen.getByPlaceholderText(/OpenAI API Key/i) as HTMLInputElement;
+        const apiInput = screen.getByPlaceholderText(/OpenAI Khóa API/i) as HTMLInputElement;
         fireEvent.change(apiInput, { target: { value: 'draft-key' } });
         expect(apiInput.value).toBe('draft-key');
         const closeButton = screen.getAllByRole('button').find(button => button.querySelector('svg path[d="M6 18L18 6M6 6l12 12"]'))!;
@@ -80,15 +80,15 @@ describe('SettingsPage', () => {
         renderSettingsPage();
         await waitFor(() => expect(screen.getByText('⚙️ Cài đặt')).toBeTruthy());
 
-        fireEvent.click(screen.getByText('🎨 Preferences'));
-        const autoSaveLabel = screen.getByText('Tự động lưu history').closest('label');
+        fireEvent.click(screen.getByText('🎨 Tùy chọn'));
+        const autoSaveLabel = screen.getByText('Tự động lưu lịch sử hoạt động').closest('label');
         const autoSaveButton = autoSaveLabel?.querySelector('button');
         if (autoSaveButton) {
             fireEvent.click(autoSaveButton);
         }
 
-        fireEvent.click(screen.getByText('💾 Data'));
-        fireEvent.click(screen.getByRole('button', { name: /Reset tất cả/i }));
+        fireEvent.click(screen.getByText('💾 Dữ liệu'));
+        fireEvent.click(screen.getByRole('button', { name: /Đặt lại tất cả/i }));
 
         expect(localStorage.getItem('cvf_settings')).toBeNull();
     });
@@ -103,8 +103,8 @@ describe('SettingsPage', () => {
         renderSettingsPage();
         await waitFor(() => expect(screen.getByText('⚙️ Cài đặt')).toBeTruthy());
 
-        expect(screen.getByText('🔗 Integrations')).toBeTruthy();
-        fireEvent.click(screen.getByText('🔗 Integrations'));
+        expect(screen.getByText('🔗 Kết nối')).toBeTruthy();
+        fireEvent.click(screen.getByText('🔗 Kết nối'));
         fireEvent.click(screen.getByRole('button', { name: /Supabase/i }));
 
         fireEvent.change(screen.getByLabelText(/Project URL/i), {
@@ -142,14 +142,14 @@ describe('SettingsPage', () => {
 
         renderSettingsPage();
         await waitFor(() => expect(screen.getByText('⚙️ Cài đặt')).toBeTruthy());
-        fireEvent.click(screen.getByText('💾 Data'));
+        fireEvent.click(screen.getByText('💾 Dữ liệu'));
 
-        fireEvent.click(screen.getByText(/Xuất Settings/i));
+        fireEvent.click(screen.getByText(/Xuất cài đặt/i));
         expect(createObjectURLMock).toHaveBeenCalled();
         expect(clickMock).toHaveBeenCalled();
         expect(revokeObjectURLMock).toHaveBeenCalled();
 
-        const fileInput = screen.getByLabelText(/Nhập Settings/i) as HTMLInputElement;
+        const fileInput = screen.getByLabelText(/Nhập cài đặt/i) as HTMLInputElement;
         const file = new File([JSON.stringify({ preferences: { defaultProvider: 'openai' } })], 'settings.json', {
             type: 'application/json',
         });
@@ -175,7 +175,7 @@ describe('SettingsPage', () => {
         renderSettingsPage();
         await waitFor(() => expect(screen.getByText('⚙️ Cài đặt')).toBeTruthy());
 
-        const apiInput = screen.getByPlaceholderText(/OpenAI API Key/i) as HTMLInputElement;
+        const apiInput = screen.getByPlaceholderText(/OpenAI Khóa API/i) as HTMLInputElement;
         fireEvent.change(apiInput, { target: { value: 'secret' } });
         expect(apiInput.value).toBe('secret');
 
@@ -200,15 +200,15 @@ describe('SettingsPage', () => {
         fireEvent.change(modelSelect, { target: { value: 'gpt-4o' } });
         expect(modelSelect.value).toBe('gpt-4o');
 
-        fireEvent.click(screen.getByText('🎨 Preferences'));
+        fireEvent.click(screen.getByText('🎨 Tùy chọn'));
 
-        const analyticsLabel = screen.getByText('Bật analytics (local-only)').closest('label');
+        const analyticsLabel = screen.getByText('Bật thống kê sử dụng (chỉ trên thiết bị này)').closest('label');
         const analyticsButton = analyticsLabel?.querySelector('button');
         if (analyticsButton) {
             fireEvent.click(analyticsButton);
         }
 
-        const tourLabel = screen.getByText('Hiện welcome tour').closest('label');
+        const tourLabel = screen.getByText('Hiện hướng dẫn làm quen').closest('label');
         const tourButton = tourLabel?.querySelector('button');
         if (tourButton) {
             fireEvent.click(tourButton);
@@ -231,8 +231,8 @@ describe('SettingsPage', () => {
         expect(offered).toEqual(['gpt-6-luna', 'gpt-6.1-terra', 'gpt-4o-mini', 'gpt-4o']);
         expect(offered).not.toContain('o1');
 
-        fireEvent.click(screen.getByText('🎨 Preferences'));
-        const defaultSelect = screen.getByText('Provider mặc định').parentElement!.querySelector('select') as HTMLSelectElement;
+        fireEvent.click(screen.getByText('🎨 Tùy chọn'));
+        const defaultSelect = screen.getByText('Nhà cung cấp AI mặc định').parentElement!.querySelector('select') as HTMLSelectElement;
         expect(defaultSelect.value).toBe('openai');
         expect(screen.queryByRole('alert')).toBeNull();
     });
@@ -265,18 +265,18 @@ describe('SettingsPage', () => {
         localStorage.setItem('cvf_settings', JSON.stringify({ preferences: { defaultProvider: 'anthropic' } }));
         renderSettingsPage();
         await waitFor(() => expect(screen.getByText('⚙️ Cài đặt')).toBeTruthy());
-        fireEvent.click(screen.getByText('🎨 Preferences'));
+        fireEvent.click(screen.getByText('🎨 Tùy chọn'));
 
-        const defaultSelect = screen.getByText('Provider mặc định').parentElement!.querySelector('select') as HTMLSelectElement;
+        const defaultSelect = screen.getByText('Nhà cung cấp AI mặc định').parentElement!.querySelector('select') as HTMLSelectElement;
         const optionFor = (value: string) => Array.from(defaultSelect.options).find(option => option.value === value)!;
         for (const unsupported of ['gemini', 'openrouter', 'deepseek', 'anthropic']) {
             expect(optionFor(unsupported).disabled).toBe(true);
-            expect(optionFor(unsupported).textContent).toContain('Chưa hỗ trợ trên đường kiểm soát / Not supported on the governed route');
+            expect(optionFor(unsupported).textContent).toContain('Chưa hỗ trợ nhà cung cấp này trong quy trình có kiểm soát.');
         }
         for (const supported of ['openai', 'alibaba']) expect(optionFor(supported).disabled).toBe(false);
         // The saved native-lane choice is not crashed on or rewritten; it is explained instead.
         expect(defaultSelect.value).toBe('anthropic');
-        expect(screen.getByRole('alert').textContent).toContain('Chưa hỗ trợ trên đường kiểm soát');
+        expect(screen.getByRole('alert').textContent).toContain('Chưa hỗ trợ nhà cung cấp này trong quy trình có kiểm soát.');
     });
 
     it('migrates saved unsupported providers and a retired OpenAI model to the governed defaults, persisted and idempotent', async () => {
@@ -297,8 +297,8 @@ describe('SettingsPage', () => {
         expect(persisted.providers.openai.selectedModel).toBe('gpt-6-luna');
         // The page and execution use the same governed default.
         expect((screen.getByRole('combobox') as HTMLSelectElement).value).toBe('gpt-6-luna');
-        fireEvent.click(screen.getByText('🎨 Preferences'));
-        const defaultSelect = screen.getByText('Provider mặc định').parentElement!.querySelector('select') as HTMLSelectElement;
+        fireEvent.click(screen.getByText('🎨 Tùy chọn'));
+        const defaultSelect = screen.getByText('Nhà cung cấp AI mặc định').parentElement!.querySelector('select') as HTMLSelectElement;
         expect(defaultSelect.value).toBe('openai');
         expect(screen.queryByRole('alert')).toBeNull();
 
@@ -323,8 +323,8 @@ describe('SettingsPage', () => {
 
         renderSettingsPage();
         await waitFor(() => expect(screen.getByText('⚙️ Cài đặt')).toBeTruthy());
-        fireEvent.click(screen.getByText('💾 Data'));
-        fireEvent.click(screen.getByRole('button', { name: /Reset tất cả/i }));
+        fireEvent.click(screen.getByText('💾 Dữ liệu'));
+        fireEvent.click(screen.getByRole('button', { name: /Đặt lại tất cả/i }));
 
         expect(localStorage.getItem('cvf_settings')).toContain('openai');
         confirmSpy.mockRestore();
@@ -336,9 +336,9 @@ describe('SettingsPage', () => {
 
         renderSettingsPage();
         await waitFor(() => expect(screen.getByText('⚙️ Cài đặt')).toBeTruthy());
-        fireEvent.click(screen.getByText('💾 Data'));
+        fireEvent.click(screen.getByText('💾 Dữ liệu'));
 
-        const fileInput = screen.getByLabelText(/Nhập Settings/i) as HTMLInputElement;
+        const fileInput = screen.getByLabelText(/Nhập cài đặt/i) as HTMLInputElement;
         const file = new File(['bad-json'], 'settings.json', { type: 'application/json' });
 
         class MockFileReader {
@@ -380,7 +380,7 @@ describe('SettingsPage', () => {
         await waitFor(() => expect(screen.getByText('⚙️ Cài đặt')).toBeTruthy());
 
         // Switch to Preferences tab
-        fireEvent.click(screen.getByText('🎨 Preferences'));
+        fireEvent.click(screen.getByText('🎨 Tùy chọn'));
 
         // Find the multi-agent mode select and change to multi
         const allSelects = screen.getAllByRole('combobox') as HTMLSelectElement[];
@@ -441,12 +441,12 @@ describe('default provider transparency note', () => {
     it('shows the Vietnamese note under the default provider select on the Preferences tab', async () => {
         renderSettingsPage();
         await waitFor(() => expect(screen.getByText('⚙️ Cài đặt')).toBeTruthy());
-        fireEvent.click(screen.getByText('🎨 Preferences'));
+        fireEvent.click(screen.getByText('🎨 Tùy chọn'));
         const note = screen.getByTestId('default-provider-note');
         expect(note.textContent).toContain('Lưu cài đặt');
         expect(note.textContent).toContain('trình duyệt này');
-        expect(note.textContent).toContain('thay thế mặc định của máy chủ');
-        expect(screen.getByText('Provider mặc định').parentElement?.contains(note)).toBe(true);
+        expect(note.textContent).toContain('thay cho mặc định của máy chủ');
+        expect(screen.getByText('Nhà cung cấp AI mặc định').parentElement?.contains(note)).toBe(true);
     });
     it('shows the English note when the language is English', async () => {
         mockLanguage.value = 'en';

@@ -2,13 +2,13 @@
   "schemaVersion": "0.2.0",
   "artifact": "CVF_ALIBABA_FREE_QUOTA_MODEL_LEDGER",
   "status": "ACTIVE_REFERENCE",
-  "lastUpdated": "2026-11-11",
-  "sourceReceivedDate": "2026-11-11",
+  "lastUpdated": "2026-12-05",
+  "sourceReceivedDate": "2026-12-05",
   "captureDate": null,
-  "source": "Operator supplied a Default Workspace API-key CSV and three Free Quota screenshots received 2026-11-11. Thirteen visible rows only; capture timestamp unknown. User supplied both together; association to the CSV workspace is inferred, not independently verified.",
+  "source": "Operator supplied Free Quota console screenshots in chat on 2026-12-05. Twenty visible rows; capture timestamp unknown. The operator also rotated the Alibaba API key on 2026-12-05 and stated on 2026-12-05 that the new key and this capture belong to the same workspace as the configured endpoint; this is an operator statement, not independently verified by a live call or console query.",
   "credentialConfiguration": ".cvf/config/alibaba.env.local (ignored; no key value in this ledger)",
   "currentEndpointHost": "ws-pxgeef9hg5vwddtl.ap-southeast-1.maas.aliyuncs.com",
-  "endpointQuotaScope": "Operator supplied new workspace CSV and quota screenshots together. Workspace ID not visible in screenshots; association is inferred and not independently verified.",
+  "endpointQuotaScope": "Operator statement, 2026-12-05: the new API key and this Free Quota capture belong to the workspace of the configured endpoint (ws-pxgeef9hg5vwddtl.ap-southeast-1). Workspace ID is not visible in the screenshots; the statement is not independently verified by a live call or console query.",
   "policy": {
     "timezone": "Asia/Ho_Chi_Minh",
     "selection": "earliest-expiration-first within task-compatible eligible models",
@@ -29,10 +29,10 @@
   ],
   "models": [
     {
-      "modelCode": "qwen-plus-character",
+      "modelCode": "qwen4-max",
       "modelFamily": "text",
       "modelTypeAtCapture": "Large Language Model",
-      "expirationDate": "2027-02-09",
+      "expirationDate": "2027-02-13",
       "freeQuotaRemaining": 1000000,
       "freeQuotaTotal": 1000000,
       "freeQuotaRemainingDisplay": "1M",
@@ -41,22 +41,82 @@
       "quotaUnit": "console-displayed units",
       "statusAtCapture": "Enabled",
       "stopOnExhaustAtCapture": true,
-      "sourceReceivedDate": "2026-11-11"
+      "sourceReceivedDate": "2026-12-05"
+    },
+    {
+      "modelCode": "glm-5.4",
+      "modelFamily": "text",
+      "modelTypeAtCapture": "Large Language Model",
+      "expirationDate": "2027-03-04",
+      "freeQuotaRemaining": 1000000,
+      "freeQuotaTotal": 1000000,
+      "freeQuotaRemainingDisplay": "1M",
+      "freeQuotaTotalDisplay": "1M",
+      "freeQuotaRemainingPrecision": "console-rounded",
+      "quotaUnit": "console-displayed units",
+      "statusAtCapture": "Enabled",
+      "stopOnExhaustAtCapture": true,
+      "sourceReceivedDate": "2026-12-05"
+    },
+    {
+      "modelCode": "decision-model",
+      "modelFamily": "text",
+      "modelTypeAtCapture": "Large Language Model",
+      "expirationDate": "2027-02-23",
+      "freeQuotaRemaining": 1000000,
+      "freeQuotaTotal": 1000000,
+      "freeQuotaRemainingDisplay": "1M",
+      "freeQuotaTotalDisplay": "1M",
+      "freeQuotaRemainingPrecision": "console-rounded",
+      "quotaUnit": "console-displayed units",
+      "statusAtCapture": "Enabled",
+      "stopOnExhaustAtCapture": true,
+      "sourceReceivedDate": "2026-12-05"
+    },
+    {
+      "modelCode": "qwen4-35b-a3b",
+      "modelFamily": "text",
+      "modelTypeAtCapture": "Large Language Model",
+      "expirationDate": "2027-03-04",
+      "freeQuotaRemaining": 1000000,
+      "freeQuotaTotal": 1000000,
+      "freeQuotaRemainingDisplay": "1M",
+      "freeQuotaTotalDisplay": "1M",
+      "freeQuotaRemainingPrecision": "console-rounded",
+      "quotaUnit": "console-displayed units",
+      "statusAtCapture": "Enabled",
+      "stopOnExhaustAtCapture": true,
+      "sourceReceivedDate": "2026-12-05"
+    },
+    {
+      "modelCode": "qwen-plus-character",
+      "modelFamily": "text",
+      "modelTypeAtCapture": "Large Language Model",
+      "expirationDate": "2027-02-09",
+      "freeQuotaRemaining": 926720,
+      "freeQuotaTotal": 1000000,
+      "freeQuotaRemainingDisplay": "926.72K",
+      "freeQuotaTotalDisplay": "1M",
+      "freeQuotaRemainingPrecision": "console-rounded",
+      "quotaUnit": "console-displayed units",
+      "statusAtCapture": "Enabled",
+      "stopOnExhaustAtCapture": true,
+      "sourceReceivedDate": "2026-12-05"
     },
     {
       "modelCode": "qwen-flash-character",
       "modelFamily": "text",
       "modelTypeAtCapture": "Large Language Model",
       "expirationDate": "2027-02-09",
-      "freeQuotaRemaining": 1000000,
+      "freeQuotaRemaining": 987860,
       "freeQuotaTotal": 1000000,
-      "freeQuotaRemainingDisplay": "1M",
+      "freeQuotaRemainingDisplay": "987.86K",
       "freeQuotaTotalDisplay": "1M",
       "freeQuotaRemainingPrecision": "console-rounded",
       "quotaUnit": "console-displayed units",
       "statusAtCapture": "Enabled",
       "stopOnExhaustAtCapture": true,
-      "sourceReceivedDate": "2026-11-11"
+      "sourceReceivedDate": "2026-12-05"
     },
     {
       "modelCode": "qwen-mt-image-2.0",
@@ -71,7 +131,7 @@
       "quotaUnit": "console-displayed units",
       "statusAtCapture": "Enabled",
       "stopOnExhaustAtCapture": true,
-      "sourceReceivedDate": "2026-11-11"
+      "sourceReceivedDate": "2026-12-05"
     },
     {
       "modelCode": "qwen-audio-3.1-asr-flash-message",
@@ -86,7 +146,22 @@
       "quotaUnit": "console-displayed units",
       "statusAtCapture": "Enabled",
       "stopOnExhaustAtCapture": true,
-      "sourceReceivedDate": "2026-11-11"
+      "sourceReceivedDate": "2026-12-05"
+    },
+    {
+      "modelCode": "qwen-audio-3.1-live",
+      "modelFamily": "speech",
+      "modelTypeAtCapture": "Speech Model",
+      "expirationDate": "2027-02-18",
+      "freeQuotaRemaining": 36000,
+      "freeQuotaTotal": 36000,
+      "freeQuotaRemainingDisplay": "36K",
+      "freeQuotaTotalDisplay": "36K",
+      "freeQuotaRemainingPrecision": "console-rounded",
+      "quotaUnit": "console-displayed units",
+      "statusAtCapture": "Enabled",
+      "stopOnExhaustAtCapture": true,
+      "sourceReceivedDate": "2026-12-05"
     },
     {
       "modelCode": "qwen-audio-3.1-tts-plus",
@@ -101,7 +176,7 @@
       "quotaUnit": "console-displayed units",
       "statusAtCapture": "Enabled",
       "stopOnExhaustAtCapture": true,
-      "sourceReceivedDate": "2026-11-11"
+      "sourceReceivedDate": "2026-12-05"
     },
     {
       "modelCode": "qwen-audio-3.1-asr-flash-streaming",
@@ -116,7 +191,22 @@
       "quotaUnit": "console-displayed units",
       "statusAtCapture": "Enabled",
       "stopOnExhaustAtCapture": true,
-      "sourceReceivedDate": "2026-11-11"
+      "sourceReceivedDate": "2026-12-05"
+    },
+    {
+      "modelCode": "qwen-audio-3.1-realtime-flash",
+      "modelFamily": "speech",
+      "modelTypeAtCapture": "Speech Model",
+      "expirationDate": "2027-02-09",
+      "freeQuotaRemaining": 1000000,
+      "freeQuotaTotal": 1000000,
+      "freeQuotaRemainingDisplay": "1M",
+      "freeQuotaTotalDisplay": "1M",
+      "freeQuotaRemainingPrecision": "console-rounded",
+      "quotaUnit": "console-displayed units",
+      "statusAtCapture": "Enabled",
+      "stopOnExhaustAtCapture": true,
+      "sourceReceivedDate": "2026-12-05"
     },
     {
       "modelCode": "qwen-audio-3.1-asr-flash",
@@ -131,7 +221,7 @@
       "quotaUnit": "console-displayed units",
       "statusAtCapture": "Enabled",
       "stopOnExhaustAtCapture": true,
-      "sourceReceivedDate": "2026-11-11"
+      "sourceReceivedDate": "2026-12-05"
     },
     {
       "modelCode": "qwen-audio-3.1-tts-flash",
@@ -146,7 +236,7 @@
       "quotaUnit": "console-displayed units",
       "statusAtCapture": "Enabled",
       "stopOnExhaustAtCapture": true,
-      "sourceReceivedDate": "2026-11-11"
+      "sourceReceivedDate": "2026-12-05"
     },
     {
       "modelCode": "qwen-audio-3.1-asr-flash-filetrans",
@@ -161,7 +251,7 @@
       "quotaUnit": "console-displayed units",
       "statusAtCapture": "Enabled",
       "stopOnExhaustAtCapture": true,
-      "sourceReceivedDate": "2026-11-11"
+      "sourceReceivedDate": "2026-12-05"
     },
     {
       "modelCode": "qwen-audio-3.1-tts-next",
@@ -176,7 +266,7 @@
       "quotaUnit": "console-displayed units",
       "statusAtCapture": "Enabled",
       "stopOnExhaustAtCapture": true,
-      "sourceReceivedDate": "2026-11-11"
+      "sourceReceivedDate": "2026-12-05"
     },
     {
       "modelCode": "qwen3.8-livetranslate-flash-realtime",
@@ -191,7 +281,7 @@
       "quotaUnit": "console-displayed units",
       "statusAtCapture": "Enabled",
       "stopOnExhaustAtCapture": true,
-      "sourceReceivedDate": "2026-11-11"
+      "sourceReceivedDate": "2026-12-05"
     },
     {
       "modelCode": "fun-asr-flash-2026-06-15",
@@ -206,7 +296,22 @@
       "quotaUnit": "console-displayed units",
       "statusAtCapture": "Enabled",
       "stopOnExhaustAtCapture": true,
-      "sourceReceivedDate": "2026-11-11"
+      "sourceReceivedDate": "2026-12-05"
+    },
+    {
+      "modelCode": "qwen-audio-3.1-realtime-plus",
+      "modelFamily": "speech",
+      "modelTypeAtCapture": "Speech Model",
+      "expirationDate": "2027-02-09",
+      "freeQuotaRemaining": 1000000,
+      "freeQuotaTotal": 1000000,
+      "freeQuotaRemainingDisplay": "1M",
+      "freeQuotaTotalDisplay": "1M",
+      "freeQuotaRemainingPrecision": "console-rounded",
+      "quotaUnit": "console-displayed units",
+      "statusAtCapture": "Enabled",
+      "stopOnExhaustAtCapture": true,
+      "sourceReceivedDate": "2026-12-05"
     },
     {
       "modelCode": "qwen3.7-text-embedding",
@@ -221,7 +326,7 @@
       "quotaUnit": "console-displayed units",
       "statusAtCapture": "Enabled",
       "stopOnExhaustAtCapture": true,
-      "sourceReceivedDate": "2026-11-11"
+      "sourceReceivedDate": "2026-12-05"
     }
   ],
   "retiredModelLocks": [
@@ -341,8 +446,9 @@
   "historicalEvidence": "Removed from current lookup; prior revisions remain in Git and dated proof records. Retired IDs are deny-only tombstones, not active candidates.",
   "testPurpose": "Expiry-prioritized free-only testing under existing task, compatibility and effect authority; no model ranking or production-default promotion.",
   "quotaScopeEvidence": {
-    "receivedDate": "2026-11-11",
-    "basis": "Operator supplied Default Workspace key CSV and screenshots together",
+    "receivedDate": "2026-12-05",
+    "basis": "Operator statement on 2026-12-05 that the new key and this Free Quota capture belong to the configured endpoint workspace; screenshots supplied in chat",
+    "operatorStatedSameWorkspace": true,
     "workspaceIdVisibleInScreenshots": false,
     "captureTimestampKnown": false,
     "independentlyQueried": false

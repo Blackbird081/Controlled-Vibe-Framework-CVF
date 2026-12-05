@@ -178,13 +178,13 @@ execution evidence), Governance Expansion Foundation
 truth scoring, pattern detection, feedback ledger). Their short names are CPF,
 EPF, GEF and LPF.
 
-**Version labels.** v4.0.0 is the published release (see the
+**Version labels.** v5.0.0 is the published release (see the
 [CHANGELOG](../../CHANGELOG.md)). Folder names such as `CVF_v1.6_AGENT_PLATFORM` and
 `CVF_v1.1.1_PHASE_GOVERNANCE_PROTOCOL` carry an extension's own version: a
 minor number for a new capability and a patch number for a sub-extension
 ([Versioning Policy](../../docs/VERSIONING.md)). `v3.7-W46T1` is the label of the
 architecture snapshot in the Master Architecture Whitepaper. The repository
-does not state how v4.0.0 maps onto the extension numbers.
+does not state how v5.0.0 maps onto the extension numbers.
 
 ## Forms and skills
 

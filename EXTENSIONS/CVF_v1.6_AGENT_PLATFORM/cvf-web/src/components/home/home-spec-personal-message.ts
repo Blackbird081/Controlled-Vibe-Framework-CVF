@@ -13,6 +13,7 @@ const vietnameseNonPerson = /^(?:tat ca|toan bo|ca (?:nhom|nha|lop)|cac|nhung|mo
 export function isPersonalMessageRequest(description: string): boolean {
     const input = description.trim().normalize('NFC').replace(/\s+/g, ' ');
     const normalized = normalizeRequestText(input);
+    if (/\b(?:hoi dap|cau hoi thuong gap|question(?:s)? and answer(?:s)?|faq|q&a)\b/.test(normalized)) return false;
     const english = input.match(englishCommand)?.[1];
     if (english) {
         const recipient = normalizeRequestText(english);

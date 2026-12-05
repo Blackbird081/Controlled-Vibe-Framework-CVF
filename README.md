@@ -6,7 +6,7 @@
 
 English | [Vietnamese guide (Tieng Viet)](docs/GET_STARTED.md)
 
-[![Version](https://img.shields.io/badge/version-4.0.0-9e6b2b.svg)](https://github.com/Blackbird081/Controlled-Vibe-Framework-CVF/releases/tag/v4.0.0)
+[![Version](https://img.shields.io/badge/version-5.0.0-9e6b2b.svg)](https://github.com/Blackbird081/Controlled-Vibe-Framework-CVF/releases/tag/v5.0.0)
 [![License](https://img.shields.io/badge/license-CC%20BY--NC--ND%204.0-blue.svg)](LICENSE)
 [![CI](https://img.shields.io/badge/CI-governed%20verification%20active-brightgreen.svg)](.github/workflows/cvf-ci.yml)
 
@@ -29,8 +29,9 @@ and for builders who want rules and evidence around agent work.
 
 ## Status
 
-- Latest release: **v4.0.0** (2026-05-16), approved for local use. `main` has
-  newer, unreleased changes. See the [CHANGELOG](CHANGELOG.md).
+- Latest release: **v5.0.0** (2026-12-05), a major release: it removes some
+  v4 features and requires OAuth outside development. Its release gate passed
+  9 of 9 checks. See the [CHANGELOG](CHANGELOG.md).
 - You run CVF yourself with your own provider key. No key is needed to read
   the docs, open the Web app or create a workspace.
 - What CVF does not prove: [known limitations](docs/reference/CVF_KNOWN_LIMITATIONS_REGISTER_2026-04-21.md).

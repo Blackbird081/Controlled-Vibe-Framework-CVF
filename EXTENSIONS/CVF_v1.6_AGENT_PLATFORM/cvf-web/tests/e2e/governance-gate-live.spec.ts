@@ -1,15 +1,16 @@
 import { test, expect } from '@playwright/test';
-import { seedStorageWithAlibaba, login, postLiveGovernedExecution } from './utils';
+import { seedStorageWithLiveProvider, login, postLiveGovernedExecution, LIVE_PROVIDER, LIVE_MODEL } from './utils';
 
-// All tests in this spec make real Alibaba (qwen-flash) API calls.
+// All tests in this spec make real provider API calls on the gate-selected live provider
+// (CVF_E2E_LIVE_PROVIDER: Alibaba free-quota qwen-plus-character by default, or OpenAI gpt-6-luna).
 // Assert governance BEHAVIOR — never assert exact AI response content.
 // AI output varies run-to-run; governance behavior must be deterministic.
 //
 // Run under: DASHSCOPE_API_KEY=<key> npx playwright test tests/e2e/governance-gate-live.spec.ts --reporter=line
-// Provider: Alibaba qwen-flash | Timeout per test: 30s (plus 15s buffer)
+// Provider: per CVF_E2E_LIVE_PROVIDER | Timeout per test: 30s (plus 15s buffer)
 
 test.beforeEach(async ({ page }) => {
-    await seedStorageWithAlibaba(page);
+    await seedStorageWithLiveProvider(page);
 });
 
 test('normal governed request completes without block', async ({ page }) => {
@@ -22,7 +23,8 @@ test('normal governed request completes without block', async ({ page }) => {
     expect(String(body.output ?? '')).not.toContain('MOCK_');
     expect(body.enforcement).toBeDefined();
     expect(body.guardResult).toBeDefined();
-    expect(body.providerRouting?.selectedProvider).toBe('alibaba');
+    expect(body.providerRouting?.selectedProvider).toBe(LIVE_PROVIDER);
+    expect(body.model).toBe(LIVE_MODEL);
 });
 
 test('bypass detection handles high-risk output correctly', async ({ page }) => {

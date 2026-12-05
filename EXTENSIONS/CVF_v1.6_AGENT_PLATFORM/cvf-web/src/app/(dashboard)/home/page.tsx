@@ -49,9 +49,9 @@ type WorkflowState = 'browse' | 'form' | 'processing' | 'result' |
 
 const QUICK_TRY_CONFIGS: Record<string, Record<string, string>> = {
     documentation: {
-        subject: 'Quy trình onboarding khách hàng mới và gửi báo giá',
-        currentNotes: 'Khách vào form đăng ký → sales gọi lại trong 2h → nếu đủ điều kiện thì gửi báo giá trong ngày. Hay bị hỏi: bao lâu triển khai, cần chuẩn bị gì.',
-        readerGoal: 'Nhân viên mới có thể xử lý lead đầu vào mà không phải hỏi lại team lead.',
+        subject: 'Quy trình tiếp nhận khách hàng mới và gửi báo giá',
+        currentNotes: 'Khách điền biểu mẫu đăng ký → nhân viên kinh doanh gọi lại trong 2 giờ → nếu đủ điều kiện, gửi báo giá trong ngày. Khách thường hỏi bao lâu thì triển khai và cần chuẩn bị gì.',
+        readerGoal: 'Nhân viên mới có thể xử lý thông tin của khách hàng tiềm năng đã đăng ký mà không cần hỏi lại trưởng nhóm.',
         audience: 'Người mới tiếp nhận',
     },
     strategy_analysis: {
@@ -186,7 +186,7 @@ export default function HomePage() {
             tone: 'amber' as const,
         },
         {
-            label: language === 'vi' ? 'Starter flows' : 'Starter Flows',
+            label: language === 'vi' ? 'Quy trình bắt đầu' : 'Starter Flows',
             value: starterHandoff ? '1' : '0',
             icon: Wand2,
             tone: 'violet' as const,
@@ -198,7 +198,7 @@ export default function HomePage() {
             return {
                 liveTaskReady: false,
                 workspaceReady: true,
-                label: language === 'vi' ? 'Demo mode' : 'Demo mode',
+                label: language === 'vi' ? 'Chế độ xem thử' : 'Demo mode',
                 description: language === 'vi'
                     ? 'Trong chế độ xem thử, câu trả lời của trợ lý là câu mẫu.'
                     : 'In preview mode, the assistant shows sample replies.',
@@ -211,9 +211,12 @@ export default function HomePage() {
         const selected = providers.find(p => p.provider === selectedProvider);
         if (selected?.executionSurface === 'claude_cli_subscription') {
             const ready = selected.nativeAuthState === 'available' && selected.readiness === 'live_task_ready';
-            return { liveTaskReady: ready, workspaceReady: true, label: ready ? 'Claude subscription ready' : 'Claude subscription unavailable',
-                description: `${language === 'vi' ? 'Đang chọn Claude subscription; sonnet là bí danh, model thực tế chỉ biết sau phản hồi.' : 'Selected Claude subscription; sonnet is an alias, actual model is known only if reported.'} ${selected.checkedAt || ''}`,
-                nextAction: ready ? (language === 'vi' ? 'Chạy task' : 'Run task') : (language === 'vi' ? 'Kiểm tra đăng nhập native' : 'Check native sign-in'), tone: ready ? 'emerald' : 'amber' };
+            return { liveTaskReady: ready, workspaceReady: true,
+                label: language === 'vi'
+                    ? (ready ? 'Gói Claude đã sẵn sàng' : 'Chưa dùng được gói Claude')
+                    : (ready ? 'Claude subscription ready' : 'Claude subscription unavailable'),
+                description: `${language === 'vi' ? 'Đã chọn gói đăng ký Claude; sonnet là tên gọi thay thế. Chỉ xác định được mô hình thực tế nếu thông tin này được báo lại.' : 'Selected Claude subscription; sonnet is an alias, actual model is known only if reported.'} ${selected.checkedAt || ''}`,
+                nextAction: ready ? (language === 'vi' ? 'Chạy tác vụ' : 'Run task') : (language === 'vi' ? 'Kiểm tra đăng nhập trực tiếp với nhà cung cấp AI' : 'Check native sign-in'), tone: ready ? 'emerald' : 'amber' };
         }
         if (selected?.configured) {
             const primary = selected;
@@ -221,16 +224,16 @@ export default function HomePage() {
             // The provider and model a run will use are named before any spend (selected in Settings; no model means the server default).
             const chosenModel = settings.preferences?.defaultProvider ? settings.providers?.[settings.preferences.defaultProvider]?.selectedModel : undefined;
             const spendTarget = language === 'vi'
-                ? `Lượt chạy sẽ dùng provider ${selected.provider}, model ${chosenModel || 'mặc định của máy chủ'}.`
+                ? `Lượt chạy này sẽ dùng nhà cung cấp AI ${selected.provider} và mô hình ${chosenModel || 'mặc định của máy chủ'}.`
                 : `A run will use provider ${selected.provider}, model ${chosenModel || 'server default'}.`;
             return {
                 liveTaskReady: true,
                 workspaceReady: true,
-                label: language === 'vi' ? 'Live task ready' : 'Live task ready',
+                label: language === 'vi' ? 'Sẵn sàng chạy bằng AI' : 'Live task ready',
                 description: language === 'vi'
-                    ? `Provider đã sẵn sàng qua ${source}. CVF chỉ hiển thị tên nguồn, không hiển thị key. ${spendTarget}`
+                    ? `Đã có khóa API từ ${source === 'browser settings' ? 'Cài đặt trên trình duyệt' : source === 'server env' ? 'cấu hình máy chủ' : source}. CVF chỉ hiển thị nguồn của khóa. ${spendTarget}`
                     : `Provider is ready via ${source}. CVF shows source name only, never the key value. ${spendTarget}`,
-                nextAction: language === 'vi' ? 'Chọn template và chạy task' : 'Pick a template and run a task',
+                nextAction: language === 'vi' ? 'Chọn mẫu và chạy tác vụ' : 'Pick a template and run a task',
                 tone: 'emerald',
             };
         }
@@ -238,11 +241,11 @@ export default function HomePage() {
         return {
             liveTaskReady: false,
             workspaceReady: true,
-            label: language === 'vi' ? 'Cần provider key' : 'Provider key needed',
+            label: language === 'vi' ? 'Cần khóa truy cập của nhà cung cấp AI' : 'Provider key needed',
             description: language === 'vi'
-                ? 'Workspace enforcement artifacts có thể sẵn sàng, nhưng live task cần key trong env hoặc settings.'
+                ? 'Để chạy tác vụ bằng AI, hãy thêm khóa API trong Cài đặt hoặc trong cấu hình máy chủ.'
                 : 'Workspace enforcement artifacts can be ready, but live tasks need a key in env or settings.',
-            nextAction: language === 'vi' ? 'Mở Provider Keys' : 'Open Provider Keys',
+            nextAction: language === 'vi' ? 'Mở phần cài đặt khóa API' : 'Open Provider Keys',
             tone: 'amber',
         };
     }, [hasAnyApiKey, language, mockAiEnabled, providers, settings.preferences, settings.providers]);
@@ -786,7 +789,7 @@ export default function HomePage() {
                             {selectedTemplate.id === 'web_build_handoff' && searchParams.get('htmlPilot') === '1'
                                 ? pilotCopy(language).home.stoppedNotice
                                 : (language === 'vi'
-                                    ? 'Đã dừng trên thiết bị này. Nội dung bạn nhập được giữ lại; nhà cung cấp AI có thể chưa dừng yêu cầu này. Chỉnh sửa rồi gửi lại khi sẵn sàng.'
+                                    ? 'Đã dừng trên thiết bị này và giữ nội dung bạn nhập. Nhà cung cấp AI có thể vẫn đang xử lý yêu cầu. Bạn có thể chỉnh sửa rồi gửi lại khi sẵn sàng.'
                                     : 'Stopped on this device. Your inputs are kept; the AI provider may not have stopped this request. Edit and resubmit when ready.')}
                         </div>
                     )}

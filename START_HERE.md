@@ -28,9 +28,10 @@ agent runs.
 
 ## 2. Status today
 
-- The latest published release is v4.0.0, approved for local-first use on
-  2026-05-16. The `main` branch has changed since then, and that approval does
-  not certify the current `main` ([CHANGELOG](CHANGELOG.md#unreleased)).
+- The latest published release is v5.0.0 (2026-12-05), for local-first use.
+  It is a major release: some v4 features are removed and OAuth is required
+  outside development. Read its migration notes and limits in the
+  [CHANGELOG](CHANGELOG.md). Later changes on `main` are not covered by it.
 - **Works today:** a local Web app that turns a plain request into a
   specification, runs governed AI calls and keeps records. A workspace script
   creates a separate project folder with agent rules installed. Checker

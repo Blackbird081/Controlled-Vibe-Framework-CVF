@@ -22,7 +22,7 @@ describe('buildBlockedObservation', () => {
   it('marks overall BLOCKED and success false', () => {
     const observation = buildBlockedObservation({
       provider: 'alibaba',
-      model: 'qwen-flash',
+      model: 'qwen-plus-character',
       keyAliasUsed: 'DASHSCOPE_API_KEY',
       httpStatus: null,
       latencyMs: null,
@@ -35,14 +35,14 @@ describe('buildBlockedObservation', () => {
   it('preserves provider, model, and observedCallCount exactly', () => {
     const observation = buildBlockedObservation({
       provider: 'alibaba',
-      model: 'qwen-flash',
+      model: 'qwen-plus-character',
       keyAliasUsed: 'DASHSCOPE_API_KEY',
       httpStatus: 500,
       latencyMs: 3200,
       observedCallCount: 1,
     });
     expect(observation.provider).toBe('alibaba');
-    expect(observation.model).toBe('qwen-flash');
+    expect(observation.model).toBe('qwen-plus-character');
     expect(observation.observedCallCount).toBe(1);
     expect(observation.httpStatus).toBe(500);
     expect(observation.latencyMs).toBe(3200);
@@ -51,7 +51,7 @@ describe('buildBlockedObservation', () => {
   it('preserves observedCallCount of exactly 0 (not coerced to falsy-missing)', () => {
     const observation = buildBlockedObservation({
       provider: 'alibaba',
-      model: 'qwen-flash',
+      model: 'qwen-plus-character',
       keyAliasUsed: null,
       httpStatus: null,
       latencyMs: null,
@@ -64,7 +64,7 @@ describe('buildBlockedObservation', () => {
   it('preserves observedCallCount of exactly 1 and sets providerRequestObserved true', () => {
     const observation = buildBlockedObservation({
       provider: 'alibaba',
-      model: 'qwen-flash',
+      model: 'qwen-plus-character',
       keyAliasUsed: null,
       httpStatus: null,
       latencyMs: null,
@@ -77,7 +77,7 @@ describe('buildBlockedObservation', () => {
   it('uses the fixed BLOCKED_DIAGNOSTIC stage/class/retryable/userAction/safeMessage', () => {
     const observation = buildBlockedObservation({
       provider: 'alibaba',
-      model: 'qwen-flash',
+      model: 'qwen-plus-character',
       keyAliasUsed: null,
       httpStatus: null,
       latencyMs: null,
@@ -92,14 +92,14 @@ describe('buildBlockedObservation', () => {
 
   it('includes optional httpStatus/latencyMs on the diagnostic sub-object only when non-null', () => {
     const withValues = buildBlockedObservation({
-      provider: 'alibaba', model: 'qwen-flash', keyAliasUsed: null,
+      provider: 'alibaba', model: 'qwen-plus-character', keyAliasUsed: null,
       httpStatus: 503, latencyMs: 4200, observedCallCount: 1,
     });
     expect(withValues.diagnostic?.httpStatus).toBe(503);
     expect(withValues.diagnostic?.latencyMs).toBe(4200);
 
     const withoutValues = buildBlockedObservation({
-      provider: 'alibaba', model: 'qwen-flash', keyAliasUsed: null,
+      provider: 'alibaba', model: 'qwen-plus-character', keyAliasUsed: null,
       httpStatus: null, latencyMs: null, observedCallCount: 0,
     });
     expect(withoutValues.diagnostic).not.toHaveProperty('httpStatus');
@@ -114,7 +114,7 @@ describe('buildBlockedObservation', () => {
     // never receives one as a parameter at all.
     const observation = buildBlockedObservation({
       provider: 'alibaba',
-      model: 'qwen-flash',
+      model: 'qwen-plus-character',
       keyAliasUsed: 'DASHSCOPE_API_KEY',
       httpStatus: 401,
       latencyMs: 100,
@@ -131,7 +131,7 @@ describe('buildBlockedObservation', () => {
 
   it('always sets the four secret-safety flags to false', () => {
     const observation = buildBlockedObservation({
-      provider: 'alibaba', model: 'qwen-flash', keyAliasUsed: null,
+      provider: 'alibaba', model: 'qwen-plus-character', keyAliasUsed: null,
       httpStatus: null, latencyMs: null, observedCallCount: 0,
     });
     expect(observation.rawKeyPersisted).toBe(false);
@@ -156,7 +156,7 @@ describe('projectSot3A3ProviderDiagnostic', () => {
       userAction: 'wait_and_retry',
       safeMessage: 'The provider call exceeded the configured timeout.',
       provider: 'alibaba',
-      model: 'qwen-flash',
+      model: 'qwen-plus-character',
       latencyMs: 60_001,
     });
     expect(JSON.stringify(projected)).not.toContain('marker-must-not-survive');
@@ -170,7 +170,7 @@ describe('projectSot3A3ProviderDiagnostic', () => {
   it('lets buildBlockedObservation persist the canonical projected class', () => {
     const diagnostic = projectSot3A3ProviderDiagnostic({ class: 'network_error' });
     const observation = buildBlockedObservation({
-      provider: 'alibaba', model: 'qwen-flash', keyAliasUsed: null,
+      provider: 'alibaba', model: 'qwen-plus-character', keyAliasUsed: null,
       httpStatus: null, latencyMs: null, observedCallCount: 1, diagnostic,
     });
     expect(observation.diagnostic?.class).toBe('network_error');
@@ -183,7 +183,7 @@ describe('projectSot3A3ProviderDiagnostic', () => {
       safeMessage: 'untrusted provider body must not survive',
     });
     const observation = buildBlockedObservation({
-      provider: 'alibaba', model: 'qwen-flash', keyAliasUsed: 'DASHSCOPE_API_KEY',
+      provider: 'alibaba', model: 'qwen-plus-character', keyAliasUsed: 'DASHSCOPE_API_KEY',
       httpStatus: 403, latencyMs: 17, observedCallCount: 1, diagnostic,
     });
 
@@ -211,7 +211,7 @@ describe('writeObservationAtomic', () => {
 
   it('writes valid JSON readable back with the exact observation shape', async () => {
     const observation = buildBlockedObservation({
-      provider: 'alibaba', model: 'qwen-flash', keyAliasUsed: 'DASHSCOPE_API_KEY',
+      provider: 'alibaba', model: 'qwen-plus-character', keyAliasUsed: 'DASHSCOPE_API_KEY',
       httpStatus: 500, latencyMs: 1000, observedCallCount: 1,
     });
     await writeObservationAtomic(observationPath, observation);
@@ -221,7 +221,7 @@ describe('writeObservationAtomic', () => {
 
   it('leaves no leftover .tmp file after a successful write', async () => {
     const observation = buildBlockedObservation({
-      provider: 'alibaba', model: 'qwen-flash', keyAliasUsed: null,
+      provider: 'alibaba', model: 'qwen-plus-character', keyAliasUsed: null,
       httpStatus: null, latencyMs: null, observedCallCount: 0,
     });
     await writeObservationAtomic(observationPath, observation);
@@ -231,11 +231,11 @@ describe('writeObservationAtomic', () => {
 
   it('replaces an existing observation file atomically (later write wins, no partial content)', async () => {
     const first = buildBlockedObservation({
-      provider: 'alibaba', model: 'qwen-flash', keyAliasUsed: null,
+      provider: 'alibaba', model: 'qwen-plus-character', keyAliasUsed: null,
       httpStatus: null, latencyMs: null, observedCallCount: 0,
     });
     const second = buildBlockedObservation({
-      provider: 'alibaba', model: 'qwen-flash', keyAliasUsed: null,
+      provider: 'alibaba', model: 'qwen-plus-character', keyAliasUsed: null,
       httpStatus: null, latencyMs: null, observedCallCount: 1,
     });
     await writeObservationAtomic(observationPath, first);
@@ -246,7 +246,7 @@ describe('writeObservationAtomic', () => {
 
   it('does not throw when the target directory does not exist (swallows the error rather than masking the original test failure)', async () => {
     const observation = buildBlockedObservation({
-      provider: 'alibaba', model: 'qwen-flash', keyAliasUsed: null,
+      provider: 'alibaba', model: 'qwen-plus-character', keyAliasUsed: null,
       httpStatus: null, latencyMs: null, observedCallCount: 0,
     });
     const missingDirPath = join(tempDir, 'does', 'not', 'exist', 'observation.json');
@@ -287,7 +287,7 @@ describe('runSot3A3FailureBoundary (the exact production executor)', () => {
         },
         observationPath,
         () => ({
-          provider: 'alibaba', model: 'qwen-flash', keyAliasUsed: null,
+          provider: 'alibaba', model: 'qwen-plus-character', keyAliasUsed: null,
           httpStatus: null, latencyMs: null, observedCallCount: 1,
         }),
       ),
@@ -302,7 +302,7 @@ describe('runSot3A3FailureBoundary (the exact production executor)', () => {
         },
         observationPath,
         () => ({
-          provider: 'alibaba', model: 'qwen-flash', keyAliasUsed: 'DASHSCOPE_API_KEY',
+          provider: 'alibaba', model: 'qwen-plus-character', keyAliasUsed: 'DASHSCOPE_API_KEY',
           httpStatus: 200, latencyMs: 1500, observedCallCount: 1,
         }),
       ),
@@ -320,7 +320,7 @@ describe('runSot3A3FailureBoundary (the exact production executor)', () => {
       async () => 'ok',
       observationPath,
       () => ({
-        provider: 'alibaba', model: 'qwen-flash', keyAliasUsed: null,
+        provider: 'alibaba', model: 'qwen-plus-character', keyAliasUsed: null,
         httpStatus: null, latencyMs: null, observedCallCount: 1,
       }),
     );
@@ -333,7 +333,7 @@ describe('runSot3A3FailureBoundary (the exact production executor)', () => {
       async () => ({ some: 'value', n: 42 }),
       observationPath,
       () => ({
-        provider: 'alibaba', model: 'qwen-flash', keyAliasUsed: null,
+        provider: 'alibaba', model: 'qwen-plus-character', keyAliasUsed: null,
         httpStatus: null, latencyMs: null, observedCallCount: 1,
       }),
     );
@@ -350,7 +350,7 @@ describe('runSot3A3FailureBoundary (the exact production executor)', () => {
         },
         observationPath,
         () => ({
-          provider: 'alibaba', model: 'qwen-flash', keyAliasUsed: null,
+          provider: 'alibaba', model: 'qwen-plus-character', keyAliasUsed: null,
           httpStatus: null, latencyMs: null, observedCallCount,
         }),
       ),
@@ -368,7 +368,7 @@ describe('runSot3A3FailureBoundary (the exact production executor)', () => {
         },
         undefined,
         () => ({
-          provider: 'alibaba', model: 'qwen-flash', keyAliasUsed: null,
+          provider: 'alibaba', model: 'qwen-plus-character', keyAliasUsed: null,
           httpStatus: null, latencyMs: null, observedCallCount: 0,
         }),
       ),
@@ -386,7 +386,7 @@ describe('runSot3A3FailureBoundary (the exact production executor)', () => {
         () => {
           paramsCallCount += 1;
           return {
-            provider: 'alibaba', model: 'qwen-flash', keyAliasUsed: null,
+            provider: 'alibaba', model: 'qwen-plus-character', keyAliasUsed: null,
             httpStatus: null, latencyMs: null, observedCallCount: 0,
           };
         },

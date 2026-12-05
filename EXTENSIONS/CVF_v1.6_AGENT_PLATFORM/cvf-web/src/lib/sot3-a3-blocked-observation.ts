@@ -119,7 +119,7 @@ export function projectSot3A3ProviderDiagnostic(candidate: unknown): Sot3Blocked
     stage: 'provider',
     class: value.class as ExecutionDiagnosticClass,
     provider: 'alibaba',
-    model: 'qwen-flash',
+    model: 'qwen-plus-character',
     ...(httpStatus !== undefined ? { httpStatus } : {}),
     ...(latencyMs !== undefined ? { latencyMs } : {}),
   });
@@ -130,7 +130,7 @@ export function projectSot3A3ProviderDiagnostic(candidate: unknown): Sot3Blocked
     userAction: canonical.userAction,
     safeMessage: canonical.safeMessage,
     provider: 'alibaba',
-    model: 'qwen-flash',
+    model: 'qwen-plus-character',
     ...(canonical.httpStatus !== undefined ? { httpStatus: canonical.httpStatus } : {}),
     ...(canonical.latencyMs !== undefined ? { latencyMs: canonical.latencyMs } : {}),
   };

@@ -99,7 +99,7 @@ export function HomeBrowseExperience(props: HomeBrowseExperienceProps) {
             <SurfaceTopBar
                 title={language === 'vi' ? 'Kết quả cần tạo' : 'Outcomes'}
                 subtitle={language === 'vi'
-                    ? 'Chọn kết quả trước; CVF sẽ mở đúng workflow và giữ bằng chứng ở phía sau.'
+                    ? 'Chọn kết quả bạn muốn tạo. CVF sẽ mở quy trình phù hợp và lưu lại thông tin để kiểm tra sau.'
                     : 'Choose the outcome first; CVF opens the right workflow and keeps evidence behind it.'}
                 actions={(
                     <>
@@ -115,7 +115,7 @@ export function HomeBrowseExperience(props: HomeBrowseExperienceProps) {
                             onClick={() => document.getElementById('tour-template-grid')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
                             className="cvf-control inline-flex items-center rounded-2xl border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 dark:border-white/[0.08] dark:bg-white/[0.04] dark:text-white/75 dark:hover:bg-white/[0.07]"
                         >
-                            {language === 'vi' ? 'Duyệt template' : 'Browse templates'}
+                            {language === 'vi' ? 'Xem các mẫu' : 'Browse templates'}
                         </button>
                     </>
                 )}
@@ -148,12 +148,12 @@ export function HomeBrowseExperience(props: HomeBrowseExperienceProps) {
                                             {language === 'vi' ? 'Duyệt theo nhóm' : 'Browse by category'}
                                         </div>
                                         <h3 className="mt-2 text-2xl font-semibold tracking-[-0.03em] text-slate-950 dark:text-white">
-                                            {language === 'vi' ? 'Mọi template trong cùng một front door' : 'Every template in one governed front door'}
+                                            {language === 'vi' ? 'Thư viện mẫu' : 'Every template in one governed front door'}
                                         </h3>
                                     </div>
                                     <div className="text-sm text-slate-500 dark:text-white/45">
                                         {language === 'vi'
-                                            ? `${filteredTemplates.length} items hiển thị`
+                                            ? `${filteredTemplates.length} mẫu đang hiển thị`
                                             : `${filteredTemplates.length} items showing`}
                                     </div>
                                 </div>
@@ -174,9 +174,9 @@ export function HomeBrowseExperience(props: HomeBrowseExperienceProps) {
                                     type="text"
                                     value={searchQuery}
                                     onChange={(e) => setSearchQuery(e.target.value)}
-                                    placeholder={language === 'en' ? 'Search templates...' : 'Tìm kiếm template...'}
+                                    placeholder={language === 'en' ? 'Search templates...' : 'Tìm kiếm mẫu...'}
                                     className="cvf-control cvf-density-input w-full rounded-[22px] border border-slate-200 bg-slate-50 py-4 pl-12 pr-12 text-sm text-slate-900 transition focus:border-indigo-400 focus:bg-white focus:outline-none focus:ring-4 focus:ring-indigo-500/10 dark:border-white/[0.08] dark:bg-[#10131d] dark:text-white dark:placeholder:text-white/30 dark:focus:border-indigo-400"
-                                    aria-label={language === 'en' ? 'Search templates' : 'Tìm kiếm template'}
+                                    aria-label={language === 'en' ? 'Search templates' : 'Tìm kiếm mẫu'}
                                 />
                                 {searchQuery && (
                                     <button
@@ -284,11 +284,11 @@ export function HomeBrowseExperience(props: HomeBrowseExperienceProps) {
                         <div className="flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between">
                             <div className="space-y-3">
                                 <div className="text-xs font-semibold uppercase tracking-[0.18em] text-indigo-500">
-                                    {language === 'vi' ? 'Bản giao starter' : 'Starter handoff'}
+                                    {language === 'vi' ? 'Bàn giao luồng khởi đầu' : 'Starter handoff'}
                                 </div>
                                 <h3 className="text-2xl font-semibold tracking-[-0.03em] text-slate-950 dark:text-white">
                                     {language === 'vi'
-                                        ? 'Starter path đã sẵn sàng từ onboarding'
+                                        ? 'Đã sẵn sàng bắt đầu theo quy trình'
                                         : 'Your starter path is ready from onboarding'}
                                 </h3>
                                 <p className="max-w-3xl text-sm leading-7 text-slate-600 dark:text-white/58">
@@ -305,7 +305,7 @@ export function HomeBrowseExperience(props: HomeBrowseExperienceProps) {
                                     </div>
                                     <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4 dark:border-white/[0.07] dark:bg-white/[0.04]">
                                         <div className="text-xs uppercase tracking-[0.14em] text-slate-400 dark:text-white/35">
-                                            {language === 'vi' ? 'Pha đã route' : 'Routed phase'}
+                                            {language === 'vi' ? 'Giai đoạn xử lý' : 'Routed phase'}
                                         </div>
                                         <div className="mt-2 font-semibold text-slate-950 dark:text-white">
                                             {starterHandoff.friendlyPhase}
@@ -326,13 +326,13 @@ export function HomeBrowseExperience(props: HomeBrowseExperienceProps) {
                                     onClick={handleOpenGovernedStarter}
                                     className="cvf-control rounded-2xl bg-indigo-600 px-4 py-3 text-sm font-semibold text-white transition hover:bg-indigo-700"
                                 >
-                                    {language === 'vi' ? 'Mở starter path' : 'Open starter path'}
+                                    {language === 'vi' ? 'Mở quy trình bắt đầu' : 'Open starter path'}
                                 </button>
                                 <button
                                     onClick={handleDismissGovernedStarter}
                                     className="cvf-control rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 dark:border-white/[0.08] dark:bg-white/[0.04] dark:text-white/75 dark:hover:bg-white/[0.07]"
                                 >
-                                    {language === 'vi' ? 'Ẩn handoff' : 'Dismiss handoff'}
+                                    {language === 'vi' ? 'Ẩn thông tin bàn giao' : 'Dismiss handoff'}
                                 </button>
                             </div>
                         </div>
@@ -421,8 +421,8 @@ export function HomeBrowseExperience(props: HomeBrowseExperienceProps) {
 
                 <div className="grid gap-3 sm:grid-cols-2">
                     {[
-                        { href: '/knowledge/intake', icon: BookOpenCheck, tone: 'emerald', label: language === 'vi' ? 'Nạp kiến thức' : 'Knowledge Intake', desc: language === 'vi' ? 'Thêm tài liệu mới vào kho có quản trị' : 'Add new knowledge to the governed vault' },
-                        { href: '/artifacts', icon: FileOutput, tone: 'indigo', label: language === 'vi' ? 'Xuất artifact' : 'Artifact Export', desc: language === 'vi' ? 'Xuất gói review HTML có xác nhận kiểm soát' : 'Export an HTML review packet with an audit record' },
+                        { href: '/knowledge/intake', icon: BookOpenCheck, tone: 'emerald', label: language === 'vi' ? 'Nạp kiến thức' : 'Knowledge Intake', desc: language === 'vi' ? 'Thêm tài liệu mới vào kho tài liệu được quản lý theo quy tắc' : 'Add new knowledge to the governed vault' },
+                        { href: '/artifacts', icon: FileOutput, tone: 'indigo', label: language === 'vi' ? 'Xuất kết quả' : 'Artifact Export', desc: language === 'vi' ? 'Xuất gói tài liệu để xem lại bằng trình duyệt (định dạng HTML), kèm bản ghi phục vụ kiểm tra' : 'Export an HTML review packet with an audit record' },
                     ].map(({ href, icon: Icon, tone, label, desc }) => (
                         <Link key={href} href={href} className={`flex items-start gap-4 rounded-[22px] border p-5 transition hover:shadow-md ${tone === 'emerald' ? 'border-emerald-200 bg-emerald-50/70 dark:border-emerald-500/20 dark:bg-emerald-500/8' : 'border-indigo-200 bg-indigo-50/70 dark:border-indigo-500/20 dark:bg-indigo-500/8'}`}>
                             <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${tone === 'emerald' ? 'bg-emerald-100 text-emerald-600 dark:bg-emerald-500/15 dark:text-emerald-300' : 'bg-indigo-100 text-indigo-600 dark:bg-indigo-500/15 dark:text-indigo-300'}`}>

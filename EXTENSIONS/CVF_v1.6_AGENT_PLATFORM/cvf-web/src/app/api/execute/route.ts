@@ -220,8 +220,8 @@ export async function POST(request: NextRequest) {
             );
         }
         filteredPrompt = saf1Result.sanitized;
-        // Legacy safety filters (preserved for backward compatibility)
-        const safety = applySafetyFilters(saf1Result.sanitized);
+        // DLP can replace a contiguous national ID before the label-based safety check sees it.
+        const safety = applySafetyFilters(saf1Result.sanitized, userPrompt);
         if (safety.blocked) {
             const output = buildGovernedStopOutput({ decision: 'BLOCK', reason: safety.reason || 'Request blocked by safety filters.' });
             return NextResponse.json(
@@ -326,9 +326,16 @@ export async function POST(request: NextRequest) {
 
         if (enforcement.status === 'BLOCK' || authority.riskLevel === 'R4') {
             const guidedResponse = lookupGuidedResponse(userPrompt);
-            const blockReason = enforcement.reasons.join(' | ')
-                || (authority.riskLevel === 'R4' ? 'Risk level R4 is blocked by policy.' : 'Execution blocked by CVF policy.');
-            const output = buildGovernedStopOutput({ decision: 'BLOCK', reason: blockReason, guidedResponse });
+            const policyReasons = enforcement.reasons.filter(reason => reason !== 'Budget exceeded');
+            const tooLong = enforcement.reasons.includes('Budget exceeded') && !policyReasons.length && authority.riskLevel !== 'R4';
+            // Text Encoding Exception: the length error is localized for Vietnamese users.
+            const blockReason = tooLong ? (resolveResponseLanguage(body as ExecutionRequest) === 'Vietnamese'
+                ? 'Văn bản quá dài. Hãy rút gọn nội dung hoặc chia thành các phần nhỏ rồi gửi lại.'
+                : 'The text is too long. Shorten it or split it into smaller sections and try again.')
+                : [...policyReasons, ...(authority.riskLevel === 'R4' ? ['Risk level R4 is blocked by policy.'] : [])].join(' | ')
+                    || 'Execution blocked by CVF policy.';
+            const output = tooLong ? blockReason
+                : buildGovernedStopOutput({ decision: 'BLOCK', reason: blockReason, guidedResponse });
             const governanceEvidenceReceipt = buildEvidenceReceipt({
                 envelope: govEnvelope,
                 decision: 'BLOCK',
@@ -343,6 +350,7 @@ export async function POST(request: NextRequest) {
             return NextResponse.json(
                 {
                     success: false,
+                    ...(tooLong ? { code: 'INPUT_TOO_LONG' } : {}),
                     error: blockReason,
                     output,
                     provider,
@@ -648,7 +656,7 @@ export async function POST(request: NextRequest) {
             riskLevel: resolveMaoRisk(enforcement.riskGate?.riskLevel, authority.riskLevel),
             execute: call => executeCanonical(call.prompt, call.purpose, call.systemPrompt), attemptCount: () => providerAttemptLedger.attempts.length,
             deniedAttempt: deniedFact, toEvidence: toGatewayEvidence,
-            sanitize: async text => { const safe = runSafetyWorkflowChain((await applyDLPFilter(text)).redacted); return safe.blocked || applySafetyFilters(safe.sanitized).blocked ? null : safe.sanitized; },
+            sanitize: async text => { const safe = runSafetyWorkflowChain((await applyDLPFilter(text)).redacted); return safe.blocked || applySafetyFilters(safe.sanitized, text).blocked ? null : safe.sanitized; },
             signal: selectedRequestSignal,
         }) : null;
         // A definite no-call denial answered like the non-MAO denied path: 429 + Retry-After, concluded DENIED (a role-plan failure adds its partial evidence).
@@ -756,7 +764,7 @@ export async function POST(request: NextRequest) {
                 const retryDlpPrompt = (await applyDLPFilter(retryPromptDraft)).redacted;
                 if (cancelled()) return cancellationResponse();
                 const retrySafety = runSafetyWorkflowChain(retryDlpPrompt);
-                if (retrySafety.blocked || applySafetyFilters(retrySafety.sanitized).blocked) {
+                if (retrySafety.blocked || applySafetyFilters(retrySafety.sanitized, retryPromptDraft).blocked) {
                     return lineage.conclude(NextResponse.json({ success: false, error: 'Safety screening blocked the validation retry.', provider: routedProvider, model: 'blocked' }, { status: 400 }), 'DENIED');
                 }
                 const retryPrompt = retrySafety.sanitized;

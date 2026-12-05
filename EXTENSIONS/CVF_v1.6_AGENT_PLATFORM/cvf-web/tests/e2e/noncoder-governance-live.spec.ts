@@ -1,13 +1,13 @@
 import { test, expect } from '@playwright/test';
-import { seedStorageWithAlibaba, login, postLiveGovernedExecution } from './utils';
+import { seedStorageWithLiveProvider, login, openStrategyTemplate, LOGIN_USERNAME_INPUT, LOGIN_PASSWORD_INPUT, postLiveGovernedExecution, isBrowserDirectProviderPost, LIVE_PROVIDER, LIVE_MODEL, LIVE_BROWSER_DIRECT_ORIGIN } from './utils';
 
 // Text Encoding Exception: Vietnamese selectors verify the bilingual intake UI.
-// Structural cases avoid AI calls; live cases use Alibaba only.
+// Structural cases avoid AI calls; live cases use the gate-selected provider only
+// (CVF_E2E_LIVE_PROVIDER: alibaba free-quota qwen-plus-character by default, or openai gpt-6-luna).
 // API receipts and the direct client modal are distinct proof surfaces.
 
-test.beforeEach(async ({ page }, testInfo) => {
-    await seedStorageWithAlibaba(page,
-        testInfo.title.startsWith('full-mode Idea Brief') ? 'qwen-flash' : 'qwen-plus');
+test.beforeEach(async ({ page }) => {
+    await seedStorageWithLiveProvider(page);
 });
 
 test('landing page renders CVF value props and non-coder CTA', async ({ page }) => {
@@ -26,9 +26,10 @@ test('landing page renders CVF value props and non-coder CTA', async ({ page }) 
 
 test('template gallery shows governed templates for non-coder', async ({ page }) => {
     await login(page);
+    await page.getByRole('button', { name: /Mở thư viện mẫu|Open template library/i }).click();
 
     await expect(
-        page.getByRole('button', { name: /Phân tích Chiến lược|Strategy Analysis/i }).first()
+        page.locator('#home-spec-library').getByRole('button', { name: /Phân tích Chiến lược|Strategy Analysis/i }).first()
     ).toBeVisible({ timeout: 30_000 });
 
     const linkCount = await page.getByRole('button').count();
@@ -37,15 +38,14 @@ test('template gallery shows governed templates for non-coder', async ({ page })
 
 test('intake wizard advances after project details — no AI call required', async ({ page }) => {
     await login(page);
-    const strategyButton = page.getByRole('button', { name: /Phân tích Chiến lược|Strategy Analysis/i }).first();
-    await strategyButton.click();
+    await openStrategyTemplate(page);
 
     await expect(
         page.getByRole('heading', { name: /Phân tích Chiến lược|Strategy Analysis/i }).first()
     ).toBeVisible({ timeout: 10_000 });
 });
 
-test('governance controls fire on real Alibaba AI response — L-008', async ({ page }) => {
+test('governance controls fire on real live-provider AI response — L-008', async ({ page }) => {
     await login(page);
     const { response, body } = await postLiveGovernedExecution(page, 'simple');
 
@@ -53,7 +53,8 @@ test('governance controls fire on real Alibaba AI response — L-008', async ({ 
     expect(body.success).toBe(true);
     expect(body.enforcement).toBeDefined();
     expect(body.guardResult).toBeDefined();
-    expect(body.providerRouting?.selectedProvider).toBe('alibaba');
+    expect(body.providerRouting?.selectedProvider).toBe(LIVE_PROVIDER);
+    expect(body.model).toBe(LIVE_MODEL);
     expect(String(body.output ?? '').length).toBeGreaterThan(100);
     expect(String(body.output ?? '')).not.toContain('MOCK_');
 });
@@ -73,7 +74,8 @@ test('full-mode API returns a governed live result and receipt', async ({ page }
     expect(body.success).toBe(true);
     expect(body.enforcement).toBeDefined();
     expect(body.guardResult).toBeDefined();
-    expect(body.providerRouting?.selectedProvider).toBe('alibaba');
+    expect(body.providerRouting?.selectedProvider).toBe(LIVE_PROVIDER);
+    expect(body.model).toBe(LIVE_MODEL);
     expect(body.enforcement.specGate?.status).toBe('PASS');
     expect(body.governanceEnvelope?.evidenceMode).toBe('live');
     expect(body.governanceEvidenceReceipt?.receiptId).toBeTruthy();
@@ -95,7 +97,7 @@ test('cold HTML template waits for hydration before opening the idea form', asyn
     // page while a second navigation is replacing its document. Hold all Next
     // script chunks so shared/layout modules cannot hydrate the card early.
     const coldPage = await context.newPage();
-    await seedStorageWithAlibaba(coldPage);
+    await seedStorageWithLiveProvider(coldPage);
     let release!: () => void;
     const held = new Promise<void>(resolve => { release = resolve; });
     let heldScripts = 0;
@@ -108,21 +110,22 @@ test('cold HTML template waits for hydration before opening the idea form', asyn
     });
     let directRequests = 0;
     coldPage.on('request', request => {
-        if (request.url().startsWith('https://dashscope-intl.aliyuncs.com/')
-            && request.method() === 'POST') directRequests++;
+        if (isBrowserDirectProviderPost(request)) directRequests++;
     });
-    const card = coldPage.getByRole('button', { name: /Phân tích Chiến lược|Strategy Analysis/i }).first();
+    // The outcome-first Home renders no action (library toggle or template card)
+    // in its server HTML, so nothing can be clicked before handlers exist.
+    const toggle = coldPage.getByRole('button', { name: /Mở thư viện mẫu|Open template library/i });
+    const card = coldPage.getByRole('button', { name: /Phân tích Chiến lược|Strategy Analysis/i });
     try {
         try {
             await coldPage.goto('/home', { waitUntil: 'commit' });
-            await expect(card).toBeVisible();
-            await expect(card).toBeDisabled();
-            expect(heldScripts).toBeGreaterThan(0);
+            await expect.poll(() => heldScripts).toBeGreaterThan(0);
+            await expect(toggle).toHaveCount(0);
+            await expect(card).toHaveCount(0);
         } finally {
             release();
         }
-        await expect(card).toBeEnabled();
-        await card.click();
+        await openStrategyTemplate(coldPage);
         await expect(coldPage.getByPlaceholder('VD: Mở rộng thị trường miền Trung')).toBeVisible();
         expect(directRequests).toBe(0);
     } finally {
@@ -149,8 +152,8 @@ test('fallback login waits for session readiness before filling credentials', as
     const pending = login(page);
     try {
         await expect(page.getByRole('button', { name: /Checking session|Đang kiểm tra phiên/i })).toBeDisabled();
-        await expect(page.locator('input[type="text"][placeholder="admin"]')).toHaveValue('');
-        await expect(page.locator('input[type="password"][placeholder="admin123"]')).toHaveValue('');
+        await expect(page.locator(LOGIN_USERNAME_INPUT)).toHaveValue('');
+        await expect(page.locator(LOGIN_PASSWORD_INPUT)).toHaveValue('');
     } finally {
         release();
         await pending;
@@ -158,16 +161,29 @@ test('fallback login waits for session readiness before filling credentials', as
     }
 });
 
-test('full-mode Idea Brief export reaches the client INTAKE gate on real Alibaba output', async ({ page }, testInfo) => {
+test('full-mode Idea Brief export reaches the client INTAKE gate on real live-provider output', async ({ page }, testInfo) => {
+    // The product blocks browser-direct Alibaba (AgentChat routes Qwen through Home so the server-side
+    // free-quota guard applies), so this client-direct surface exists only on the OpenAI lane.
+    test.skip(LIVE_PROVIDER !== 'openai', 'browser-direct client call is unavailable for Alibaba; covered by the server /api/execute tests');
     let directRequests = 0;
     page.on('request', request => {
-        if (request.url().startsWith('https://dashscope-intl.aliyuncs.com/') && request.method() === 'POST') directRequests++;
+        if (isBrowserDirectProviderPost(request)) directRequests++;
     });
-    // Refuse unexpected approval effects; this fixture only reads INTAKE output.
-    page.on('dialog', dialog => dialog.dismiss());
+    // The Working Brief has no declared risk, so the client defaults it to R3 and the chat asks the human to confirm
+    // before running (useAgentChat risk gate). That one pre-run confirm is the user's approval to send; accept only it
+    // and record it. Every other native dialog is refused: this fixture only reads INTAKE output.
+    const preRunApproval = /yêu cầu xác nhận của con người trước khi chạy|requires human approval before execution/i;
+    let preRunApprovals = 0;
+    page.on('dialog', dialog => {
+        if (dialog.type() === 'confirm' && preRunApproval.test(dialog.message())) {
+            preRunApprovals++;
+            return dialog.accept();
+        }
+        return dialog.dismiss();
+    });
     try {
     await login(page);
-    await page.getByRole('button', { name: /Phân tích Chiến lược|Strategy Analysis/i }).first().click();
+    await openStrategyTemplate(page);
     await page.getByPlaceholder('VD: Mở rộng thị trường miền Trung').fill('Ý tưởng kiểm thử INTAKE');
     await page.getByPlaceholder('Mô tả ngành, quy mô, thị trường...').fill(
         'Synthetic review-only example: compare two ways to organize a small internal workshop. '
@@ -185,34 +201,44 @@ test('full-mode Idea Brief export reaches the client INTAKE gate on real Alibaba
     expect((await download).suggestedFilename()).toMatch(/-full\.md$/);
     await expect(send).toBeEnabled();
     expect(directRequests).toBe(0);
+    // Chromium does not retain a streamed (SSE) response body for response.text(). Pass the real provider call
+    // through unchanged (same host, headers and body) and keep a copy of the bytes the page receives.
+    let capturedBody: string | null = null;
+    await page.route(`${LIVE_BROWSER_DIRECT_ORIGIN}**`, async route => {
+        if (route.request().method() !== 'POST') return route.continue();
+        const upstream = await route.fetch({ timeout: 85_000 });
+        capturedBody = await upstream.text();
+        await route.fulfill({ response: upstream, body: capturedBody });
+    });
     const providerResponse = page.waitForResponse(response =>
-        response.url().startsWith('https://dashscope-intl.aliyuncs.com/')
+        response.url().startsWith(LIVE_BROWSER_DIRECT_ORIGIN)
         && response.request().method() === 'POST', { timeout: 90_000 });
     await send.click();
     const response = await providerResponse;
     expect(response.status()).toBe(200);
-    const payload = await response.text();
+    const payload: string = capturedBody ?? '';
     const events = payload.split('\n').filter(line => line.startsWith('data: ') && !line.includes('[DONE]'))
         .map(line => JSON.parse(line.slice(6)));
     const finishReason = events.map(event => event.choices?.[0]?.finish_reason).filter(Boolean).at(-1);
     const outputLength = events.reduce((total, event) => total + String(event.choices?.[0]?.delta?.content ?? '').length, 0);
     expect(finishReason).toBe('stop');
     expect(outputLength).toBeGreaterThan(100);
-    expect(response.request().postDataJSON().model).toBe('qwen-flash');
+    expect(response.request().postDataJSON().model).toBe(LIVE_MODEL);
     await expect(page.getByRole('dialog', { name: /Kiểm tra giai đoạn|Phase gate check/i })).toBeVisible();
     await expect(page.getByRole('heading', { name: /Phase 1: Tiếp nhận|Phase 1: Intake/i })).toBeVisible();
     expect(directRequests).toBe(1);
     await testInfo.attach('full-client-safe-observation', {
         contentType: 'application/json',
         body: JSON.stringify({ surface: 'direct_client_intake_modal', directRequests,
-            provider: 'alibaba', model: 'qwen-flash', httpStatus: response.status(), finishReason,
-            outputLength, ideaConfirmedBeforeSend: true, modalPhase: 'INTAKE', phaseApproved: false,
+            provider: LIVE_PROVIDER, model: LIVE_MODEL, httpStatus: response.status(), finishReason,
+            outputLength, preRunApprovals, ideaConfirmedBeforeSend: true, modalPhase: 'INTAKE', phaseApproved: false,
+            bodyCapture: 'unmodified_passthrough_route_copy',
             claimBoundary: 'client_ui_only_not_server_receipt_or_phase_progression' }),
     });
     } finally {
         await testInfo.attach('full-client-request-count', {
             contentType: 'application/json',
-            body: JSON.stringify({ directRequests, scope: 'observed_direct_alibaba_posts_only',
+            body: JSON.stringify({ directRequests, preRunApprovals, scope: 'observed_direct_provider_posts_only',
                 phaseApproved: false }),
         });
     }

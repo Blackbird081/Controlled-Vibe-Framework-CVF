@@ -217,7 +217,7 @@ describe('Home specification input retention', () => {
 
         const h92 = renderComposer('en');
         enterDescription("I need a client contract template for wedding shoots - deposit, cancellation, image rights, what happens if I'm sick on the day");
-        fireEvent.change(await screen.findByRole('textbox', { name: 'What other details should the assistant know?' }), { target: { value: "I'm a freelance wedding photographer in Victoria, Australia. Deposit is 30%. If the client cancels 30+ days before the wedding, 50% of the deposit is refunded. I haven't thought about insurance yet. I'm not a lawyer and don't have one." } });
+        fireEvent.change(within(await screen.findByRole('form', { name: 'What other details should the assistant know?' })).getAllByRole('textbox')[0], { target: { value: "I'm a freelance wedding photographer in Victoria, Australia. Deposit is 30%. If the client cancels 30+ days before the wedding, 50% of the deposit is refunded. I haven't thought about insurance yet. I'm not a lawyer and don't have one." } });
         fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
         fireEvent.click(await screen.findByRole('button', { name: 'No suitable template' }));
         fireEvent.click(await screen.findByRole('button', { name: 'Create a general specification' }));
@@ -229,10 +229,11 @@ describe('Home specification input retention', () => {
         renderComposer('en');
         enterDescription('plan the next 12 months of marketing for me, I want more autumn weddings and I only have about 5 hours a week');
         fireEvent.click(await screen.findByRole('button', { name: 'No suitable template' }));
-        fireEvent.change(await screen.findByRole('textbox', { name: 'What other details should the assistant know?' }), { target: { value: "I'm a freelance wedding photographer in Melbourne. My ad budget is AUD 0 to 150 a month. I'm strongest on Instagram. I have no email list. Last year I shot 6 autumn weddings and I want 12." } });
+        fireEvent.change(within(await screen.findByRole('form', { name: 'What other details should the assistant know?' })).getAllByRole('textbox')[0], { target: { value: "I'm a freelance wedding photographer in Melbourne. My ad budget is AUD 0 to 150 a month. I'm strongest on Instagram. I have no email list. Last year I shot 6 autumn weddings and I want 12." } });
         fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
         fireEvent.click(await screen.findByRole('button', { name: 'No suitable template' }));
         fireEvent.click(await screen.findByRole('button', { name: 'Create a general specification' }));
+        fireEvent.click(screen.getByRole('button', { name: 'Next questions' }));
         fireEvent.change(screen.getByRole('textbox', { name: 'What will tell you the work is done?' }), { target: { value: 'Booking 12 autumn weddings in the next year, up from 6 last year.' } });
         fireEvent.click(screen.getByRole('button', { name: 'Review specification' }));
         fireEvent.click(screen.getByRole('button', { name: 'Download specification' }));

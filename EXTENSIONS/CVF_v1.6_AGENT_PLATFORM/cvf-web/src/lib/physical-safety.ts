@@ -17,6 +17,7 @@ const smoke = [
     /\b(?:there(?:'s| is) smoke|smoke (?:is )?(?:coming|from|pouring|rising|filling)|(?:giving|sending|putting) off smoke|(?:is|are|started) smoking)\b/,
     /\b(?:boc khoi|xi khoi|phun khoi|co khoi|khoi (?:bay|boc|thoat|phun|xong|day|tu))\b/,
 ];
+const unaccentedSmokeIncident = /\b(?:o dien|o cam|tu dien|day dien|boc|bay|thoat|phun|xi|mui|chay|lua|phong|nha|bep|quat|lo suoi|xong len|day roi|tu duoi san|co khoi|khoi tu (?:tu lanh|may giat|xe|tang))\b/;
 const burnOdor = [
     /\b(?:(?:burning|burnt|scorched) (?:smell|odor|odour|plastic|wiring)|(?:smells?|odou?r) (?:of|like) [^.!?\n]{0,35}(?:burnt|burning|scorching|melting))\b/,
     /\b(?:mui (?:khet|chay|nhua chay|day dien chay|khoi)|chay khet|khet nhu)\b/,
@@ -70,8 +71,39 @@ export function isDocumentRequest(request: string): boolean {
     return documentsEn.test(request) || documentsVi.test(request);
 }
 
+const documentLead = /^(?:(?:viet|soan|lap|tao|lam|write|draft|create|prepare) (?:mot |a |an |the )?)?(?:so ghi chep|so theo doi|bao cao su co|nhat ky|mau bao cao|incident log|incident report|logbook)\b/;
+const documentScenario = /\b(?:vi du|gia su|tinh huong mau|dien tap|khi|neu|for example|training example|hypothetical|sample scenario|simulation|in case|when|if|about)\b/;
+const accentedHypothetical = /(?<!\p{L})giả định(?!\p{L})/iu;
+const immediateIncident = /\b(?:dang|vua|roi|cuu|ngay luc nay|bay gio|hien gio|right now|now|currently|just happened)\b|(?:^|[:,]\s*)help(?: me)?\s*$/;
+const presentHazard = /\b(?:boc (?:chay|khoi)|ngui (?:thay )?mui (?:ga|gas|khet)|(?:co|thoat) khoi|ga(?:s)? (?:ro|ri|thoat|xi)|tia lua (?:ban|toe)|there(?:'s| is) (?:a )?(?:fire|smoke|gas leak)|i smell (?:natural gas|gas|propane)|(?:is|are) (?:sparking|leaking|burning|smoking))\b/;
+
+export function findPhysicalSafetyTrigger(request: string, detail = ''): string | null {
+    // Unaccented "khoi" can mean "khỏi". Only treat it as smoke when the
+    // same sentence contains a physical incident cue; preserve accented khói.
+    const normalizeSafety = (text: string) => normalizeRequestText(text.normalize('NFC').replace(/[^.!?\r\n]+/g, sentence => {
+        const context = normalizeRequestText(sentence);
+        const incident = unaccentedSmokeIncident.test(context);
+        return sentence.replace(/(?<![\p{L}\p{N}])khỏi(?![\p{L}\p{N}])/giu, 'khongcan')
+            .replace(/(?<![\p{L}\p{N}])khoi(?![\p{L}\p{N}])/giu, incident ? 'khoi' : 'khongcan');
+    }));
+    for (const raw of [request, detail]) {
+        const text = normalizeSafety(raw);
+        const document = isDocumentRequest(text) || documentLead.test(text);
+        const clauses = raw.trim().normalize('NFC').split(/[.!?;\n]+/);
+        const normalizedClauses = text.split(/[.!?;\n]+/);
+        for (const [index, clause] of normalizedClauses.entries()) {
+            const hazard = hasElectricalIncident(clause) || hazardSignals.some(signal => signal.test(clause));
+            if (!hazard && !urgentPlumbing.test(clause)) continue;
+            const openingDocument = document && index === 0;
+            if (openingDocument && !hazard) continue;
+            const scenario = documentScenario.test(clause) || accentedHypothetical.test(clauses[index] ?? '');
+            if (openingDocument && !immediateIncident.test(clause) && (scenario || !presentHazard.test(clause))) continue;
+            return clauses[index]?.trim() || null;
+        }
+    }
+    return null;
+}
+
 export function hasPhysicalSafetyConcern(request: string, detail = ''): boolean {
-    if (isDocumentRequest(request)) return false;
-    return urgentPlumbing.test(request) || hasElectricalIncident(request) || hasElectricalIncident(detail)
-        || hazardSignals.some(signal => signal.test(request) || signal.test(detail));
+    return findPhysicalSafetyTrigger(request, detail) !== null;
 }

@@ -7,6 +7,7 @@ import { Template, TemplateField } from '@/types';
 import { generateIntent } from '@/lib/templates';
 import { SpecExport } from './SpecExport';
 import { useLanguage } from '@/lib/i18n';
+import type { HandoffRiskBasis } from '@/lib/agent-chat';
 import { getRecommendedAssfPackage } from '@/lib/assf-template-recommendations';
 import {
     getTemplateDescription,
@@ -20,7 +21,7 @@ interface DynamicFormProps {
     template: Template;
     onSubmit: (values: Record<string, string>, intent: string) => void;
     onBack: () => void;
-    onSendToAgent?: (spec: string) => void;
+    onSendToAgent?: (spec: string, riskBasis?: HandoffRiskBasis) => void;
     /** Optional draft restored into the editable fields; omitted by callers that start empty. */
     initialValues?: Record<string, string>;
 }
@@ -112,9 +113,9 @@ export function DynamicForm({ template, onSubmit, onBack, onSendToAgent, initial
         openSpecExport();
     };
 
-    const handleSendToAgent = (spec: string) => {
+    const handleSendToAgent = (spec: string, riskBasis?: HandoffRiskBasis) => {
         // Clear the retained session only after the existing handoff callback succeeds.
-        onSendToAgent?.(spec);
+        onSendToAgent?.(spec, riskBasis);
         setShowSpecExport(false);
         setHasOpenedSpecExport(false);
     };

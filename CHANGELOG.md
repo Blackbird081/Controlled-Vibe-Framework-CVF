@@ -4,6 +4,19 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- CVF Web: sending a confirmed Working Brief from Home to the agent no longer
+  asks for an R3 risk confirmation just because the brief's own guidance
+  mentions deployment. The first hand-off message is judged on what the user
+  typed (fields, context, review answers, open items and their recorded field
+  values) at INTAKE/R1; risky user text still raises the level, a declared
+  higher level is kept, an unreadable saved level fails closed to R3, and every
+  later message is checked in full as before.
+- CVF Web: the multi-agent panel refuses Alibaba before any workflow, confirm
+  dialog or provider call, and asks the user to run Qwen from Home, where the
+  free-quota guard applies. Self-UAT refuses it the same way.
+
 ## [v5.0.0] — Major Release — 2026-12-05
 
 Status: RELEASE_GATE_PASS_LOCAL_FIRST (release gate 9 of 9 checks PASS, 2026-12-05)

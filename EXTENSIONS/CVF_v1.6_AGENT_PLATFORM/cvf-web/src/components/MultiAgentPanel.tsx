@@ -1,5 +1,6 @@
 'use client';
 
+// Text Encoding Exception: the panel carries Vietnamese UI copy and emoji labels.
 import { useState } from 'react';
 import {
     useMultiAgentWorkflow,
@@ -42,6 +43,7 @@ const UI: Record<Lang, {
     governanceBar: string;
     errorNoInput: string;
     errorNoApiKey: string;
+    errorAlibabaQuota: string;
     errorClarify: string;
     errorRiskStopped: string;
     riskPrompt: string;
@@ -63,6 +65,7 @@ const UI: Record<Lang, {
         governanceBar: '🔐 Governance',
         errorNoInput: 'Vui lòng nhập yêu cầu của bạn',
         errorNoApiKey: 'Chưa cấu hình API key. Vui lòng vào Settings.',
+        errorAlibabaQuota: 'Hãy dùng Qwen từ Trang chủ để kiểm tra hạn mức miễn phí.',
         errorClarify: 'Thiếu thông tin quan trọng. Vui lòng bổ sung để tiếp tục.',
         errorRiskStopped: 'Đã dừng do chưa có xác nhận rủi ro.',
         riskPrompt: 'Rủi ro yêu cầu xác nhận. Tiếp tục?',
@@ -84,6 +87,7 @@ const UI: Record<Lang, {
         governanceBar: '🔐 Governance',
         errorNoInput: 'Please enter your request',
         errorNoApiKey: 'No API key configured. Please go to Settings.',
+        errorAlibabaQuota: 'Use Qwen from Home to enforce the free quota.',
         errorClarify: 'Missing critical information. Please add details to continue.',
         errorRiskStopped: 'Stopped — risk has not been confirmed.',
         riskPrompt: 'Risk detected, confirmation required. Continue?',
@@ -240,10 +244,22 @@ ${directive.handoff}
 `;
     };
 
+    // Select provider based on multi-agent mode
+    const providerForAgent = (agent: Agent) => settings.preferences.multiAgentMode === 'multi' && settings.preferences.agentProviders
+        ? settings.preferences.agentProviders[agent.role as keyof typeof settings.preferences.agentProviders]
+        : settings.preferences.defaultProvider;
+
     // Start workflow execution
     const handleStartWorkflow = async (templateKey: keyof typeof WORKFLOW_TEMPLATES) => {
         if (!input.trim()) {
             setError(ui.errorNoInput);
+            return;
+        }
+
+        // Alibaba must go through Home so the free quota is enforced server-side; never call it browser-direct.
+        // Refuse before any workflow, risk confirmation or provider call, whichever agent maps to it.
+        if (WORKFLOW_TEMPLATES[templateKey].agents.some(agent => providerForAgent(agent) === 'alibaba')) {
+            setError(ui.errorAlibabaQuota);
             return;
         }
 
@@ -312,18 +328,14 @@ ${directive.handoff}
                     }
                 }
 
+                const provider = providerForAgent(agent);
+
                 // Add task
                 const task = addTask(agent.id, agentPrompt);
                 if (!task) continue;
 
                 // Update status to running
                 updateTaskStatus(task.id, 'running');
-
-                // Call AI with agent's system prompt
-                // Select provider based on multi-agent mode
-                const provider = settings.preferences.multiAgentMode === 'multi' && settings.preferences.agentProviders
-                    ? settings.preferences.agentProviders[agent.role as keyof typeof settings.preferences.agentProviders]
-                    : settings.preferences.defaultProvider;
 
                 const apiKey = settings.providers[provider]?.apiKey;
 
@@ -391,6 +403,10 @@ ${directive.handoff}
     // Self-UAT: call AI with governance + UAT prompt, return raw response
     const handleRunSelfUAT = async (prompt: string): Promise<string> => {
         const provider = settings.preferences.defaultProvider;
+        if (provider === 'alibaba') {
+            throw new Error(ui.errorAlibabaQuota);
+        }
+
         const apiKey = settings.providers[provider]?.apiKey;
 
         if (!apiKey) {
@@ -479,7 +495,7 @@ ${directive.handoff}
                         </div>
 
                         {error && (
-                            <div className="p-4 bg-red-50 dark:bg-red-900/30 border border-red-200 dark:border-red-800 rounded-lg text-red-700 dark:text-red-300">
+                            <div role="alert" className="p-4 bg-red-50 dark:bg-red-900/30 border border-red-200 dark:border-red-800 rounded-lg text-red-700 dark:text-red-300">
                                 ⚠️ {error}
                             </div>
                         )}
@@ -558,6 +574,12 @@ ${directive.handoff}
                     // Step 2: Workflow Execution
                     <div className="max-w-4xl mx-auto space-y-6">
                         <WorkflowProgress workflow={workflow} language={language} />
+
+                        {error && (
+                            <div role="alert" className="p-4 bg-red-50 dark:bg-red-900/30 border border-red-200 dark:border-red-800 rounded-lg text-red-700 dark:text-red-300">
+                                ⚠️ {error}
+                            </div>
+                        )}
 
                         {/* Governance badge during execution */}
                         {govState.toolkitEnabled && (

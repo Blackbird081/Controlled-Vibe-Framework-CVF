@@ -4,6 +4,13 @@ import type { AcceptanceStatus, QualityScore } from '@/lib/governance';
 
 export type CVFMode = 'simple' | 'governance' | 'full';
 
+/** Risk basis a hand-off carries for its single initial message (the user's own fields, not the CVF packet text). */
+export interface HandoffRiskBasis {
+    riskText: string;
+    cvfPhase?: string;
+    cvfRiskLevel?: string;
+}
+
 export interface ChatMessage {
     id: string;
     role: 'user' | 'assistant' | 'system';

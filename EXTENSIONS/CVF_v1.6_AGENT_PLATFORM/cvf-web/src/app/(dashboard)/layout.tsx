@@ -22,6 +22,7 @@ import {
 } from '@/components';
 import CompactHeader from '@/components/CompactHeader';
 import WebAdmissionControl from '@/components/WebAdmissionControl';
+import type { HandoffRiskBasis } from '@/lib/agent-chat';
 import { useLanguage } from '@/lib/i18n';
 import {
     buildGovernedStarterHandoff,
@@ -64,6 +65,8 @@ function DashboardLayoutInner({ children }: { children: React.ReactNode }) {
     const [sidebarOpen, setSidebarOpen] = useState(false);
     const [agentPrompt, setAgentPrompt] = useState<string | undefined>();
     const [agentDraft, setAgentDraft] = useState<string | undefined>();
+    // Risk basis travels with the prompt of one hand-off only; a new event replaces or clears it.
+    const [agentRiskBasis, setAgentRiskBasis] = useState<HandoffRiskBasis | undefined>();
     // Each explicit prompt-bearing cvf:openAgent event gets a fresh identity so the
     // chat wrapper binds that prompt to its own new session. Minimize/restore and
     // unrelated rerenders keep the identity, so a delivered prompt is never replayed.
@@ -89,10 +92,11 @@ function DashboardLayoutInner({ children }: { children: React.ReactNode }) {
 
     useEffect(() => {
         const handleOpenAgent = (event: Event) => {
-            const detail = (event as CustomEvent<{ prompt?: string; draft?: string }>).detail;
+            const detail = (event as CustomEvent<{ prompt?: string; draft?: string; riskBasis?: HandoffRiskBasis }>).detail;
             modals.closeAllModals();
             setAgentPrompt(detail?.prompt);
             setAgentDraft(detail?.draft);
+            setAgentRiskBasis(detail?.prompt ? detail.riskBasis : undefined);
             if (detail?.prompt || detail?.draft) setAgentHandoffId(id => id + 1);
             setActiveModal('agent');
             setIsAgentMinimized(false);
@@ -379,6 +383,7 @@ function DashboardLayoutInner({ children }: { children: React.ReactNode }) {
                             language={language}
                             canUseConfiguredKeys={permissions.canUseSettings && !impersonation}
                             initialPrompt={agentPrompt}
+                            initialPromptRiskBasis={agentRiskBasis}
                             initialDraft={agentDraft}
                             onClose={closeActiveModal}
                             onComplete={closeActiveModal}

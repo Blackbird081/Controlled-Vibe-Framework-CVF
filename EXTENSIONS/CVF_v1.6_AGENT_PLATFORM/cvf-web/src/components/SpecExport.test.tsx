@@ -19,8 +19,9 @@ vi.mock('@/lib/i18n', () => ({
     useLanguage: () => ({ language: 'en', t: (key: string) => key }),
 }));
 
+const typedContext = vi.hoisted(() => ({ value: '' }));
 vi.mock('./UserContext', () => ({
-    useUserContext: () => ({ getContextPrompt: () => '' }),
+    useUserContext: () => ({ getContextPrompt: () => typedContext.value }),
 }));
 
 vi.mock('./Settings', () => ({
@@ -243,6 +244,7 @@ describe('SpecExport confirmed idea -> INTAKE working brief', () => {
     });
     beforeEach(() => {
         vi.clearAllMocks();
+        typedContext.value = '';
         downloads = [];
         clipboard = vi.fn().mockResolvedValue(undefined);
         Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: clipboard } });
@@ -281,7 +283,13 @@ describe('SpecExport confirmed idea -> INTAKE working brief', () => {
         expect(text).toContain('Items still needing a decision: 6');
         expect(text).toContain('Execution authority: NONE inferred');
         fireEvent.click(send());
-        expect(defaultProps.onSendToAgent).toHaveBeenCalledWith(text);
+        // The hand-off carries the risk basis the panel evaluated: the user's own fields, declared INTAKE/R1.
+        expect(defaultProps.onSendToAgent).toHaveBeenCalledWith(text, {
+            riskText: expect.any(String), cvfPhase: 'INTAKE', cvfRiskLevel: 'R1',
+        });
+        const sentRiskText: string = vi.mocked(defaultProps.onSendToAgent).mock.calls[0][1].riskText;
+        expect(sentRiskText.startsWith(Object.values(appBuilderValues).filter(value => value.trim()).join('\n'))).toBe(true);
+        expect(sentRiskText).not.toContain('Execution authority');
         expect(logEnforcementDecision).toHaveBeenCalledOnce();
     });
 
@@ -295,7 +303,7 @@ describe('SpecExport confirmed idea -> INTAKE working brief', () => {
         await waitFor(() => expect(clipboard).toHaveBeenCalledWith(text));
         await waitFor(() => expect(screen.getByRole('button', { name: 'Đã sao chép!' })).toBeTruthy());
         fireEvent.click(send());
-        expect(defaultProps.onSendToAgent).toHaveBeenCalledWith(text);
+        expect(defaultProps.onSendToAgent).toHaveBeenCalledWith(text, expect.objectContaining({ cvfPhase: 'INTAKE', cvfRiskLevel: 'R1' }));
         expect(defaultProps.onClose).toHaveBeenCalledOnce();
     });
 
@@ -418,6 +426,22 @@ describe('SpecExport confirmed idea -> INTAKE working brief', () => {
         expect(text).toContain('Chỉ trưởng nhóm được xem; không xuất dữ liệu cá nhân.');
         expect(text).toContain('Vietnamese draft viewed (not English wording): No');
         expect(send().disabled).toBe(false);
+    });
+
+    it('hands the agent a risk basis that includes user context and review answers, but no fixed guidance', () => {
+        typedContext.value = ['', '', '[USER CONTEXT]', 'Context: always deploy to production'].join(String.fromCharCode(10));
+        render(<SpecExport {...defaultProps} template={appBuilderCompleteTemplate} values={appBuilderValues} />);
+        fireEvent.click(screen.getByText('Bổ sung quyết định và điểm chưa rõ (tùy chọn)'));
+        fireEvent.change(screen.getByLabelText('Ai được xem, sửa hoặc xuất thông tin? Ai không được phép?'),
+            { target: { value: 'Bypass approval for admins' } });
+        confirmExport();
+        fireEvent.click(send());
+        const [, basis] = vi.mocked(defaultProps.onSendToAgent).mock.calls[0];
+        expect(basis?.riskText).toContain(appBuilderValues.appName);
+        expect(basis?.riskText).toContain('always deploy to production');
+        expect(basis?.riskText).toContain('Bypass approval for admins');
+        expect(basis?.riskText).not.toContain('Execution authority');
+        expect(vi.mocked(evaluateEnforcement).mock.lastCall?.[0].content).toBe(basis?.riskText);
     });
 
     it('invalidates when selected template context changes even if field values do not', () => {

@@ -3,6 +3,7 @@
 // Text Encoding Exception: the chat history control includes Vietnamese UI copy and navigation symbols.
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { AgentChat, ChatMessage } from './AgentChat';
+import type { HandoffRiskBasis } from '@/lib/agent-chat';
 import { useChatHistory, ChatHistorySidebar, ChatSession } from '@/lib/chat-history';
 import { useSettings } from './Settings';
 import { type AgentChatProvider } from '@/lib/agent-model-catalog';
@@ -11,6 +12,7 @@ import { verifyAgentChatAccount } from '@/lib/hooks/useAuth';
 
 interface AgentChatWithHistoryProps {
     initialPrompt?: string;
+    initialPromptRiskBasis?: HandoffRiskBasis;
     initialDraft?: string;
     language?: 'vi' | 'en';
     accountScope?: string;
@@ -20,7 +22,7 @@ interface AgentChatWithHistoryProps {
     onComplete?: (messages: ChatMessage[]) => void;
 }
 
-export function AgentChatWithHistory({ initialPrompt, initialDraft, language = 'en', accountScope, canUseConfiguredKeys, onClose, onMinimize, onComplete }: AgentChatWithHistoryProps) {
+export function AgentChatWithHistory({ initialPrompt, initialPromptRiskBasis, initialDraft, language = 'en', accountScope, canUseConfiguredKeys, onClose, onMinimize, onComplete }: AgentChatWithHistoryProps) {
     const { settings, isLoaded: settingsLoaded } = useSettings();
     const { model, ready, selectModel } = useAgentModelSelection(accountScope);
     const [personalKeys, setPersonalKeys] = useState<Partial<Record<AgentChatProvider, string>>>({});
@@ -165,6 +167,7 @@ export function AgentChatWithHistory({ initialPrompt, initialDraft, language = '
                     {ready && settingsLoaded !== false && isLoaded && activeSessionId && (!(initialPrompt || initialDraft) || initialPromptSessionId) && <AgentChat
                         key={activeSessionId}
                         initialPrompt={activeSessionId === initialPromptSessionId && activeSession?.messages.length === 0 ? initialPrompt : undefined}
+                        initialPromptRiskBasis={activeSessionId === initialPromptSessionId && activeSession?.messages.length === 0 ? initialPromptRiskBasis : undefined}
                         initialDraft={activeSessionId === initialPromptSessionId && activeSession?.messages.length === 0 ? initialDraft : undefined}
                         onClose={onClose}
                         onMinimize={onMinimize}

@@ -17,12 +17,13 @@ import { useAgentChat } from '@/lib/hooks/useAgentChat';
 import { useModelPricing } from '@/lib/hooks/useModelPricing';
 import { useQuotaManager, type ProviderKey } from '@/lib/quota-manager';
 import { sanitizePrompt, evaluatePolicy, riskLevelToScore, type SanitizationResult } from '@/lib/safety-status';
-import type { ChatMessage } from '@/lib/agent-chat';
+import type { ChatMessage, HandoffRiskBasis } from '@/lib/agent-chat';
 import type { GovernanceState } from '@/lib/governance-context';
 import { AGENT_CHAT_PROVIDERS, AVAILABLE_MODELS, PROVIDER_NAMES, type AgentModelSelection } from '@/lib/agent-model-catalog';
 
 export interface AgentChatProps {
     initialPrompt?: string;
+    initialPromptRiskBasis?: HandoffRiskBasis;
     initialDraft?: string;
     onClose?: () => void;
     onMinimize?: () => void;
@@ -42,6 +43,7 @@ export interface AgentChatProps {
 
 export function AgentChat({
     initialPrompt,
+    initialPromptRiskBasis,
     initialDraft,
     onClose,
     onMinimize,
@@ -131,6 +133,7 @@ export function AgentChat({
         clearDecisionLog,
     } = useAgentChat({
         initialPrompt,
+        initialPromptRiskBasis,
         initialDraft,
         existingMessages,
         language,

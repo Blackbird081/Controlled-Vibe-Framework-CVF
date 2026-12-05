@@ -95,6 +95,12 @@ vi.mock('@/components/AgentChat', async importOriginal => {
 type SessionView = { id: string; texts: string[] };
 const A = 'PROMPT_A';
 const B = 'PROMPT_B';
+// The packet's own guard text prohibits deployment; it is not a deployment request.
+const GUARDED_PACKET = [
+    'CVF GOVERNANCE RULES',
+    'Commit, publication, provider calls and deployment are not authorized by this brief.',
+    'Idea: sell cakes',
+].join('\n');
 
 function seedHistory() {
     const when = '2026-01-01T00:00:00.000Z';
@@ -308,6 +314,32 @@ describe('real AgentChat and useAgentChat receiving seam (in-process provider st
         expect(h.active).not.toBe(aId);
         expect(byId(h, aId).texts).toEqual([]);
         expect(byId(h, h.active).texts.slice(1)).toEqual([B, `STUB_REPLY(${B})`]);
+    });
+
+    it('carries the hand-off risk basis through the shell: guard text alone does not ask for approval', async () => {
+        const confirmSpy = vi.spyOn(window, 'confirm').mockReturnValue(false);
+        const packet = GUARDED_PACKET;
+        mountShell();
+        act(() => {
+            window.dispatchEvent(new CustomEvent('cvf:openAgent', {
+                detail: { prompt: packet, riskBasis: { riskText: 'sell cakes', cvfPhase: 'INTAKE', cvfRiskLevel: 'R1' } },
+            }));
+        });
+        await advance(600);
+        expect(confirmSpy).not.toHaveBeenCalled();
+        expect(providerChat).toHaveBeenCalledTimes(1);
+        expect(lastUserSent(0)).toBe(packet);
+        confirmSpy.mockRestore();
+    });
+
+    it('asks for approval on the same hand-off when no risk basis travels with it', async () => {
+        const confirmSpy = vi.spyOn(window, 'confirm').mockReturnValue(false);
+        mountShell();
+        handoff(GUARDED_PACKET);
+        await advance(600);
+        expect(confirmSpy).toHaveBeenCalledTimes(1);
+        expect(providerChat).not.toHaveBeenCalled();
+        confirmSpy.mockRestore();
     });
 
     it('sends one user message under StrictMode with rerender and minimize/restore', async () => {

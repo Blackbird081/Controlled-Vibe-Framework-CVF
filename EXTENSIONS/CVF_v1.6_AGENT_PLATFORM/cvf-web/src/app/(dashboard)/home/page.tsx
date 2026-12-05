@@ -40,6 +40,7 @@ import {
     TemplatePreviewModal,
     OnboardingTour,
 } from '@/components';
+import type { HandoffRiskBasis } from '@/lib/agent-chat';
 import { HomeBrowseExperience } from '@/components/home/HomeBrowseExperience';
 import { HomeSpecComposer } from '@/components/home/HomeSpecComposer';
 
@@ -603,10 +604,11 @@ export default function HomePage() {
         setWorkflowState('processing');
     }, [selectedTemplate, currentOutput, currentInput, activeExecution, addExecution, newAttemptId]);
 
-    const handleSendToAgent = useCallback((prompt: string) => {
+    const handleSendToAgent = useCallback((prompt: string, riskBasis?: HandoffRiskBasis) => {
         window.dispatchEvent(new CustomEvent('cvf:openAgent', {
             detail: {
                 prompt,
+                ...(riskBasis ? { riskBasis } : {}),
             },
         }));
     }, []);

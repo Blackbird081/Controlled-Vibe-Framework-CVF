@@ -360,6 +360,30 @@ export function buildVietnameseIdeaBrief(
     ].join('\n\n');
 }
 
+/**
+ * Everything the user typed that lands in the hand-off packet (field values, additional context,
+ * review answers, open-item text, resolutions and delegations, plus the field snapshots recorded
+ * with each decision and open item, which the packet prints even after the field changes), and
+ * none of the fixed guidance. This is the risk basis for the hand-off; the packet's own guard
+ * wording is not user intent. Pieces are joined by newlines so a negation cannot span two pieces.
+ */
+export function collectHandoffRiskText(
+    values: Record<string, string>, context = '', review?: IntentSpecReviewState | null,
+): string {
+    const typed = [
+        ...Object.values(values), context,
+        ...(review?.decisions.flatMap(decision => [
+            decision.answer,
+            ...Object.values(decision.sourceValues ?? {}),
+            ...(decision.openItems ?? []).flatMap(point => [
+                point.text, point.resolution ?? '', point.delegation ?? '',
+                ...Object.values(point.sourceValues ?? {}),
+            ]),
+        ]) ?? []),
+    ];
+    return typed.filter(text => text?.trim()).join('\n');
+}
+
 /** Session-local confirmed idea -> agent intake input; no provider inference or execution grant. */
 export function buildIntakeWorkingBrief(
     template: Template, values: Record<string, string>, revision: number,

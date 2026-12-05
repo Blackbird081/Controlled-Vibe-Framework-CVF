@@ -29,8 +29,9 @@ import {
     autoCheckItems,
     calculatePhaseCompliance,
 } from '@/lib/cvf-checklists';
-import { ChatMessage, CVFMode, MODE_CONFIG, detectSpecMode } from '@/lib/agent-chat';
+import { ChatMessage, CVFMode, HandoffRiskBasis, MODE_CONFIG, detectSpecMode } from '@/lib/agent-chat';
 import { evaluateEnforcement } from '@/lib/enforcement';
+import { highestRisk, normalizeRiskLevel, parseRiskLevel } from '@/lib/risk-check';
 import { calculateFactualScore } from '@/lib/factual-scoring';
 import { logEnforcementDecision, logPreUatFailure } from '@/lib/enforcement-log';
 import { usePhaseDetection } from './usePhaseDetection';
@@ -58,6 +59,8 @@ interface AgentChatLabels {
 
 interface UseAgentChatOptions {
     initialPrompt?: string;
+    /** Applies to the initial hand-off message only; later messages use full-content inference. */
+    initialPromptRiskBasis?: HandoffRiskBasis;
     initialDraft?: string;
     existingMessages?: ChatMessage[];
     language: 'vi' | 'en';
@@ -86,6 +89,7 @@ function budgetExceededMessage(language: 'vi' | 'en'): string {
 
 export function useAgentChat({
     initialPrompt,
+    initialPromptRiskBasis,
     initialDraft,
     existingMessages,
     language,
@@ -106,6 +110,8 @@ export function useAgentChat({
         externalGovernanceState || loadGovernanceState() || DEFAULT_GOVERNANCE_STATE
     );
     const governanceStateRef = useRef<GovernanceState>(governanceState);
+    // One-shot: consumed by the first evaluation of exactly the hand-off packet text.
+    const handoffRiskRef = useRef<{ content: string; basis: HandoffRiskBasis } | null>(null);
 
     useEffect(() => {
         governanceStateRef.current = governanceState;
@@ -425,13 +431,25 @@ ${attachedFile.content}
         setMessages(prev => [...prev, userMessage]);
 
         const govState = governanceStateRef.current;
+        const handoff = handoffRiskRef.current;
+        // An attachment is user content outside the packet, so it is always scanned in full.
+        const handoffBasis = handoff && handoff.content === content && finalContent === content ? handoff.basis : undefined;
+        handoffRiskRef.current = null;
         const budgetStatus = checkBudget();
         const enforcement = evaluateEnforcement({
             mode: currentModeRef.current,
             content: finalContent,
+            ...(handoffBasis ? { riskText: handoffBasis.riskText } : {}),
             budgetOk: budgetStatus.ok,
-            cvfPhase: govState.phase,
-            cvfRiskLevel: govState.riskLevel,
+            cvfPhase: govState.phase ?? handoffBasis?.cvfPhase,
+            // The basis can only add to a declared level, never lower one the user or governance already set.
+            // An unreadable declared level fails closed to R3, as evaluateEnforcement does.
+            cvfRiskLevel: handoffBasis
+                ? highestRisk(
+                    govState.riskLevel === undefined ? null : normalizeRiskLevel(govState.riskLevel),
+                    parseRiskLevel(handoffBasis.cvfRiskLevel),
+                ) ?? 'R3'
+                : govState.riskLevel,
             requiresSkillPreflight: Boolean(govState.toolkitEnabled && govState.phase === 'BUILD'),
         });
         logEnforcementDecision({
@@ -441,6 +459,7 @@ ${attachedFile.content}
             context: {
                 hasFile: Boolean(attachedFile),
                 provider,
+                ...(handoffBasis ? { riskBasis: 'handoff_source_fields' } : {}),
             },
         });
 
@@ -581,11 +600,12 @@ ${attachedFile.content}
                 };
                 setMessages((prev) => [...prev, systemMessage]);
 
-                void handleSendMessage(initialPrompt);
+                handoffRiskRef.current = initialPromptRiskBasis ? { content: initialPrompt, basis: initialPromptRiskBasis } : null;
+                void handleSendMessage(initialPrompt).finally(() => { handoffRiskRef.current = null; });
             }, 500);
             return () => clearTimeout(timer);
         }
-    }, [initialPrompt, language, handleSendMessage]);
+    }, [initialPrompt, initialPromptRiskBasis, language, handleSendMessage]);
 
     const handleComplete = useCallback(() => {
         onComplete?.(messages);

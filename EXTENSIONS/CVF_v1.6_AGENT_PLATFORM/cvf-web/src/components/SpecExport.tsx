@@ -19,7 +19,8 @@ import { getTemplateDescription, getTemplateFieldLabel, getTemplateIntentPattern
 import { buildPortableAgentHandoffReadiness } from '@/lib/spec-export-portable-handoff';
 import { homeFirstPreviewAuthoritySentence, homeFirstPreviewIntakeLine, homeFirstPreviewPhase, homeFirstPreviewPurposeLine, homeIntakeExecution, homeIntakeExecutionFirstPreview, homeIntakeRulesFirstPreview, homeIntakeRulesNoFirstPreview, homeOutsidePartGuardrail, homeOutsidePartGuardrailAnchor, homeTalkingToUser, homeIntakeValidation, homeNoInputsRecorded } from '@/lib/spec-export-home-intake';
 import { getHomeCommonQuestions, isHomeCommonQuestion } from '@/lib/home-spec-common-questions';
-import { buildEnglishWorkingBrief, buildEnglishWorkingValues, buildIntakeWorkingBrief, buildVietnameseIdeaBrief } from '@/lib/spec-export-english-working-brief';
+import type { HandoffRiskBasis } from '@/lib/agent-chat';
+import { buildEnglishWorkingBrief, buildEnglishWorkingValues, buildIntakeWorkingBrief, buildVietnameseIdeaBrief, collectHandoffRiskText } from '@/lib/spec-export-english-working-brief';
 import {
     autoDetectGovernance,
     buildGovernanceSpecBlock,
@@ -30,7 +31,7 @@ interface SpecExportProps {
     template: Template;
     values: Record<string, string>;
     onClose?: () => void;
-    onSendToAgent?: (spec: string) => void;
+    onSendToAgent?: (spec: string, riskBasis?: HandoffRiskBasis) => void;
 }
 
 type ExportLanguage = 'en' | 'vi'; type ExportMode = 'simple' | 'governance' | 'full';
@@ -695,9 +696,12 @@ export function SpecExport({ template, values, onClose, onSendToAgent }: SpecExp
     const hasIdea = Object.values(sourceValues).some(value => value.trim());
     const missing = evaluateSpecGate(template.fields.filter(field => field.required), sourceValues).missing;
     // This confirmed handoff starts one agent conversation in INTAKE (R1). Source content can raise it.
+    const handoffRiskBasis: HandoffRiskBasis = {
+        riskText: collectHandoffRiskText(sourceValues, context, draftReview.review), cvfPhase: 'INTAKE', cvfRiskLevel: 'R1',
+    };
     const enforcement = evaluateEnforcement({
-        mode: exportMode, content: Object.values(sourceValues).join(' '), budgetOk: true,
-        cvfPhase: 'INTAKE', cvfRiskLevel: 'R1',
+        mode: exportMode, content: handoffRiskBasis.riskText, budgetOk: true,
+        cvfPhase: handoffRiskBasis.cvfPhase, cvfRiskLevel: handoffRiskBasis.cvfRiskLevel,
     });
     const canSend = Boolean(packet) && enforcement.status === 'ALLOW';
     const control = 'min-h-11 rounded-lg border border-gray-300 px-3 py-2 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500 disabled:cursor-not-allowed disabled:opacity-50 dark:border-gray-600';
@@ -822,7 +826,8 @@ export function SpecExport({ template, values, onClose, onSendToAgent }: SpecExp
                     if (!canSend) return;
                     logEnforcementDecision({ source: 'spec_export', mode: exportMode, enforcement,
                         context: { templateId: template.id, templateName: template.name } });
-                    onSendToAgent(packet);
+                    // The agent must judge risk on the user's own fields, not on the packet's guard text.
+                    onSendToAgent(packet, handoffRiskBasis);
                     onClose?.();
                 }} className={`${control} text-indigo-700 dark:text-indigo-300`}>Gửi Working Brief cho Agent INTAKE</button>}
             </div>

@@ -16,6 +16,14 @@
 - CVF Web: the multi-agent panel refuses Alibaba before any workflow, confirm
   dialog or provider call, and asks the user to run Qwen from Home, where the
   free-quota guard applies. Self-UAT refuses it the same way.
+- CVF Web: multi-agent workflows run again. A stale state read skipped every
+  agent while the run still reported completed; each agent now runs once, a
+  missing key or provider error marks the run failed, and the results stay on
+  screen instead of the panel closing on success.
+- CVF Web: a multi-agent run is checked for risk once, on the user's request,
+  before any provider call. Role guidance and earlier agents' AI text no longer
+  trigger an R3 confirmation mid-run or block simple mode; a risky request or a
+  declared higher level still asks once before anything starts.
 
 ## [v5.0.0] — Major Release — 2026-12-05
 

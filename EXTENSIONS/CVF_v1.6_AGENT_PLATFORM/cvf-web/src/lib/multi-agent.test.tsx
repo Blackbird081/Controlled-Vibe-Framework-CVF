@@ -159,6 +159,20 @@ describe('Multi-Agent Module', () => {
             expect(result.current.workflow!.tasks[0].status).toBe('pending');
         });
 
+        it('adds a task in the same tick as createWorkflow, before a re-render (no stale workflow closure)', () => {
+            const { result } = renderHook(() => useMultiAgentWorkflow());
+            let ids: string[] = [];
+            act(() => {
+                result.current.createWorkflow('fullCycle');
+                ids = [
+                    result.current.addTask('orchestrator', 'first').id,
+                    result.current.addTask('architect', 'second').id,
+                ];
+            });
+            expect(result.current.workflow!.tasks.map(task => task.agentId)).toEqual(['orchestrator', 'architect']);
+            expect(new Set(ids).size).toBe(2);
+        });
+
         it('should not add task when no workflow exists', () => {
             const { result } = renderHook(() => useMultiAgentWorkflow());
             act(() => {

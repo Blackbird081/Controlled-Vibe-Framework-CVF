@@ -42,29 +42,7 @@ vi.mock('./GovernancePanel', () => ({
         return <button onClick={() => { onRunSelfUAT('uat').then(setShown, (e: Error) => setShown(`UAT:${e.message}`)); }}>run-uat {shown}</button>;
     },
 }));
-// The real hook's addTask closes over a null workflow on the first loop pass; this stub keeps
-// the sequential loop reachable so the provider branch is actually exercised.
-vi.mock('@/lib/multi-agent', async importOriginal => {
-    const actual = await importOriginal<typeof import('@/lib/multi-agent')>();
-    return {
-        ...actual,
-        useMultiAgentWorkflow: () => {
-            const [workflow, setWorkflow] = useState<ReturnType<typeof actual.useMultiAgentWorkflow>['workflow']>(null);
-            const [isRunning, setIsRunning] = useState(false);
-            return {
-                workflow, isRunning, setIsRunning,
-                createWorkflow: (key: keyof typeof actual.WORKFLOW_TEMPLATES) => {
-                    const t = actual.WORKFLOW_TEMPLATES[key];
-                    const wf = { id: 'wf', name: t.name, description: t.description, agents: [...t.agents], tasks: [], status: 'idle' as const, currentAgentIndex: 0 };
-                    setWorkflow(wf);
-                    return wf;
-                },
-                addTask: (agentId: string, input: string) => ({ id: `task_${agentId}`, agentId, input, status: 'pending' as const }),
-                updateTaskStatus: () => {}, moveToNextAgent: () => {}, setWorkflowStatus: () => {}, reset: () => setWorkflow(null),
-            };
-        },
-    };
-});
+// The real useMultiAgentWorkflow hook is used, so the provider branch is reached as in the app.
 
 const MESSAGE = { en: 'Use Qwen from Home to enforce the free quota.', vi: 'Hãy dùng Qwen từ Trang chủ để kiểm tra hạn mức miễn phí.' };
 

@@ -411,10 +411,8 @@ function DashboardLayoutInner({ children }: { children: React.ReactNode }) {
             {visibleModal === 'multi-agent' && (
                 <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-0 md:p-4">
                     <div className="w-full h-full md:h-[85vh] md:max-w-5xl rounded-none md:rounded-xl overflow-hidden shadow-2xl bg-white dark:bg-gray-900">
-                        <MultiAgentPanel
-                            onClose={closeActiveModal}
-                            onComplete={closeActiveModal}
-                        />
+                        {/* No onComplete: closing on success unmounted the panel before the user could read the outputs. */}
+                        <MultiAgentPanel onClose={closeActiveModal} />
                     </div>
                 </div>
             )}

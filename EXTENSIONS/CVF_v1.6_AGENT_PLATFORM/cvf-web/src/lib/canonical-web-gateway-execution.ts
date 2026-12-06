@@ -1,4 +1,4 @@
-import { prepareClaudeSubscription, isClaudeSubscriptionMode, resolveClaudeSubscriptionModel } from './server/claude-cli-profile';
+import { prepareClaudeSubscription, resolveClaudeSubscriptionModel } from './server/claude-cli-profile';
 /**
  * Canonical Web Gateway Execution - CSCC-R1-T2
  *
@@ -21,7 +21,7 @@ import { prepareClaudeSubscription, isClaudeSubscriptionMode, resolveClaudeSubsc
  * (`assertNonVisionExecutionPathIsDirect`); the candidate physically wires
  * the port and the direct-only assertion fails closed in this revision.
  */
-import { CanonicalExecutionAdapter, ProviderExecutionBridge, ProviderRegistry, QuotaLedger, ProviderHealthMonitor, RoutingPolicyEngine, GatewayReceiptBuilder, CredentialBoundary, createClaudeCliExecutionAdapter, probeClaudeCliSubscription, createAlibabaExecutionAdapter, createOpenAiExecutionAdapter } from 'cvf-model-gateway';
+import { CanonicalExecutionAdapter, ProviderExecutionBridge, ProviderRegistry, QuotaLedger, ProviderHealthMonitor, RoutingPolicyEngine, GatewayReceiptBuilder, CredentialBoundary, createClaudeCliExecutionAdapter, probeClaudeCliSubscription, createAlibabaExecutionAdapter, createOpenAiExecutionAdapter, createAnthropicExecutionAdapter } from 'cvf-model-gateway';
 import type {
     CanonicalExecutionAttemptBoundaryInput,
     CanonicalExecutionAttemptBoundaryOutcome,
@@ -39,8 +39,10 @@ import {
 } from './provider-attempt-admission';
 import { ALIBABA_API_KEY_ENV_NAMES, resolveAlibabaRuntimeEnv } from './alibaba-env';
 import { OPENAI_API_KEY_ENV_NAMES } from './openai-env';
-import { GOVERNED_ROUTE_DEFAULT_MODEL, GOVERNED_ROUTE_OPENAI_MODELS } from './governed-route-providers';
+import { ANTHROPIC_API_KEY_ENV_NAMES } from './anthropic-env';
+import { GOVERNED_ROUTE_CLAUDE_DEFAULT_MODEL, GOVERNED_ROUTE_CLAUDE_MODELS, GOVERNED_ROUTE_DEFAULT_MODEL, GOVERNED_ROUTE_OPENAI_MODELS } from './governed-route-providers';
 import { composeProviderRequestSignal } from './provider-request-cancellation';
+import { resolveProviderDeadlineMs } from './execute-route-budget';
 import { CVF_SYSTEM_PROMPT } from './ai/types';
 import { buildGatewayExecutionDiagnostic } from './execution-diagnostics';
 import type { ExecutionRequest, ExecutionResponse } from './ai/types';
@@ -151,16 +153,17 @@ export function createCanonicalWebGatewayExecutor(bridge: ProviderExecutionBridg
 
 
 
-export const CANONICAL_WEB_PROFILE_DENIED_MESSAGE = 'This route supports Alibaba, OpenAI and Claude subscription text requests only.' as const;
+export const CANONICAL_WEB_PROFILE_DENIED_MESSAGE = 'This route supports Alibaba, OpenAI and Claude text requests only.' as const;
 
 /**
- * Candidate profile is checked before any HTML or vision preparation. OpenAI is admitted by provider id only; a missing
+ * Candidate profile is checked before any HTML or vision preparation. OpenAI and Claude are admitted by provider id only
+ * (Claude runs the subscription lane when `isClaudeSubscriptionMode()` holds, otherwise the server API-key lane); a missing
  * server key is reported by the route's "API key not configured" 400 response, never by silently routing elsewhere.
  */
 export function canonicalWebProfileDenied(body: Partial<ExecutionRequest>, defaultProvider: string | undefined): boolean {
     const raw = body as Record<string, unknown>;
     const provider = body.provider || defaultProvider || 'openai';
-    return !(provider === 'alibaba' || provider === 'openai' || (provider === 'claude' && isClaudeSubscriptionMode())) || Boolean(body.htmlPilotIntent) || body.templateId === 'web_build_handoff'
+    return !(provider === 'alibaba' || provider === 'openai' || provider === 'claude') || Boolean(body.htmlPilotIntent) || body.templateId === 'web_build_handoff'
         || Boolean(body.imageUrl || body.imageBase64 || body.mimeType || raw.vision);
 }
 
@@ -253,6 +256,65 @@ export function createOpenAiCanonicalWebExecutor(options: {
     const bridge = new ProviderExecutionBridge({
         routing: new RoutingPolicyEngine(registry, health, quota), credential, health, quota,
         receipt: new GatewayReceiptBuilder(), credentialRefs: new Map([['openai', reference]]), adapters: new Map([['openai', adapter]]),
+    });
+    return createCanonicalWebGatewayExecutor(bridge);
+}
+
+/** Default model for the Claude API-key canonical route; the subscription lane keeps its own `sonnet` alias. */
+export const CANONICAL_WEB_CLAUDE_DEFAULT_MODEL = GOVERNED_ROUTE_CLAUDE_DEFAULT_MODEL;
+export const CANONICAL_WEB_CLAUDE_ALLOWED_MODELS = GOVERNED_ROUTE_CLAUDE_MODELS;
+/** Exactly the Claude models offered in Settings; unlike OpenAI there is no server-side extension list. */
+export function isClaudeModelAllowed(model: string): boolean {
+    return CANONICAL_WEB_CLAUDE_ALLOWED_MODELS.includes(model);
+}
+
+/**
+ * Build the existing Gateway owners for one Claude API-key text route, with no alternate provider. The endpoint is
+ * fixed to the Gateway-admitted Anthropic host; usage comes from the provider response only. The key is read at each
+ * invocation from CVF_ANTHROPIC_API_KEY, then ANTHROPIC_API_KEY. Each call's deadline fits the route response budget that is
+ * still left (routeStartedAtMs) minus a safety margin, or the fixed 75 s ceiling without it; CVF_AI_PROVIDER_TIMEOUT_MS may
+ * only shorten it.
+ */
+export function createAnthropicCanonicalWebExecutor(options: {
+    model?: string;
+    maxTokens?: number;
+    routeStartedAtMs?: number;
+    env?: Record<string, string | undefined>;
+    adapter?: import('cvf-model-gateway').ProviderExecutionAdapter;
+}): CanonicalWebGatewayExecutor {
+    const readEnv = () => options.env ?? {
+        ...Object.fromEntries(ANTHROPIC_API_KEY_ENV_NAMES.map(name => [name, process.env[name]])),
+        CVF_AI_PROVIDER_TIMEOUT_MS: process.env.CVF_AI_PROVIDER_TIMEOUT_MS,
+    };
+    const env: Record<string, string | undefined> = { ...readEnv() };
+    const credential = new CredentialBoundary(env);
+    const reference = { providerId: 'claude', keyId: 'web-claude', envNames: [...ANTHROPIC_API_KEY_ENV_NAMES] };
+    const model = options.model || CANONICAL_WEB_CLAUDE_DEFAULT_MODEL;
+    const registry = new ProviderRegistry([{ id: 'claude', displayName: 'Claude', status: 'enabled', riskClass: 'low', models: [{ id: model, riskClass: 'low' }] }]);
+    const quota = new QuotaLedger();
+    const health = new ProviderHealthMonitor();
+    const providerTimeoutMs = () => {
+        const configured = Number(env.CVF_AI_PROVIDER_TIMEOUT_MS);
+        const fit = resolveProviderDeadlineMs(options.routeStartedAtMs);
+        return Number.isFinite(configured) && configured > 0 ? Math.min(configured, fit) : fit;
+    };
+    const adapter: import('cvf-model-gateway').ProviderExecutionAdapter = {
+        providerId: 'claude',
+        execute(input) {
+            // Refresh the same boundary object at invocation, including removals; never expose secret values.
+            const latest = { ...readEnv() };
+            for (const key of Object.keys(env)) delete env[key];
+            Object.assign(env, latest);
+            // The deadline is recomputed per call so a retry or continuation never outlives the route budget.
+            const configuredAdapter = options.adapter ?? createAnthropicExecutionAdapter({
+                credential, credentialRef: reference, env, maxTokens: options.maxTokens, timeoutMs: providerTimeoutMs(), composeRequestSignal: composeProviderRequestSignal,
+            });
+            return configuredAdapter.execute(input);
+        },
+    };
+    const bridge = new ProviderExecutionBridge({
+        routing: new RoutingPolicyEngine(registry, health, quota), credential, health, quota,
+        receipt: new GatewayReceiptBuilder(), credentialRefs: new Map([['claude', reference]]), adapters: new Map([['claude', adapter]]),
     });
     return createCanonicalWebGatewayExecutor(bridge);
 }

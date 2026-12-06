@@ -166,6 +166,21 @@ describe("provider capability registry", () => {
     )).toThrow(UnsupportedMethodError);
   });
 
+  it("registers the three Claude API-key lane models for text generation only", () => {
+    for (const modelId of ["claude-opus-5-5", "claude-sonnet-5-5", "claude-haiku-5-5"]) {
+      expect(getProviderMethodContract(PROVIDER_CAPABILITY_REGISTRY, "claude", modelId)).toEqual({
+        providerId: "claude",
+        modelId,
+        supportedMethods: ["complete", "chat"],
+        defaultMethod: "complete",
+        capabilityRef: `provider-capability/claude/${modelId}`,
+      });
+      expect(() => assertRegistryProviderMethodSupported(PROVIDER_CAPABILITY_REGISTRY, "claude", modelId, "complete")).not.toThrow();
+      expect(() => assertRegistryProviderMethodSupported(PROVIDER_CAPABILITY_REGISTRY, "claude", modelId, "vision")).toThrow(UnsupportedMethodError);
+    }
+    expect(getProviderMethodContract(PROVIDER_CAPABILITY_REGISTRY, "claude", "claude-opus-4-1")).toBeNull();
+  });
+
   it("registers all bounded Alibaba free-quota LLM ledger models as chat candidates", () => {
     const alibaba = PROVIDER_CAPABILITY_REGISTRY.find((entry) => entry.providerId === "alibaba");
     expect(alibaba).toBeDefined();

@@ -86,7 +86,7 @@ const defaultSettings: SettingsData = {
 /**
  * Idempotent migration of saved settings to the governed route: a saved default/role provider the route cannot run
  * (gemini, openrouter, deepseek) is remapped to OpenAI, and a saved model that is no longer offered (for
- * example o1) falls back to the provider default. Anthropic is left alone (it is valid on the native subscription lane).
+ * example o1) falls back to the provider default. Anthropic is left alone (it runs on the subscription lane or the server API-key lane).
  */
 export function migrateSettingsForGovernedRoute(input: SettingsData): { settings: SettingsData; changed: boolean } {
     let changed = false;

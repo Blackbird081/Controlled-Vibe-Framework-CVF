@@ -16,6 +16,7 @@ describe('/api/providers', () => {
         delete process.env.OPENAI_API_KEY;
         delete process.env.CVF_OPENAI_API_KEY;
         delete process.env.ANTHROPIC_API_KEY;
+        delete process.env.CVF_ANTHROPIC_API_KEY;
         delete process.env.GOOGLE_AI_API_KEY;
         delete process.env.ALIBABA_API_KEY;
         delete process.env.DASHSCOPE_API_KEY;
@@ -132,6 +133,17 @@ describe('/api/providers', () => {
         const openai = data.providers.find((p: { provider: string }) => p.provider === 'openai');
 
         expect(openai.laneStatus).toBe('EXPERIMENTAL');
+    });
+
+    it('reports the Claude API-key lane from CVF_ANTHROPIC_API_KEY first, as EXPERIMENTAL, without exposing the value', async () => {
+        process.env.CVF_ANTHROPIC_API_KEY = 'cvf-claude-key';
+        process.env.ANTHROPIC_API_KEY = 'machine-claude-key';
+
+        const data = await (await GET(new NextRequest('http://localhost/api/providers'))).json();
+        const claude = data.providers.find((p: { provider: string }) => p.provider === 'claude');
+
+        expect(claude).toMatchObject({ configured: true, model: 'claude-sonnet-5-5', laneStatus: 'EXPERIMENTAL', keySourceName: 'CVF_ANTHROPIC_API_KEY', readiness: 'live_task_ready' });
+        expect(JSON.stringify(data)).not.toContain('claude-key');
     });
 
     it('proves configured readiness does not imply certified status for any provider', async () => {

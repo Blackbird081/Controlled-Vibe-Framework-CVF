@@ -133,4 +133,15 @@ export const PROVIDER_CAPABILITY_REGISTRY = [
       },
     ],
   },
+  {
+    contractVersion: "cvf.providerCapability.v1",
+    providerId: "claude",
+    capabilityRef: "provider-capability/claude",
+    ownerRefs: PROVIDER_CAPABILITY_OWNER_REFS,
+    models: [
+      { modelId: "claude-opus-5-5", supportedMethods: ["complete", "chat"], defaultMethod: "complete" },
+      { modelId: "claude-sonnet-5-5", supportedMethods: ["complete", "chat"], defaultMethod: "complete" },
+      { modelId: "claude-haiku-5-5", supportedMethods: ["complete", "chat"], defaultMethod: "complete" },
+    ],
+  },
 ] as const satisfies readonly ProviderCapabilityFile[];

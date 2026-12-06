@@ -229,7 +229,7 @@ process.stdout.write('READY\n');process.stdin.once('data',async()=>{const result
 });
 
 describe('closed Gateway failure projection for API-key lanes', () => {
-    function apiFailed(providerId: 'openai' | 'alibaba', providerDiagnostic: Record<string, unknown>, extra: { retryable?: boolean; errorClass?: string; attemptOutcome?: string } = {}) {
+    function apiFailed(providerId: 'openai' | 'alibaba' | 'claude', providerDiagnostic: Record<string, unknown>, extra: { retryable?: boolean; errorClass?: string; attemptOutcome?: string } = {}) {
         const value = result(); delete value.response;
         value.materialContextManifestDisposition = 'attached'; value.attemptOutcome = (extra.attemptOutcome ?? 'invoked') as never;
         value.receipt = { ...value.receipt, providerId, selectedModelId: 'm', metadata: { materialContextManifestDigest: 'c'.repeat(64) } };
@@ -242,6 +242,8 @@ describe('closed Gateway failure projection for API-key lanes', () => {
         ['openai', { code: 'provider_http_error', httpStatus: 401, credentialFingerprint: 'a'.repeat(12) }, { code: 'provider_http_error', httpStatus: 401 }],
         ['openai', { code: 'quota_locked', httpStatus: 429, usage: { totalTokens: 7, bogus: 1 } }, { code: 'quota_locked', httpStatus: 429, usage: { totalTokens: 7 } }],
         ['alibaba', { code: 'provider_timeout' }, { code: 'provider_timeout' }],
+        ['claude', { code: 'quota_locked', httpStatus: 402, credentialFingerprint: 'a'.repeat(12) }, { code: 'quota_locked', httpStatus: 402 }],
+        ['claude', { code: 'provider_http_error', httpStatus: 529 }, { code: 'provider_http_error', httpStatus: 529 }],
     ] as const)('captures only closed code/status/usage for %s %j and stays UNKNOWN with no resend', async (providerId, diagnostic, expected) => {
         const f = fixture(); f.execute.mockResolvedValue(apiFailed(providerId, diagnostic as Record<string, unknown>, { errorClass: 'policy_denied', retryable: true })); const outcome = await f.worker.run();
         expect(outcome).toEqual({ ok: false, reason: 'MAO_OUTCOME_UNKNOWN', safeGatewayFailure: { providerId, errorClass: 'policy_denied', retryable: true, providerDiagnostic: expected } });

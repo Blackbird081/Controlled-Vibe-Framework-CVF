@@ -429,6 +429,8 @@ export { createAlibabaExecutionAdapter } from "./providers/alibaba/execution-ada
 export type { AlibabaExecutionAdapterOptions, AlibabaExecutionFetch, AlibabaRequestSignal } from "./providers/alibaba/execution-adapter";
 export { createOpenAiExecutionAdapter, resolveOpenAiChatEndpoint, openAiUsesCompletionTokenParam, OPENAI_CHAT_COMPLETIONS_ENDPOINT } from "./providers/openai/execution-adapter";
 export type { OpenAiExecutionAdapterOptions, OpenAiExecutionFetch, OpenAiRequestSignal } from "./providers/openai/execution-adapter";
+export { createAnthropicExecutionAdapter, ANTHROPIC_EXECUTION_MODELS, ANTHROPIC_API_ORIGIN, ANTHROPIC_MESSAGES_ENDPOINT, ANTHROPIC_MIN_MAX_TOKENS } from "./providers/anthropic/execution-adapter";
+export type { AnthropicExecutionAdapterOptions, AnthropicExecutionFetch, AnthropicRequestSignal } from "./providers/anthropic/execution-adapter";
 export { ProviderExecutionError, sanitizeGatewayProviderUsage, sanitizeProviderCredentialFingerprint } from "./unified-gateway-interface-contract";
 export type { GatewayProviderDiagnostic, GatewayProviderDiagnosticCode, GatewayProviderUsage } from "./unified-gateway-interface-contract";
 

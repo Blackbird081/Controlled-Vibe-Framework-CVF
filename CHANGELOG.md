@@ -4,8 +4,25 @@
 
 ## [Unreleased]
 
+### Added
+
+- CVF Web: Claude now runs on the governed route with your own Anthropic API
+  key (Claude Opus 5.5, Sonnet 5.5 or Haiku 5.5), next to OpenAI and Alibaba.
+  Set `CVF_ANTHROPIC_API_KEY` (or `ANTHROPIC_API_KEY`) on the server. The
+  subscription lane is unchanged and still wins when it is switched on. The
+  lane is marked Experimental: one live call through the Model Gateway adapter
+  passed on Claude Sonnet 5.5; a live run through the whole governed route is
+  still to come. The Model Gateway uses the official `@anthropic-ai/sdk` for it: in an
+  existing checkout, run `npm install` in `EXTENSIONS/CVF_MODEL_GATEWAY` once
+  before starting or building CVF Web.
+
 ### Fixed
 
+- CVF Web: the default Claude model is now `claude-sonnet-5-5` instead of a
+  retired id, and Claude answers are read from every text block, so an answer
+  that follows a thinking block is no longer lost or reported empty.
+- CVF Web: a request for a provider the governed route does not run is refused
+  instead of silently falling through to Alibaba.
 - CVF Web: sending a confirmed Working Brief from Home to the agent no longer
   asks for an R3 risk confirmation just because the brief's own guidance
   mentions deployment. The first hand-off message is judged on what the user

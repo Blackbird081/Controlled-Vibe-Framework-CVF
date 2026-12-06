@@ -29,7 +29,7 @@ being certified for parity, quality, cost, speed, reliability, or rate limits.
 | DeepSeek | `deepseek-chat` | `CERTIFIED`: latest governed live canary PASS 6/6 on 2026-05-09. | Model-specific governed-path evidence; not a parity claim. |
 | OpenAI | `gpt-4o-mini` | Historical/model-specific: 2026-05-09 governed live canary receipts are present, but their later projection does not itself reverse the reviewed R65 Option B disposition. The lane is not currently `CERTIFIED`. | `EXPERIMENTAL`; no certification badge or blanket OpenAI parity claim. Fresh governed promotion must reconcile the readiness matrix and Known Limitations L-007. |
 | Gemini | operator-selected | Adapter-ready direction. | No public parity claim in this repo. |
-| Claude | operator-selected | Adapter-ready direction. | No public parity claim in this repo. |
+| Claude (API key) | `claude-sonnet-5-5` (default), `claude-opus-5-5`, `claude-haiku-5-5` | `EXPERIMENTAL`: governed-route API-key lane added 2026-12-06; one Model Gateway adapter live call passed on `claude-sonnet-5-5`. Not `CERTIFIED`. | Requires an operator-supplied key on the server (`CVF_ANTHROPIC_API_KEY` or `ANTHROPIC_API_KEY`); no governed-route canary yet and no parity claim. |
 
 ## Adapter Requirements
 

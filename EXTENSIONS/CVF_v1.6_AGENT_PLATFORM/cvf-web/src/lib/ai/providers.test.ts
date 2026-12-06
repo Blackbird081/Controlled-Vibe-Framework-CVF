@@ -191,7 +191,7 @@ describe('ai/providers', () => {
             fetchMock.mockResolvedValueOnce({
                 ok: true,
                 json: async () => ({
-                    content: [{ text: 'Hello from Claude' }],
+                    content: [{ type: 'text', text: 'Hello from Claude' }],
                     usage: { input_tokens: 20, output_tokens: 30 },
                 }),
             });
@@ -201,6 +201,20 @@ describe('ai/providers', () => {
             expect(result.output).toBe('Hello from Claude');
             expect(result.provider).toBe('claude');
             expect(result.tokensUsed).toBe(50);
+        });
+
+        it('reads every text block and skips a leading thinking block', async () => {
+            fetchMock.mockResolvedValueOnce({
+                ok: true,
+                json: async () => ({
+                    content: [{ type: 'thinking', thinking: 'plan' }, { type: 'text', text: 'Hello ' }, { type: 'text', text: 'world' }],
+                    usage: { input_tokens: 1, output_tokens: 2 },
+                }),
+            });
+
+            const result = await executeAI('claude', 'sk-ant-test', 'Say hello');
+            expect(result.success).toBe(true);
+            expect(result.output).toBe('Hello world');
         });
 
         it('handles Claude API error', async () => {
@@ -226,7 +240,7 @@ describe('ai/providers', () => {
             fetchMock.mockResolvedValueOnce({
                 ok: true,
                 json: async () => ({
-                    content: [{ text: 'ok' }],
+                    content: [{ type: 'text', text: 'ok' }],
                     usage: { input_tokens: 1, output_tokens: 1 },
                 }),
             });
@@ -241,7 +255,7 @@ describe('ai/providers', () => {
             fetchMock.mockResolvedValueOnce({
                 ok: true,
                 json: async () => ({
-                    content: [{ text: 'custom model response' }],
+                    content: [{ type: 'text', text: 'custom model response' }],
                     usage: { input_tokens: 10, output_tokens: 20 },
                 }),
             });

@@ -358,7 +358,7 @@ export interface ProviderStatus {
 // Default models per provider (should match AVAILABLE_MODELS in Settings.tsx)
 export const DEFAULT_MODELS: Record<AIProvider, string> = {
     openai: GOVERNED_ROUTE_DEFAULT_MODEL,
-    claude: 'claude-sonnet-4-20250514',
+    claude: 'claude-sonnet-5-5',
     gemini: 'gemini-2.5-flash',
     alibaba: 'qwen-flash',
     openrouter: 'meta-llama/llama-4-maverick',

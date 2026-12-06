@@ -431,6 +431,8 @@ export { createOpenAiExecutionAdapter, resolveOpenAiChatEndpoint, openAiUsesComp
 export type { OpenAiExecutionAdapterOptions, OpenAiExecutionFetch, OpenAiRequestSignal } from "./providers/openai/execution-adapter";
 export { createAnthropicExecutionAdapter, ANTHROPIC_EXECUTION_MODELS, ANTHROPIC_API_ORIGIN, ANTHROPIC_MESSAGES_ENDPOINT, ANTHROPIC_MIN_MAX_TOKENS } from "./providers/anthropic/execution-adapter";
 export type { AnthropicExecutionAdapterOptions, AnthropicExecutionFetch, AnthropicRequestSignal } from "./providers/anthropic/execution-adapter";
+export { createGeminiExecutionAdapter, GEMINI_EXECUTION_MODELS, GEMINI_API_ORIGIN, GEMINI_API_VERSION, GEMINI_MIN_MAX_OUTPUT_TOKENS, GEMINI_MAX_MAX_OUTPUT_TOKENS } from "./providers/gemini/execution-adapter";
+export type { GeminiExecutionAdapterOptions, GeminiExecutionFetch, GeminiRequestSignal } from "./providers/gemini/execution-adapter";
 export { ProviderExecutionError, sanitizeGatewayProviderUsage, sanitizeProviderCredentialFingerprint } from "./unified-gateway-interface-contract";
 export type { GatewayProviderDiagnostic, GatewayProviderDiagnosticCode, GatewayProviderUsage } from "./unified-gateway-interface-contract";
 

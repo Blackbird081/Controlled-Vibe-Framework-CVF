@@ -470,7 +470,7 @@ describe('Alibaba canonical candidate', () => {
         const { canonicalWebProfileDenied } = await import('./canonical-web-gateway-execution');
         expect(canonicalWebProfileDenied({ provider: 'openai' }, undefined)).toBe(false);
         expect(canonicalWebProfileDenied({}, 'openai')).toBe(false);
-        for (const provider of ['gemini', 'deepseek', 'openrouter'] as const) {
+        for (const provider of ['deepseek', 'openrouter'] as const) {
             expect(canonicalWebProfileDenied({ provider }, undefined)).toBe(true);
             expect(canonicalWebProfileDenied({}, provider)).toBe(true);
         }
@@ -485,6 +485,15 @@ describe('Alibaba canonical candidate', () => {
         expect(canonicalWebProfileDenied({ provider: 'claude', mimeType: 'image/png' }, undefined)).toBe(true);
         expect(canonicalWebProfileDenied({ provider: 'claude', templateId: 'web_build_handoff' }, undefined)).toBe(true);
         expect(canonicalWebProfileDenied({ provider: 'claude', htmlPilotIntent: { operationKey: 'x' } }, undefined)).toBe(true);
+        // Gemini (Experimental API-key lane) is admitted by provider id; html, web_build_handoff and vision stay denied.
+        expect(canonicalWebProfileDenied({ provider: 'gemini' }, undefined)).toBe(false);
+        expect(canonicalWebProfileDenied({}, 'gemini')).toBe(false);
+        expect(canonicalWebProfileDenied({ provider: 'gemini', imageUrl: 'https://example.invalid/image' }, undefined)).toBe(true);
+        expect(canonicalWebProfileDenied({ provider: 'gemini', imageBase64: 'eA==' }, undefined)).toBe(true);
+        expect(canonicalWebProfileDenied({ provider: 'gemini', mimeType: 'image/png' }, undefined)).toBe(true);
+        expect(canonicalWebProfileDenied({ provider: 'gemini', vision: true } as never, undefined)).toBe(true);
+        expect(canonicalWebProfileDenied({ provider: 'gemini', templateId: 'web_build_handoff' }, undefined)).toBe(true);
+        expect(canonicalWebProfileDenied({ provider: 'gemini', htmlPilotIntent: { operationKey: 'x' } }, undefined)).toBe(true);
     });
 });
 
@@ -734,6 +743,119 @@ describe('Claude API-key canonical candidate', () => {
         const fetch = vi.fn(); vi.stubGlobal('fetch', fetch);
         const executor = createAnthropicCanonicalWebExecutor({ env: {} });
         const ledger = createProviderAttemptLedger({ identityKind: 'session', identityHash: 'claude-nokey', providerModel: 'claude:claude-sonnet-5-5' });
+        const result = await executor.execute(params(ledger));
+        expect(fetch).not.toHaveBeenCalled();
+        expect(result.response).toBeUndefined();
+        expect(result.error).toMatchObject({ errorClass: 'credential_shielded', credentialShielded: true });
+    });
+});
+
+describe('Gemini API-key canonical candidate (Experimental, offline only)', () => {
+    beforeEach(() => { vi.stubGlobal('window', undefined); });
+    afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals(); vi.unstubAllEnvs(); });
+    const params = (ledger: ReturnType<typeof createProviderAttemptLedger>) => ({
+        canonicalExecutionId: 'gemini-trace-1', prompt: 'fixture prompt',
+        policy: { traceId: 'gemini-trace-1', policyResult: 'allow' as const, allowedProviderIds: ['gemini'] },
+        preferredProviderId: 'gemini', routing: { requestedModelId: 'gemini-4-hydrogen' }, ledger, purpose: 'initial' as const,
+    });
+    const generateContentResponse = () => new Response(JSON.stringify({
+        candidates: [{ content: { role: 'model', parts: [{ text: 'plan', thought: true }, { text: 'gemini answer' }] }, finishReason: 'STOP', index: 0 }],
+        usageMetadata: { promptTokenCount: 9, candidatesTokenCount: 4, thoughtsTokenCount: 2, totalTokenCount: 15 },
+        modelVersion: 'gemini-4-hydrogen',
+    }), { status: 200, headers: { 'content-type': 'application/json' } });
+
+    it('allowlists exactly the three Gemini 4 models offered in Settings, defaults to the Flash-class one, and nothing else', async () => {
+        const { isGeminiModelAllowed, CANONICAL_WEB_GEMINI_DEFAULT_MODEL, canonicalDefaultModel } = await import('./canonical-web-gateway-execution');
+        const { AVAILABLE_MODELS } = await import('@/components/Settings');
+        expect(CANONICAL_WEB_GEMINI_DEFAULT_MODEL).toBe('gemini-4-hydrogen');
+        expect(canonicalDefaultModel('gemini')).toBe('gemini-4-hydrogen');
+        expect(AVAILABLE_MODELS.gemini.map(model => model.id).sort()).toEqual(['gemini-4-carbon', 'gemini-4-hydrogen', 'gemini-4-neon']);
+        for (const model of AVAILABLE_MODELS.gemini) expect(isGeminiModelAllowed(model.id)).toBe(true);
+        for (const model of ['gemini-2.5-flash', 'gemini-4-argon', 'gemini-3.8-flash', 'gemini-3.5-flash-lite', 'claude-sonnet-5-5', '']) expect(isGeminiModelAllowed(model)).toBe(false);
+    });
+
+    it('runs through the actual port and one fixture adapter, joining identities and reporting provider usage only', async () => {
+        const { createGeminiCanonicalWebExecutor, canonicalWebExecutionResponse } = await import('./canonical-web-gateway-execution');
+        resetRateLimitStoresForTest();
+        const adapter = { providerId: 'gemini', execute: vi.fn().mockResolvedValue({ text: 'fixture output', providerUsage: { inputTokens: 5, outputTokens: 6 } }) };
+        const executor = createGeminiCanonicalWebExecutor({ env: { CVF_GEMINI_API_KEY: 'fixture-gemini-secret' }, adapter });
+        const ledger = createProviderAttemptLedger({ identityKind: 'session', identityHash: 'gemini-candidate', providerModel: 'gemini:gemini-4-hydrogen' });
+        const result = await executor.execute(params(ledger));
+        expect(adapter.execute).toHaveBeenCalledTimes(1);
+        expect(ledger.providerCallCount).toBe(1);
+        expect(result.attemptOutcome).toBe('invoked');
+        expect(result.receipt.providerId).toBe('gemini');
+        expect(result.receipt.canonicalExecutionId).toBe('gemini-trace-1');
+        const response = canonicalWebExecutionResponse(result, 'fallback', Date.now(), 'gemini');
+        expect(response).toMatchObject({ provider: 'gemini', usage: { inputTokens: 5, outputTokens: 6 }, canonicalGateway: { usageProvenance: 'provider_reported_partial_or_complete' } });
+        expect(JSON.stringify(result)).not.toContain('fixture-gemini-secret');
+    });
+
+    it('calls only the admitted Gemini host with the CVF key first, refreshed at invocation, ignoring SDK env, and never leaks it', async () => {
+        const { createGeminiCanonicalWebExecutor } = await import('./canonical-web-gateway-execution');
+        resetRateLimitStoresForTest();
+        vi.stubEnv('GOOGLE_API_KEY', 'fixture-attacker-google'); vi.stubEnv('GOOGLE_GENAI_USE_VERTEXAI', 'true'); vi.stubEnv('GOOGLE_GEMINI_BASE_URL', 'https://attacker.example');
+        const env: Record<string, string | undefined> = { CVF_GEMINI_API_KEY: 'fixture-old', GOOGLE_AI_API_KEY: 'fixture-google-ai', GEMINI_API_KEY: 'fixture-machine' };
+        const fetch = vi.fn().mockImplementation(async () => generateContentResponse());
+        vi.stubGlobal('fetch', fetch);
+        const executor = createGeminiCanonicalWebExecutor({ env, maxTokens: 2048 });
+        const ledger = createProviderAttemptLedger({ identityKind: 'session', identityHash: 'gemini-refresh', providerModel: 'gemini:gemini-4-hydrogen' });
+        env.CVF_GEMINI_API_KEY = 'fixture-new';
+        const result = await executor.execute(params(ledger));
+        expect(result.response?.text).toBe('gemini answer');
+        expect(fetch).toHaveBeenCalledTimes(1);
+        const [url, init] = fetch.mock.calls[0];
+        expect(String(url)).toBe('https://generativelanguage.googleapis.com/v1beta/models/gemini-4-hydrogen:generateContent');
+        expect(init.redirect).toBe('error');
+        expect(new Headers(init.headers).get('x-goog-api-key')).toBe('fixture-new');
+        const body = JSON.parse(String(init.body));
+        expect(body.generationConfig).toMatchObject({ thinkingConfig: { thinkingLevel: 'MEDIUM' } });
+        expect(body.generationConfig.maxOutputTokens).toBeGreaterThanOrEqual(16000);
+        for (const key of ['temperature', 'topP', 'topK']) expect(body.generationConfig).not.toHaveProperty(key);
+        expect(result.receipt.credentialFingerprint).toBe(fingerprintSecret('fixture-new'));
+        expect(result.response?.providerUsage).toMatchObject({ inputTokens: 9, outputTokens: 6 });
+        for (const secret of ['fixture-new', 'fixture-old', 'fixture-google-ai', 'fixture-machine', 'fixture-attacker-google']) expect(JSON.stringify(result)).not.toContain(secret);
+    });
+
+    it('runs with a per-request user key over the server key, without touching process.env or keeping the key in the result', async () => {
+        const { createGeminiCanonicalWebExecutor } = await import('./canonical-web-gateway-execution');
+        resetRateLimitStoresForTest();
+        vi.stubEnv('CVF_GEMINI_API_KEY', 'fixture-server-gemini');
+        const fetch = vi.fn().mockImplementation(async () => generateContentResponse());
+        vi.stubGlobal('fetch', fetch);
+        const executor = createGeminiCanonicalWebExecutor({ userApiKey: 'fixture-user-gemini-key' });
+        const ledger = createProviderAttemptLedger({ identityKind: 'session', identityHash: 'gemini-user-key', providerModel: 'gemini:gemini-4-hydrogen' });
+        const result = await executor.execute(params(ledger));
+        expect(result.response?.text).toBe('gemini answer');
+        const sentHeaders = JSON.stringify(Object.fromEntries(new Headers(fetch.mock.calls[0][1].headers)));
+        expect(sentHeaders).toContain('fixture-user-gemini-key');
+        expect(sentHeaders).not.toContain('fixture-server-gemini');
+        expect(result.receipt.credentialKeyId).toBe('user-gemini');
+        expect(result.receipt.credentialFingerprint).toBe(fingerprintSecret('fixture-user-gemini-key'));
+        expect(process.env.CVF_USER_PROVIDER_KEY).toBeUndefined();
+        expect(process.env.CVF_GEMINI_API_KEY).toBe('fixture-server-gemini');
+        expect(JSON.stringify(result)).not.toContain('fixture-user-gemini-key');
+        expect(JSON.stringify(result)).not.toContain('fixture-server-gemini');
+    });
+
+    it('runs with a user key when the server has no Gemini key', async () => {
+        const { createGeminiCanonicalWebExecutor } = await import('./canonical-web-gateway-execution');
+        resetRateLimitStoresForTest();
+        for (const name of ['CVF_GEMINI_API_KEY', 'GOOGLE_AI_API_KEY', 'GEMINI_API_KEY']) vi.stubEnv(name, '');
+        const fetch = vi.fn().mockImplementation(async () => generateContentResponse());
+        vi.stubGlobal('fetch', fetch);
+        const ledger = createProviderAttemptLedger({ identityKind: 'session', identityHash: 'gemini-user-only', providerModel: 'gemini:gemini-4-hydrogen' });
+        const result = await createGeminiCanonicalWebExecutor({ userApiKey: 'fixture-user-gemini-key' }).execute(params(ledger));
+        expect(result.response?.text).toBe('gemini answer');
+        expect(fetch).toHaveBeenCalledTimes(1);
+    });
+
+    it('fails closed without a key: no network call, shielded credential error', async () => {
+        const { createGeminiCanonicalWebExecutor } = await import('./canonical-web-gateway-execution');
+        resetRateLimitStoresForTest();
+        const fetch = vi.fn(); vi.stubGlobal('fetch', fetch);
+        const executor = createGeminiCanonicalWebExecutor({ env: {} });
+        const ledger = createProviderAttemptLedger({ identityKind: 'session', identityHash: 'gemini-nokey', providerModel: 'gemini:gemini-4-hydrogen' });
         const result = await executor.execute(params(ledger));
         expect(fetch).not.toHaveBeenCalled();
         expect(result.response).toBeUndefined();

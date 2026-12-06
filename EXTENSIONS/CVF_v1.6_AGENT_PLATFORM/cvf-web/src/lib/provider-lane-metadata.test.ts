@@ -45,6 +45,14 @@ describe('provider-lane-metadata current claim contract', () => {
         expect(claude?.passWindow.toLowerCase()).toContain('route live proof pending');
     });
 
+    it('reports Gemini as EXPERIMENTAL with no live proof yet', () => {
+        const gemini = PROVIDER_LANE_EVIDENCE.gemini;
+        expect(gemini).toBeDefined();
+        expect(gemini?.status).toBe('EXPERIMENTAL');
+        expect(gemini?.passWindow).toBe('No live proof yet');
+        expect(gemini?.note.toLowerCase()).toContain('no live call');
+    });
+
     it('falls back to no static entry for an unknown integration, so a configured-but-unlisted provider is never presented as CERTIFIED', () => {
         const unknown = PROVIDER_LANE_EVIDENCE['some-unlisted-integration'];
         expect(unknown).toBeUndefined();
@@ -60,7 +68,7 @@ describe('provider-lane-metadata current claim contract', () => {
         const certifiedProviders = entries.filter(([, v]) => v?.status === 'CERTIFIED').map(([k]) => k);
         expect(certifiedProviders).toEqual(['deepseek']);
         const experimentalProviders = entries.filter(([, v]) => v?.status === 'EXPERIMENTAL').map(([k]) => k).sort();
-        expect(experimentalProviders).toEqual(['alibaba', 'anthropic', 'openai']);
+        expect(experimentalProviders).toEqual(['alibaba', 'anthropic', 'gemini', 'openai']);
     });
 
     it('keeps every declared lane status covered by a badge style token', () => {

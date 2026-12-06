@@ -44,9 +44,9 @@ describe('bring-your-own-key transport', () => {
     const KEY = 'sk-user-own-key-0123456789abcdef';
     const settings = (defaultProvider: string) => ({
         preferences: { defaultProvider },
-        providers: { anthropic: { apiKey: KEY, enabled: true, selectedModel: 'claude-sonnet-5-5' }, openai: { apiKey: KEY, enabled: true, selectedModel: 'gpt-6-luna' }, alibaba: { apiKey: KEY, enabled: true, selectedModel: 'q' } },
+        providers: { anthropic: { apiKey: KEY, enabled: true, selectedModel: 'claude-sonnet-5-5' }, openai: { apiKey: KEY, enabled: true, selectedModel: 'gpt-6-luna' }, gemini: { apiKey: KEY, enabled: true, selectedModel: 'gemini-4-hydrogen' }, alibaba: { apiKey: KEY, enabled: true, selectedModel: 'q' } },
     }) as never;
-    const run = async (provider: 'claude' | 'openai' | 'alibaba', selected: string) => {
+    const run = async (provider: 'claude' | 'openai' | 'gemini' | 'alibaba', selected: string) => {
         const fetch = vi.fn().mockResolvedValue({ status: 200, json: async () => ({ success: true }) });
         vi.stubGlobal('fetch', fetch);
         const { result } = renderHook(() => useExecute());
@@ -54,8 +54,8 @@ describe('bring-your-own-key transport', () => {
         const init = fetch.mock.calls[0][1] as { headers: Record<string, string>; body: string };
         return { init, url: fetch.mock.calls[0][0] };
     };
-    it('sends the Claude key (saved as anthropic) and the OpenAI key in the header only, never in the body', async () => {
-        for (const [provider, selected] of [['claude', 'anthropic'], ['openai', 'openai']] as const) {
+    it('sends the Claude key (saved as anthropic), the OpenAI key and the Gemini key in the header only, never in the body', async () => {
+        for (const [provider, selected] of [['claude', 'anthropic'], ['openai', 'openai'], ['gemini', 'gemini']] as const) {
             const { init, url } = await run(provider, selected);
             expect(url).toBe('/api/execute');
             expect(init.headers['x-cvf-user-provider-key']).toBe(KEY);

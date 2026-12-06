@@ -336,7 +336,7 @@ describe('/api/execute provider-attempt admission (DSH-WRA-R1)', () => {
         const data = await res.json();
 
         expect(res.status).toBe(403);
-        expect(data.error).toBe('This route supports Alibaba, OpenAI and Claude text requests only.');
+        expect(data.error).toBe('This route supports Alibaba, OpenAI, Claude and Gemini text requests only.');
         expect(providerSpy).not.toHaveBeenCalled();
         // No provider-attempt admission/ledger evidence should even be
         // present, because the route rejects before creating the ledger -

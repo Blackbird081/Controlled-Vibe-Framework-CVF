@@ -1,7 +1,7 @@
 /**
  * Bring-your-own-key (BYOK) contract shared by the browser and the server for the governed `/api/execute` route.
  *
- * A user's own Claude or OpenAI key travels only in the request header below, never in the JSON body (the body is
+ * A user's own Claude, OpenAI or Gemini key travels only in the request header below, never in the JSON body (the body is
  * DLP-scanned, journaled and may be echoed). Keep this module free of server-only imports: the browser uses it to decide
  * whether to send the header, the server uses the same rule to accept it.
  */
@@ -14,11 +14,11 @@ export const USER_PROVIDER_KEY_MIN_LENGTH = 20;
 export const USER_PROVIDER_KEY_MAX_LENGTH = 512;
 
 /** Governed-route provider ids that accept a user key (server ids; the Settings id for Claude is `anthropic`). */
-export const USER_KEY_PROVIDERS = ['claude', 'openai'] as const;
+export const USER_KEY_PROVIDERS = ['claude', 'openai', 'gemini'] as const;
 export type UserKeyProvider = (typeof USER_KEY_PROVIDERS)[number];
 
 export function isUserKeyProvider(provider: unknown): provider is UserKeyProvider {
-    return provider === 'claude' || provider === 'openai';
+    return provider === 'claude' || provider === 'openai' || provider === 'gemini';
 }
 
 const PRINTABLE_ASCII_NO_SPACE = /^[\x21-\x7E]+$/;
@@ -33,16 +33,16 @@ export function validateUserProviderKey(raw: unknown): string | undefined {
 
 /**
  * The selected default provider's server id and its saved browser key (trimmed, non-empty), only for Claude (`anthropic` in
- * Settings) or OpenAI. The browser does not judge the key's format: the server alone validates it, so a malformed saved key is
+ * Settings), OpenAI or Gemini. The browser does not judge the key's format: the server alone validates it, so a malformed saved key is
  * refused there (400) instead of silently falling back to the server key.
  */
 function selectedBrowserKey(settings: SettingsData | undefined): { provider: UserKeyProvider; key: string } | undefined {
     const selected = settings?.preferences?.defaultProvider;
-    const settingsId = selected === 'anthropic' || selected === 'openai' ? selected : undefined;
+    const settingsId = selected === 'anthropic' || selected === 'openai' || selected === 'gemini' ? selected : undefined;
     if (!settingsId) return undefined;
     const raw = settings?.providers?.[settingsId]?.apiKey;
     const key = typeof raw === 'string' ? raw.trim() : '';
-    return key ? { provider: settingsId === 'anthropic' ? 'claude' : 'openai', key } : undefined;
+    return key ? { provider: settingsId === 'anthropic' ? 'claude' : settingsId, key } : undefined;
 }
 
 /** A header value must be printable ASCII (space allowed) or `fetch` throws; anything else is sent as a fixed marker the server refuses. */

@@ -18,7 +18,7 @@ interface ApiKeyWizardProps {
 
 const PROVIDERS: Array<{ id: ProviderKey; name: string; icon: string; hint: string }> = [
     { id: 'openai', name: 'OpenAI', icon: '🤖', hint: `Recommended: runs on the governed route (default ${GOVERNED_ROUTE_DEFAULT_MODEL})` },
-    { id: 'gemini', name: 'Google Gemini', icon: '✨', hint: 'Strong free tier' },
+    { id: 'gemini', name: 'Google Gemini', icon: '✨', hint: 'Experimental: Gemini 4, no live proof yet' },
     { id: 'anthropic', name: 'Anthropic Claude', icon: '🧠', hint: 'Strong for long-form reasoning' },
     { id: 'deepseek', name: 'DeepSeek', icon: '🦋', hint: 'Direct DeepSeek Chat/Reasoner' },
 ];

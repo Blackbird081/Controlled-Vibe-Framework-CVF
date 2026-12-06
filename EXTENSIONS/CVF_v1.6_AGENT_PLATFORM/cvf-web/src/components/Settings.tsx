@@ -8,13 +8,15 @@ import { AVAILABLE_MODELS as PROVIDER_MODEL_CATALOG, type ProviderKey } from '@/
 import { useProviders } from '@/lib/hooks/useExecute';
 import { IntegrationsTab } from './IntegrationsTab';
 import { JevHomeSettings } from './home/JevHomeSettings';
-import { GOVERNED_ROUTE_DEFAULT_MODEL, GOVERNED_ROUTE_DEFAULT_PROVIDER, GOVERNED_ROUTE_OPENAI_MODELS, GOVERNED_ROUTE_UNSUPPORTED_NOTE, isGovernedRouteProvider } from '@/lib/governed-route-providers';
+import { GOVERNED_ROUTE_DEFAULT_MODEL, GOVERNED_ROUTE_DEFAULT_PROVIDER, GOVERNED_ROUTE_GEMINI_MODELS, GOVERNED_ROUTE_OPENAI_MODELS, GOVERNED_ROUTE_UNSUPPORTED_NOTE, isGovernedRouteProvider } from '@/lib/governed-route-providers';
 
 export type { ProviderKey } from '@/lib/agent-model-catalog';
 
 export const AVAILABLE_MODELS = {
     ...PROVIDER_MODEL_CATALOG,
     openai: PROVIDER_MODEL_CATALOG.openai.filter(model => GOVERNED_ROUTE_OPENAI_MODELS.includes(model.id)),
+    // Only the models the governed Gemini lane admits, so a saved choice is never refused by the route.
+    gemini: PROVIDER_MODEL_CATALOG.gemini.filter(model => GOVERNED_ROUTE_GEMINI_MODELS.includes(model.id)),
 };
 
 export interface AIProviderSettings {
@@ -85,7 +87,7 @@ const defaultSettings: SettingsData = {
 
 /**
  * Idempotent migration of saved settings to the governed route: a saved default/role provider the route cannot run
- * (gemini, openrouter, deepseek) is remapped to OpenAI, and a saved model that is no longer offered (for
+ * (openrouter, deepseek) is remapped to OpenAI, and a saved model that is no longer offered (for
  * example o1) falls back to the provider default. Anthropic is left alone (it runs on the subscription lane or the server API-key lane).
  */
 export function migrateSettingsForGovernedRoute(input: SettingsData): { settings: SettingsData; changed: boolean } {
@@ -117,14 +119,6 @@ export function migrateSettingsForGovernedRoute(input: SettingsData): { settings
     return { settings: changed ? { ...input, providers, preferences } : input, changed };
 }
 
-/** In-memory injection of the build-time Gemini key into settings that hold none (shared by load and updates). */
-function applyEnvGeminiKey(settings: SettingsData): void {
-    const envGeminiKey = process.env.NEXT_PUBLIC_GEMINI_API_KEY || '';
-    if (envGeminiKey && !settings.providers.gemini.apiKey) {
-        settings.providers.gemini = { ...settings.providers.gemini, apiKey: envGeminiKey };
-    }
-}
-
 function loadInitialSettings(): SettingsData {
     if (typeof window === 'undefined') {
         return defaultSettings;
@@ -133,15 +127,9 @@ function loadInitialSettings(): SettingsData {
     const saved = localStorage.getItem(STORAGE_KEY);
     if (!saved) {
         localStorage.setItem(MIGRATION_KEY, '1');
-        const initial = { ...defaultSettings };
-        const envGeminiKey = process.env.NEXT_PUBLIC_GEMINI_API_KEY || '';
-        if (envGeminiKey) {
-            initial.providers = {
-                ...initial.providers,
-                gemini: { ...initial.providers.gemini, apiKey: envGeminiKey },
-            };
-        }
-        return initial;
+        // No build-time (NEXT_PUBLIC_*) key is ever injected: browser settings hold only keys the user typed, because a
+        // saved Gemini, Claude or OpenAI key is sent as a user-paid bring-your-own key.
+        return { ...defaultSettings };
     }
 
     try {
@@ -152,8 +140,6 @@ function loadInitialSettings(): SettingsData {
             providers: { ...defaultSettings.providers, ...parsed.providers },
             preferences: { ...defaultSettings.preferences, ...parsed.preferences },
         };
-
-        applyEnvGeminiKey(merged);
 
         const migrated = localStorage.getItem(MIGRATION_KEY) === '1';
         if (!migrated) {
@@ -186,7 +172,6 @@ function readPersistedSettings(): SettingsData | undefined {
             providers: { ...defaultSettings.providers, ...parsed.providers },
             preferences: { ...defaultSettings.preferences, ...parsed.preferences },
         };
-        applyEnvGeminiKey(merged);
         return merged;
     } catch {
         return undefined;
@@ -603,7 +588,7 @@ export function SettingsPage({ onClose }: SettingsPageProps) {
                                                 </button>
                                             )}
                                         </div>
-                                        {(provider.id === 'anthropic' || provider.id === 'openai') && (
+                                        {(provider.id === 'anthropic' || provider.id === 'openai' || provider.id === 'gemini') && (
                                             <p data-testid={`settings-key-note-${provider.id}`} className="mt-1 text-xs text-gray-500 dark:text-gray-400">{l.keyNote}</p>
                                         )}
 

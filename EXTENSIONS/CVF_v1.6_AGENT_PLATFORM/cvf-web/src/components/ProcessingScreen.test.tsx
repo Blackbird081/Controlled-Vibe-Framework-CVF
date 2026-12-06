@@ -1015,7 +1015,7 @@ describe('ProcessingScreen - bring your own key transport', () => {
     vi.unstubAllGlobals();
   });
 
-  it.each([['openai', 'openai'], ['anthropic', 'claude']])('sends the saved %s key as a header for the %s run and never in the body', async (selected, sent) => {
+  it.each([['openai', 'openai'], ['anthropic', 'claude'], ['gemini', 'gemini']])('sends the saved %s key as a header for the %s run and never in the body', async (selected, sent) => {
     providers[selected] = { selectedModel: 'm-fixture', apiKey: KEY }; selectedSettings.preferences.defaultProvider = selected;
     const fetchMock = stubFetch();
     render(<ProcessingScreen {...props} />);

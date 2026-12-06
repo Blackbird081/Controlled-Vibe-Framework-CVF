@@ -14,13 +14,13 @@ export const PROVIDER_NAMES: Record<ProviderKey, string> = {
     deepseek: 'DeepSeek',
 };
 
-// Public API model IDs reviewed 2026-11-21. Account access still depends on the provider.
+// Public API model IDs reviewed 2026-11-21 (Gemini list rechecked against Google's model list 2026-12-06: Argon is deprecated and dropped, Carbon added). Account access still depends on the provider.
 export const AVAILABLE_MODELS: Record<ProviderKey, readonly ModelOption[]> = {
     gemini: [
-        { id: 'gemini-3.5-flash-lite', name: 'Gemini 3.5 Flash-Lite' },
         { id: 'gemini-4-hydrogen', name: 'Gemini 4 Hydrogen' },
-        { id: 'gemini-4-argon', name: 'Gemini 4 Argon' },
         { id: 'gemini-4-neon', name: 'Gemini 4 Neon' },
+        { id: 'gemini-4-carbon', name: 'Gemini 4 Carbon' },
+        { id: 'gemini-3.5-flash-lite', name: 'Gemini 3.5 Flash-Lite' },
         { id: 'gemini-2.5-flash-lite', name: 'Gemini 2.5 Flash-Lite' },
     ],
     openai: [

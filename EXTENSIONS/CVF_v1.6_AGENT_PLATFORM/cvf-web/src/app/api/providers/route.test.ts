@@ -146,6 +146,20 @@ describe('/api/providers', () => {
         expect(JSON.stringify(data)).not.toContain('claude-key');
     });
 
+    it('reports the Gemini API-key lane from CVF_GEMINI_API_KEY, then GOOGLE_AI_API_KEY, then GEMINI_API_KEY, as EXPERIMENTAL, without exposing the value', async () => {
+        const read = async () => (await (await GET(new NextRequest('http://localhost/api/providers'))).json()).providers.find((p: { provider: string }) => p.provider === 'gemini');
+        process.env.GEMINI_API_KEY = 'machine-gemini-key';
+        expect(await read()).toMatchObject({ configured: true, keySourceName: 'GEMINI_API_KEY' });
+        process.env.GOOGLE_AI_API_KEY = 'google-ai-gemini-key';
+        expect(await read()).toMatchObject({ keySourceName: 'GOOGLE_AI_API_KEY' });
+        process.env.CVF_GEMINI_API_KEY = 'cvf-gemini-key';
+        const gemini = await read();
+        expect(gemini).toMatchObject({ configured: true, model: 'gemini-4-hydrogen', laneStatus: 'EXPERIMENTAL', keySourceName: 'CVF_GEMINI_API_KEY', readiness: 'live_task_ready' });
+        expect(JSON.stringify(gemini)).not.toContain('gemini-key');
+        delete process.env.CVF_GEMINI_API_KEY; delete process.env.GOOGLE_AI_API_KEY; delete process.env.GEMINI_API_KEY;
+        expect(await read()).toMatchObject({ configured: false, laneStatus: 'UNCONFIGURED', keySourceName: null, readiness: 'not_configured' });
+    });
+
     it('proves configured readiness does not imply certified status for any provider', async () => {
         process.env.ALIBABA_API_KEY = 'ali-key';
         process.env.OPENAI_API_KEY = 'openai-key';

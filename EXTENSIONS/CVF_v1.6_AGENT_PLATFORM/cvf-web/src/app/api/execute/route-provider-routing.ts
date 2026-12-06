@@ -9,7 +9,7 @@ import type { WebProviderRoutingResult } from '@/lib/ai/provider-router-adapter'
 import type { evaluateEnforcement } from '@/lib/enforcement';
 import type { GuardPipelineResult } from '@/lib/guard-runtime-adapter';
 import { buildExecutionDiagnostic, buildGatewayExecutionDiagnostic } from '@/lib/execution-diagnostics';
-import { CANONICAL_WEB_CLAUDE_DEFAULT_MODEL, CANONICAL_WEB_OPENAI_DEFAULT_MODEL, CANONICAL_WEB_PROFILE_DENIED_MESSAGE, isClaudeModelAllowed, isOpenAiModelAllowed } from '@/lib/canonical-web-gateway-execution';
+import { CANONICAL_WEB_CLAUDE_DEFAULT_MODEL, CANONICAL_WEB_GEMINI_DEFAULT_MODEL, CANONICAL_WEB_OPENAI_DEFAULT_MODEL, CANONICAL_WEB_PROFILE_DENIED_MESSAGE, isClaudeModelAllowed, isGeminiModelAllowed, isOpenAiModelAllowed } from '@/lib/canonical-web-gateway-execution';
 import { buildEvidenceReceipt, type buildGovernanceEnvelope } from '@/lib/web-governance-envelope';
 import type { MaoWebOutcome } from '@/lib/server/mao-canonical-single-worker';
 import { serverProviderKeyHelp } from '@/lib/provider-key-help';
@@ -58,11 +58,11 @@ export function routingGateResponse({ routingResult, provider, enforcement, guar
 
 /**
  * Strict: the routed provider must be the requested canonical provider (or `claude` in subscription mode); the router
- * may never substitute another one. `claude` is a canonical provider in API-key mode too. Returns a distinct, non-secret code with the unchanged 403.
+ * may never substitute another one. `claude` is a canonical provider in API-key mode too, and so is `gemini` (Experimental). Returns a distinct, non-secret code with the unchanged 403.
  */
 export function routedProviderMismatchResponse(nativeClaude: boolean, routedProvider: AIProvider, requested: AIProvider): NextResponse | null {
     const allowed = nativeClaude ? routedProvider === 'claude'
-        : routedProvider === requested && (routedProvider === 'alibaba' || routedProvider === 'openai' || routedProvider === 'claude');
+        : routedProvider === requested && (routedProvider === 'alibaba' || routedProvider === 'openai' || routedProvider === 'claude' || routedProvider === 'gemini');
     return allowed ? null : NextResponse.json({ success: false, code: 'ROUTED_PROVIDER_MISMATCH', error: CANONICAL_WEB_PROFILE_DENIED_MESSAGE }, { status: 403 });
 }
 
@@ -86,6 +86,9 @@ export function routedProviderPreflightResponse(input: {
     }
     if (routedProvider === 'claude' && !nativeClaude && !isClaudeModelAllowed(requestedModel ?? CANONICAL_WEB_CLAUDE_DEFAULT_MODEL)) {
         return refuse('model-not-allowed', 'The requested Claude model is not enabled for this governed route.', 400, 'MODEL_NOT_ALLOWED');
+    }
+    if (routedProvider === 'gemini' && !isGeminiModelAllowed(requestedModel ?? CANONICAL_WEB_GEMINI_DEFAULT_MODEL)) {
+        return refuse('model-not-allowed', 'The requested Gemini model is not enabled for this governed route.', 400, 'MODEL_NOT_ALLOWED');
     }
     return null;
 }

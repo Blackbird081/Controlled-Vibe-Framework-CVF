@@ -21,7 +21,7 @@ describe('trusted Jev provisioning executable', () => {
     const bundle = path.join(root, 'provision.cjs');
     try {
       expect(visibleRosterDigest(await loadVisibleSkills())).toBe(roster);
-      await build({ input: 'scripts/provision-jev-trial.ts', platform: 'node', external: [/^node:/, 'better-sqlite3'], output: { file: bundle, format: 'cjs' } });
+      await build({ input: 'scripts/provision-jev-trial.ts', platform: 'node', external: [/^node:/, 'better-sqlite3'], output: { file: bundle, format: 'cjs', codeSplitting: false } });
       const src = jevDigest('synthetic source');
       const env = { NODE_ENV: 'test' as const, SystemRoot: process.env.SystemRoot, PATH: process.env.PATH, NODE_PATH: path.join(webRoot, 'node_modules'), CVF_JEV_SOURCE_DIGEST: src };
       const now = Date.now();

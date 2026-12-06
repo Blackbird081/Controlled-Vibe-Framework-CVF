@@ -361,7 +361,7 @@ export interface ProviderStatus {
 export const DEFAULT_MODELS: Record<AIProvider, string> = {
     openai: GOVERNED_ROUTE_DEFAULT_MODEL,
     claude: 'claude-sonnet-5-5',
-    gemini: 'gemini-2.5-flash',
+    gemini: 'gemini-4-hydrogen',
     alibaba: 'qwen-flash',
     openrouter: 'meta-llama/llama-4-maverick',
     deepseek: 'deepseek-chat',

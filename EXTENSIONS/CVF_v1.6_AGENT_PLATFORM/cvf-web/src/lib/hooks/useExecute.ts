@@ -24,7 +24,7 @@ export function useExecute(options?: UseExecuteOptions) {
         intent: string,
         provider?: AIProvider,
         mode?: 'simple' | 'governance' | 'full',
-        // Browser settings: a Claude or OpenAI key the user saved is sent as a header (never in the body) for that provider only.
+        // Browser settings: a Claude, OpenAI or Gemini key the user saved is sent as a header (never in the body) for that provider only.
         settings?: SettingsData
     ) => {
         setIsLoading(true);

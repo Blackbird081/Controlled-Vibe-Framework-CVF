@@ -181,6 +181,21 @@ describe("provider capability registry", () => {
     expect(getProviderMethodContract(PROVIDER_CAPABILITY_REGISTRY, "claude", "claude-opus-4-1")).toBeNull();
   });
 
+  it("registers the three Gemini API-key lane models for text generation only", () => {
+    for (const modelId of ["gemini-4-carbon", "gemini-4-neon", "gemini-4-hydrogen"]) {
+      expect(getProviderMethodContract(PROVIDER_CAPABILITY_REGISTRY, "gemini", modelId)).toEqual({
+        providerId: "gemini",
+        modelId,
+        supportedMethods: ["complete", "chat"],
+        defaultMethod: "complete",
+        capabilityRef: `provider-capability/gemini/${modelId}`,
+      });
+      expect(() => assertRegistryProviderMethodSupported(PROVIDER_CAPABILITY_REGISTRY, "gemini", modelId, "complete")).not.toThrow();
+      expect(() => assertRegistryProviderMethodSupported(PROVIDER_CAPABILITY_REGISTRY, "gemini", modelId, "vision")).toThrow(UnsupportedMethodError);
+    }
+    expect(getProviderMethodContract(PROVIDER_CAPABILITY_REGISTRY, "gemini", "gemini-2.5-flash")).toBeNull();
+  });
+
   it("registers all bounded Alibaba free-quota LLM ledger models as chat candidates", () => {
     const alibaba = PROVIDER_CAPABILITY_REGISTRY.find((entry) => entry.providerId === "alibaba");
     expect(alibaba).toBeDefined();

@@ -213,7 +213,7 @@ describe('/api/execute DLP integration', () => {
     }) as never);
     const data = await response.json();
     expect(response.status).toBe(403);
-    expect(data.error).toBe('This route supports Alibaba, OpenAI and Claude text requests only.');
+    expect(data.error).toBe('This route supports Alibaba, OpenAI, Claude and Gemini text requests only.');
     expect(executeVisionMock).not.toHaveBeenCalled();
     expect(providerSpy).not.toHaveBeenCalled();
     expect(fetchSpy).not.toHaveBeenCalled();

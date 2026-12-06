@@ -4,6 +4,7 @@ import { useState, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import type { SettingsData } from '@/components/Settings';
 import { AIProvider, ExecutionResponse, ProviderStatus, ExecutionRequest } from '@/lib/ai';
+import { userProviderKeyHeaders } from '@/lib/user-provider-key';
 
 interface UseExecuteOptions {
     onSuccess?: (result: ExecutionResponse) => void;
@@ -22,7 +23,9 @@ export function useExecute(options?: UseExecuteOptions) {
         inputs: Record<string, string>,
         intent: string,
         provider?: AIProvider,
-        mode?: 'simple' | 'governance' | 'full'
+        mode?: 'simple' | 'governance' | 'full',
+        // Browser settings: a Claude or OpenAI key the user saved is sent as a header (never in the body) for that provider only.
+        settings?: SettingsData
     ) => {
         setIsLoading(true);
         setError(null);
@@ -31,7 +34,7 @@ export function useExecute(options?: UseExecuteOptions) {
         try {
             const response = await fetch('/api/execute', {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
+                headers: { 'Content-Type': 'application/json', ...userProviderKeyHeaders(settings, provider) },
                 body: JSON.stringify({
                     templateId,
                     templateName,

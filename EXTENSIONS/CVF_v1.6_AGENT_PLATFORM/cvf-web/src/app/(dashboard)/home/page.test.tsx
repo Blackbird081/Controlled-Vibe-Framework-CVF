@@ -17,7 +17,7 @@ import { useExecutionStore } from '@/lib/store';
 import type { Execution } from '@/types';
 import { createReceiptArchive } from '@/lib/execution-receipt-archive';
 
-const readiness = vi.hoisted(() => ({ selected: undefined as string | undefined, models: {} as Record<string, { selectedModel?: string }>, providers: [] as Array<{ provider: string; configured: boolean; executionSurface?: string; nativeAuthState?: string; readiness?: string; checkedAt?: string }> }));
+const readiness = vi.hoisted(() => ({ selected: undefined as string | undefined, models: {} as Record<string, { selectedModel?: string; apiKey?: string }>, providers: [] as Array<{ provider: string; configured: boolean; executionSurface?: string; nativeAuthState?: string; readiness?: string; checkedAt?: string; keySourceName?: string }> }));
 const navigation = vi.hoisted(() => ({ params: new URLSearchParams() }));
 
 vi.mock('next/navigation', () => ({
@@ -583,6 +583,40 @@ describe('live-ready readiness names the provider and model before spend (outcom
         readiness.selected = 'openai'; readiness.models = { openai: { selectedModel: 'gpt-4o-mini' } }; readiness.providers = [{ provider: 'openai', configured: false }, { provider: 'alibaba', configured: true }];
         render(<HomePage />);
         expect(description()).not.toContain('A run will use provider'); expect(screen.queryByText('Live task ready')).toBeNull();
+    });
+});
+describe('a key saved in this browser counts as ready for Claude and OpenAI (bring your own key)', () => {
+    afterEach(() => { readiness.selected = undefined; readiness.models = {}; readiness.providers = []; });
+    const description = () => screen.getByTestId('setup-description').textContent ?? '';
+    const KEY = 'sk-user-own-key-0123456789abcdef';
+    it('is ready for the selected Claude lane without a server key, and the key value is never shown', () => {
+        readiness.selected = 'anthropic'; readiness.models = { anthropic: { apiKey: KEY, selectedModel: 'claude-sonnet-5-5' } }; readiness.providers = [{ provider: 'claude', configured: false }];
+        render(<HomePage />);
+        expect(screen.getByText('Live task ready')).toBeTruthy();
+        expect(description()).toContain('A run will use provider claude, model claude-sonnet-5-5.'); expect(description()).toContain('browser settings');
+        expect(document.body.textContent).not.toContain(KEY);
+    });
+    it('is ready for OpenAI, but not for a provider that cannot take a browser key or an empty key', () => {
+        readiness.selected = 'openai'; readiness.models = { openai: { apiKey: KEY } }; readiness.providers = [{ provider: 'openai', configured: false }];
+        const { unmount } = render(<HomePage />); expect(screen.getByText('Live task ready')).toBeTruthy(); unmount();
+        readiness.selected = 'alibaba'; readiness.models = { alibaba: { apiKey: KEY } }; readiness.providers = [{ provider: 'alibaba', configured: false }];
+        const second = render(<HomePage />); expect(screen.queryByText('Live task ready')).toBeNull(); second.unmount();
+        readiness.selected = 'openai'; readiness.models = { openai: { apiKey: '   ' } }; readiness.providers = [{ provider: 'openai', configured: false }];
+        render(<HomePage />); expect(screen.queryByText('Live task ready')).toBeNull();
+    });
+    it('counts a malformed saved key as present (the server refuses it with a clear 400 instead of using the server key)', () => {
+        readiness.selected = 'openai'; readiness.models = { openai: { apiKey: 'has a space inside the key text' } }; readiness.providers = [{ provider: 'openai', configured: false }];
+        render(<HomePage />); expect(screen.getByText('Live task ready')).toBeTruthy(); expect(description()).toContain('browser settings');
+    });
+    it('names the browser as the key source, not the server env, when both a browser key and a server key exist', () => {
+        readiness.selected = 'openai'; readiness.models = { openai: { apiKey: KEY } }; readiness.providers = [{ provider: 'openai', configured: true, keySourceName: 'OPENAI_API_KEY' }];
+        render(<HomePage />);
+        expect(description()).toContain('browser settings'); expect(description()).not.toContain('OPENAI_API_KEY'); expect(description()).not.toContain('server env');
+    });
+    it('keeps the native subscription truth even when a browser Claude key exists', () => {
+        readiness.selected = 'anthropic'; readiness.models = { anthropic: { apiKey: KEY } };
+        readiness.providers = [{ provider: 'claude', configured: false, executionSurface: 'claude_cli_subscription', nativeAuthState: 'unknown', readiness: 'unknown' }];
+        render(<HomePage />); expect(screen.getByText('Claude subscription unavailable')).toBeTruthy(); expect(screen.queryByText('Live task ready')).toBeNull();
     });
 });
 // Text Encoding Exception: tests quote bilingual template names as displayed.

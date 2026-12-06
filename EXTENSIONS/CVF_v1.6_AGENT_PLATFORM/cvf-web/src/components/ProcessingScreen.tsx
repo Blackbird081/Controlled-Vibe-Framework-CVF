@@ -7,6 +7,7 @@ import HeldExecutionNotice from './HeldExecutionNotice';
 import { statusLabel } from '@/lib/presentation-labels';
 import { isBuildPhase } from '@/lib/governance-model';
 import { selectExecutionProviderModel, resolveClaudeReadinessModel, nativeModelReadout } from '@/lib/hooks/useExecute';
+import { userProviderKeyHeaders } from '@/lib/user-provider-key';
 import { useLanguage } from '@/lib/i18n';
 import { logEnforcementDecision } from '@/lib/enforcement-log';
 import { trackEvent } from '@/lib/analytics';
@@ -221,6 +222,7 @@ export function ProcessingScreen({
             selectedModel,
             htmlPilotIntent,
         },
+        settings,
     };
     const latest = useRef(currentView);
     useEffect(() => {
@@ -252,6 +254,8 @@ export function ProcessingScreen({
             const action = resolveTemplateGuardAction(executionOverrides);
 
             let executionModel = selectedModel;
+            // A key saved in this browser is not attached when the server's Claude lane is the native subscription (the server ignores it).
+            let attachBrowserKey = true;
             if (executionProvider === 'claude') {
                 const statusResponse = await fetch('/api/providers', { cache: 'no-store', signal: attempt.controller.signal });
                 if (!attempt.active) return false;
@@ -262,6 +266,7 @@ export function ProcessingScreen({
                 if (!statusResponse.ok) throw new Error('Claude readiness is unavailable. Inspect native sign-in before another run.');
                 const status = await statusResponse.json();
                 executionModel = resolveClaudeReadinessModel(status, selectedModel);
+                attachBrowserKey = (status.providers as Array<{ provider?: string; executionSurface?: string }>).find(p => p.provider === 'claude')?.executionSurface !== 'claude_cli_subscription';
                 if (!attempt.active) return false;
             }
             // Name the provider and model that are actually sent (the same conditions as the request body); fall back to the plain text when neither is known.
@@ -271,7 +276,8 @@ export function ProcessingScreen({
             setStatus(isVi ? `Đã gửi yêu cầu${sentTarget ? ` (${sentTarget})` : ''}, đang chờ phản hồi...` : `Request sent${sentTarget ? ` (${sentTarget})` : ''}, waiting for a response...`);
             const response = await fetch('/api/execute', {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
+                // A Claude or OpenAI key saved in this browser goes in a header only (never the body), for that provider's run.
+                headers: { 'Content-Type': 'application/json', ...(attachBrowserKey ? userProviderKeyHeaders(latest.current.settings, !htmlPilotIntent ? executionProvider : undefined) : {}) },
                 signal: attempt.controller.signal,
                 body: JSON.stringify({
                     templateId: templateId || templateName,
@@ -413,6 +419,12 @@ export function ProcessingScreen({
                 return true;
             }
 
+            if (response.status === 400 && data.code === 'USER_PROVIDER_KEY_INVALID') {
+                setError(isVi
+                    ? 'Khóa API đã lưu trong trình duyệt này không dùng được. Hãy kiểm tra khóa trong Cài đặt (20-512 ký tự hiển thị được, không có khoảng trắng) rồi thử lại.'
+                    : 'The API key saved in this browser is not usable. Check the key in Settings (20-512 visible characters, no spaces) and try again.');
+                return true;
+            }
             if (response.status === 400 && data.model === 'not configured' && typeof data.provider === 'string') {
                 setError(serverProviderKeyHelp(data.provider, isVi ? 'vi' : 'en'));
                 return true;

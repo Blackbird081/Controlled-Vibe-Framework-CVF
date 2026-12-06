@@ -498,7 +498,7 @@ describe('OpenAI canonical candidate', () => {
         expect(isOpenAiModelAllowed('evil model', { CVF_OPENAI_ALLOWED_MODELS: 'evil model' })).toBe(false);
     });
 
-    afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals(); });
+    afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals(); vi.unstubAllEnvs(); });
     const params = (ledger: ReturnType<typeof createProviderAttemptLedger>, purpose: 'initial' | 'retry' = 'initial') => ({
         canonicalExecutionId: 'openai-trace-1', prompt: 'fixture prompt',
         policy: { traceId: 'openai-trace-1', policyResult: 'allow' as const, allowedProviderIds: ['openai'] },
@@ -545,6 +545,36 @@ describe('OpenAI canonical candidate', () => {
         expect(JSON.stringify(result)).not.toContain('fixture-old');
     });
 
+    it('runs with a per-request user key over the server key, without touching process.env or keeping the key in the result', async () => {
+        const { createOpenAiCanonicalWebExecutor } = await import('./canonical-web-gateway-execution');
+        resetRateLimitStoresForTest();
+        vi.stubEnv('OPENAI_API_KEY', 'fixture-server-openai');
+        const fetch = vi.fn().mockImplementation(async () => new Response(JSON.stringify({ choices: [{ message: { content: 'valid output' }, finish_reason: 'stop' }] }), { status: 200 }));
+        vi.stubGlobal('fetch', fetch);
+        const executor = createOpenAiCanonicalWebExecutor({ userApiKey: 'fixture-user-openai-key' });
+        const ledger = createProviderAttemptLedger({ identityKind: 'session', identityHash: 'openai-user-key', providerModel: 'openai:gpt-6-luna' });
+        const result = await executor.execute(params(ledger));
+        expect(result.response?.text).toBe('valid output');
+        expect(fetch.mock.calls[0][1].headers.Authorization).toBe('Bearer fixture-user-openai-key');
+        expect(result.receipt.credentialKeyId).toBe('user-openai');
+        expect(result.receipt.credentialFingerprint).toBe(fingerprintSecret('fixture-user-openai-key'));
+        expect(process.env.CVF_USER_PROVIDER_KEY).toBeUndefined();
+        expect(process.env.OPENAI_API_KEY).toBe('fixture-server-openai');
+        expect(JSON.stringify(result)).not.toContain('fixture-user-openai-key');
+        expect(JSON.stringify(result)).not.toContain('fixture-server-openai');
+    });
+
+    it('runs with a user key when the server has no OpenAI key', async () => {
+        const { createOpenAiCanonicalWebExecutor } = await import('./canonical-web-gateway-execution');
+        resetRateLimitStoresForTest();
+        const fetch = vi.fn().mockImplementation(async () => new Response(JSON.stringify({ choices: [{ message: { content: 'valid output' }, finish_reason: 'stop' }] }), { status: 200 }));
+        vi.stubGlobal('fetch', fetch);
+        vi.stubEnv('OPENAI_API_KEY', ''); vi.stubEnv('CVF_OPENAI_API_KEY', '');
+        const ledger = createProviderAttemptLedger({ identityKind: 'session', identityHash: 'openai-user-only', providerModel: 'openai:gpt-6-luna' });
+        expect((await createOpenAiCanonicalWebExecutor({ userApiKey: 'fixture-user-openai-key' }).execute(params(ledger))).response?.text).toBe('valid output');
+        expect(fetch).toHaveBeenCalledTimes(1);
+    });
+
     it('fails closed without a key: no network call, shielded credential error', async () => {
         const { createOpenAiCanonicalWebExecutor } = await import('./canonical-web-gateway-execution');
         resetRateLimitStoresForTest();
@@ -574,7 +604,7 @@ describe('OpenAI canonical candidate', () => {
 describe('Claude API-key canonical candidate', () => {
     // The Anthropic SDK refuses browser-like runtimes; this suite runs under jsdom, the server never does.
     beforeEach(() => { vi.stubGlobal('window', undefined); });
-    afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals(); });
+    afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals(); vi.unstubAllEnvs(); });
     const params = (ledger: ReturnType<typeof createProviderAttemptLedger>) => ({
         canonicalExecutionId: 'claude-trace-1', prompt: 'fixture prompt',
         policy: { traceId: 'claude-trace-1', policyResult: 'allow' as const, allowedProviderIds: ['claude'] },
@@ -663,6 +693,39 @@ describe('Claude API-key canonical candidate', () => {
         expect(await sentTimeoutSeconds({ CVF_AI_PROVIDER_TIMEOUT_MS: '600000' })).toBe(75);
         expect(await sentTimeoutSeconds({ CVF_AI_PROVIDER_TIMEOUT_MS: '30000' })).toBe(30);
         expect([54, 55]).toContain(await sentTimeoutSeconds({}, Date.now() - 20_000));
+    });
+
+    it('runs with a per-request user key over the server key, without touching process.env or keeping the key in the result', async () => {
+        const { createAnthropicCanonicalWebExecutor } = await import('./canonical-web-gateway-execution');
+        resetRateLimitStoresForTest();
+        vi.stubEnv('CVF_ANTHROPIC_API_KEY', 'fixture-server-claude');
+        const fetch = vi.fn().mockImplementation(async () => messageStream());
+        vi.stubGlobal('fetch', fetch);
+        const executor = createAnthropicCanonicalWebExecutor({ userApiKey: 'fixture-user-claude-key' });
+        const ledger = createProviderAttemptLedger({ identityKind: 'session', identityHash: 'claude-user-key', providerModel: 'claude:claude-sonnet-5-5' });
+        const result = await executor.execute(params(ledger));
+        expect(result.response?.text).toBe('claude answer');
+        const sentHeaders = JSON.stringify(Object.fromEntries(new Headers(fetch.mock.calls[0][1].headers)));
+        expect(sentHeaders).toContain('fixture-user-claude-key');
+        expect(sentHeaders).not.toContain('fixture-server-claude');
+        expect(result.receipt.credentialKeyId).toBe('user-claude');
+        expect(result.receipt.credentialFingerprint).toBe(fingerprintSecret('fixture-user-claude-key'));
+        expect(process.env.CVF_USER_PROVIDER_KEY).toBeUndefined();
+        expect(process.env.CVF_ANTHROPIC_API_KEY).toBe('fixture-server-claude');
+        expect(JSON.stringify(result)).not.toContain('fixture-user-claude-key');
+        expect(JSON.stringify(result)).not.toContain('fixture-server-claude');
+    });
+
+    it('runs with a user key when the server has no Claude key', async () => {
+        const { createAnthropicCanonicalWebExecutor } = await import('./canonical-web-gateway-execution');
+        resetRateLimitStoresForTest();
+        vi.stubEnv('CVF_ANTHROPIC_API_KEY', ''); vi.stubEnv('ANTHROPIC_API_KEY', '');
+        const fetch = vi.fn().mockImplementation(async () => messageStream());
+        vi.stubGlobal('fetch', fetch);
+        const ledger = createProviderAttemptLedger({ identityKind: 'session', identityHash: 'claude-user-only', providerModel: 'claude:claude-sonnet-5-5' });
+        const result = await createAnthropicCanonicalWebExecutor({ userApiKey: 'fixture-user-claude-key' }).execute(params(ledger));
+        expect(result.response?.text).toBe('claude answer');
+        expect(fetch).toHaveBeenCalledTimes(1);
     });
 
     it('fails closed without a key: no network call, shielded credential error', async () => {

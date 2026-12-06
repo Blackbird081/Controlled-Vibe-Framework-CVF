@@ -67,6 +67,8 @@ export interface ProviderAttemptLedger {
     identityKind: 'session' | 'service';
     identityHash: string;
     providerModel: string;
+    /** Present only when the caller's own key (bring your own key) pays for the run; a label, never a secret. */
+    credentialSource?: 'user';
     attempts: ProviderAttemptRecord[];
     admittedCount: number;
     deniedCount: number;
@@ -81,12 +83,14 @@ export function createProviderAttemptLedger(params: {
     identityKind: 'session' | 'service';
     identityHash: string;
     providerModel: string;
+    credentialSource?: 'user';
 }): ProviderAttemptLedger {
     return {
         schemaVersion: 'cvf.providerAttemptLedger.v1',
         identityKind: params.identityKind,
         identityHash: params.identityHash,
         providerModel: params.providerModel,
+        ...(params.credentialSource ? { credentialSource: params.credentialSource } : {}),
         attempts: [],
         admittedCount: 0,
         deniedCount: 0,
@@ -183,6 +187,8 @@ export interface ProviderAttemptReconciliation {
     deniedAttemptCount: number;
     provider: string;
     model: string;
+    /** Present only for a bring-your-own-key run. */
+    credentialSource?: 'user';
     reconciles: boolean;
     claimBoundary: 'summary_counts_only_no_secret_provider_payload_or_raw_body';
 }
@@ -226,6 +232,7 @@ export function buildProviderAttemptReconciliation(
         deniedAttemptCount: ledger.deniedCount,
         provider,
         model,
+        ...(ledger.credentialSource ? { credentialSource: ledger.credentialSource } : {}),
         reconciles,
         claimBoundary: 'summary_counts_only_no_secret_provider_payload_or_raw_body',
     };

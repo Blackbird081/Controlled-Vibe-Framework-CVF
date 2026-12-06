@@ -40,6 +40,7 @@ import {
 import { ALIBABA_API_KEY_ENV_NAMES, resolveAlibabaRuntimeEnv } from './alibaba-env';
 import { OPENAI_API_KEY_ENV_NAMES } from './openai-env';
 import { ANTHROPIC_API_KEY_ENV_NAMES } from './anthropic-env';
+import { USER_PROVIDER_KEY_ENV_NAME } from './user-provider-key';
 import { GOVERNED_ROUTE_CLAUDE_DEFAULT_MODEL, GOVERNED_ROUTE_CLAUDE_MODELS, GOVERNED_ROUTE_DEFAULT_MODEL, GOVERNED_ROUTE_OPENAI_MODELS } from './governed-route-providers';
 import { composeProviderRequestSignal } from './provider-request-cancellation';
 import { resolveProviderDeadlineMs } from './execute-route-budget';
@@ -206,6 +207,18 @@ export function createAlibabaCanonicalWebExecutor(options: {
     return createCanonicalWebGatewayExecutor(bridge);
 }
 
+/**
+ * Credential wiring for one request. With a user key (bring your own key) the boundary reads only a private env entry that holds it,
+ * so the server env key is never consulted and `process.env` is never written; the key id marks the source (`user-*`, no secret).
+ */
+function credentialWiring(providerId: 'openai' | 'claude', serverEnvNames: readonly string[], userApiKey: string | undefined) {
+    if (userApiKey) {
+        return { reference: { providerId, keyId: `user-${providerId}`, envNames: [USER_PROVIDER_KEY_ENV_NAME] }, readKeyEnv: (): Record<string, string | undefined> => ({ [USER_PROVIDER_KEY_ENV_NAME]: userApiKey }) };
+    }
+    // The server key is re-read from the process environment at each invocation, so a removal takes effect.
+    return { reference: { providerId, keyId: `web-${providerId}`, envNames: [...serverEnvNames] }, readKeyEnv: (): Record<string, string | undefined> => Object.fromEntries(serverEnvNames.map(name => [name, process.env[name]])) };
+}
+
 /** Default model for the OpenAI canonical route; matches DEFAULT_MODELS.openai. */
 export const CANONICAL_WEB_OPENAI_DEFAULT_MODEL = GOVERNED_ROUTE_DEFAULT_MODEL;
 
@@ -228,16 +241,18 @@ export function isOpenAiModelAllowed(model: string, env: Record<string, string |
 export function createOpenAiCanonicalWebExecutor(options: {
     model?: string;
     maxTokens?: number;
+    /** The caller's own key for this request only (bring your own key); it replaces the server key and is never stored. */
+    userApiKey?: string;
     env?: Record<string, string | undefined>;
     adapter?: import('cvf-model-gateway').ProviderExecutionAdapter;
 }): CanonicalWebGatewayExecutor {
+    const { reference, readKeyEnv } = credentialWiring('openai', OPENAI_API_KEY_ENV_NAMES, options.userApiKey);
     const readEnv = () => options.env ?? {
-        ...Object.fromEntries(OPENAI_API_KEY_ENV_NAMES.map(name => [name, process.env[name]])),
+        ...readKeyEnv(),
         OPENAI_BASE_URL: process.env.OPENAI_BASE_URL, CVF_AI_PROVIDER_TIMEOUT_MS: process.env.CVF_AI_PROVIDER_TIMEOUT_MS,
     };
     const env: Record<string, string | undefined> = { ...readEnv() };
     const credential = new CredentialBoundary(env);
-    const reference = { providerId: 'openai', keyId: 'web-openai', envNames: [...OPENAI_API_KEY_ENV_NAMES] };
     const model = options.model || CANONICAL_WEB_OPENAI_DEFAULT_MODEL;
     const registry = new ProviderRegistry([{ id: 'openai', displayName: 'OpenAI', status: 'enabled', riskClass: 'low', models: [{ id: model, riskClass: 'low' }] }]);
     const quota = new QuotaLedger();
@@ -279,16 +294,18 @@ export function createAnthropicCanonicalWebExecutor(options: {
     model?: string;
     maxTokens?: number;
     routeStartedAtMs?: number;
+    /** The caller's own key for this request only (bring your own key); it replaces the server key and is never stored. */
+    userApiKey?: string;
     env?: Record<string, string | undefined>;
     adapter?: import('cvf-model-gateway').ProviderExecutionAdapter;
 }): CanonicalWebGatewayExecutor {
+    const { reference, readKeyEnv } = credentialWiring('claude', ANTHROPIC_API_KEY_ENV_NAMES, options.userApiKey);
     const readEnv = () => options.env ?? {
-        ...Object.fromEntries(ANTHROPIC_API_KEY_ENV_NAMES.map(name => [name, process.env[name]])),
+        ...readKeyEnv(),
         CVF_AI_PROVIDER_TIMEOUT_MS: process.env.CVF_AI_PROVIDER_TIMEOUT_MS,
     };
     const env: Record<string, string | undefined> = { ...readEnv() };
     const credential = new CredentialBoundary(env);
-    const reference = { providerId: 'claude', keyId: 'web-claude', envNames: [...ANTHROPIC_API_KEY_ENV_NAMES] };
     const model = options.model || CANONICAL_WEB_CLAUDE_DEFAULT_MODEL;
     const registry = new ProviderRegistry([{ id: 'claude', displayName: 'Claude', status: 'enabled', riskClass: 'low', models: [{ id: model, riskClass: 'low' }] }]);
     const quota = new QuotaLedger();

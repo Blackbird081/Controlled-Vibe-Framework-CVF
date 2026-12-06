@@ -27,6 +27,7 @@ import { withSessionAuditPayload } from '@/lib/middleware-auth';
 import { resolveAlibabaApiKey } from '@/lib/alibaba-env';
 import { resolveOpenAIApiKey } from '@/lib/openai-env';
 import { resolveAnthropicApiKey } from '@/lib/anthropic-env';
+import { resolveUserProviderKey, userProviderKeyInvalidResponse } from '@/lib/server/user-provider-key';
 import { blockInlineKnowledgeContextBypass } from './route-knowledge-context';
 import { resolveMemoryContext, selectKnowledgeContext, sot3RejectionResponse } from './route-context-selection';
 import { buildEvidenceReceipt, buildGovernanceEnvelope } from '@/lib/web-governance-envelope';
@@ -162,7 +163,9 @@ export async function POST(request: NextRequest) {
         const approval = loadExecuteApproval(body.approvalId, approvalActor, approvalRequestHash, authority);
         if (approval instanceof Response) return approval;
         const approvedRequestRecord = approval;
-        // Get API key from environment
+        // Bring your own key: a valid user key (header only) for claude/openai takes precedence over the server env key.
+        const userKey = resolveUserProviderKey(request.headers, provider, nativeClaude);
+        if (userKey.invalid) return userProviderKeyInvalidResponse();
         const apiKeyMap: Record<AIProvider, string | undefined> = {
             openai: resolveOpenAIApiKey(),
             claude: resolveAnthropicApiKey(),
@@ -170,6 +173,7 @@ export async function POST(request: NextRequest) {
             alibaba: resolveAlibabaApiKey(),
             openrouter: process.env.OPENROUTER_API_KEY,
             deepseek: process.env.DEEPSEEK_API_KEY,
+            ...userKey.apiKeyOverride,
         };
         // Build the prompt from template inputs
         const userPrompt = buildExecutionPrompt(body as ExecutionRequest);
@@ -606,6 +610,7 @@ export async function POST(request: NextRequest) {
             identityKind: session?.userId ? 'session' : 'service',
             identityHash: limitIdentity,
             providerModel: `${routedProvider}:${body.model ?? 'default'}`,
+            ...(userKey.key ? { credentialSource: 'user' as const } : {}),
         });
         providerAttemptLedgerForCatch = providerAttemptLedger;
         const selectedRequestSignal = request.signal;
@@ -628,8 +633,8 @@ export async function POST(request: NextRequest) {
 
         let executor;
         try { executor = nativeClaude ? await createClaudeSubscriptionCanonicalWebExecutor({ model: canonicalModel, signal: request.signal })
-            : routedProvider === 'openai' ? createOpenAiCanonicalWebExecutor({ model: canonicalModel, maxTokens: executionMaxTokens })
-            : routedProvider === 'claude' ? createAnthropicCanonicalWebExecutor({ model: canonicalModel, maxTokens: executionMaxTokens, routeStartedAtMs })
+            : routedProvider === 'openai' ? createOpenAiCanonicalWebExecutor({ model: canonicalModel, maxTokens: executionMaxTokens, userApiKey: userKey.key })
+            : routedProvider === 'claude' ? createAnthropicCanonicalWebExecutor({ model: canonicalModel, maxTokens: executionMaxTokens, routeStartedAtMs, userApiKey: userKey.key })
             : createAlibabaCanonicalWebExecutor({ model: canonicalModel, maxTokens: executionMaxTokens }); }
         catch { return NextResponse.json(nativeClaude
             ? { success: false, code: 'CLAUDE_NATIVE_NOT_READY', error: 'Native subscription readiness is unavailable. Do not resend automatically.', automaticRetryAllowed: false }

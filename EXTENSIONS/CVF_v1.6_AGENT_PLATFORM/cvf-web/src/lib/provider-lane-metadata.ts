@@ -28,6 +28,12 @@ export const PROVIDER_LANE_EVIDENCE: Partial<Record<string, LaneEvidence>> = {
     passWindow: 'Governed-route live proof pending',
     note: 'No canary certification is recorded for either Claude lane; the API-key lane has one Gateway adapter live check (2026-12-06)',
   },
+  gemini: {
+    status: 'EXPERIMENTAL',
+    label: 'Experimental',
+    passWindow: 'No live proof yet',
+    note: 'API-key lane tested offline only; no live call has been made and no canary certification is recorded',
+  },
   openai: {
     status: 'EXPERIMENTAL',
     label: 'Experimental',

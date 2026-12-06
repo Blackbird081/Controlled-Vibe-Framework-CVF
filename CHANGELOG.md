@@ -15,6 +15,10 @@
   still to come. The Model Gateway uses the official `@anthropic-ai/sdk` for it: in an
   existing checkout, run `npm install` in `EXTENSIONS/CVF_MODEL_GATEWAY` once
   before starting or building CVF Web.
+- CVF Web: Gemini (4 Hydrogen, Neon or Carbon) now runs on the governed route
+  with your own Google API key, set as `CVF_GEMINI_API_KEY` on the server or
+  saved in Settings. Experimental: tested offline only, no live call yet. After
+  updating, run `npm install` in `EXTENSIONS/CVF_MODEL_GATEWAY` once.
 - CVF Web: bring your own key. A Claude or OpenAI key you save in Settings is
   now used for your governed runs, even when the server has no key of its own.
   The key is stored only in your browser and is sent to the CVF server in a

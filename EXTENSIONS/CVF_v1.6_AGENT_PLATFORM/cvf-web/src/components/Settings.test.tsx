@@ -269,11 +269,11 @@ describe('SettingsPage', () => {
 
         const defaultSelect = screen.getByText('Nhà cung cấp AI mặc định').parentElement!.querySelector('select') as HTMLSelectElement;
         const optionFor = (value: string) => Array.from(defaultSelect.options).find(option => option.value === value)!;
-        for (const unsupported of ['gemini', 'openrouter', 'deepseek']) {
+        for (const unsupported of ['openrouter', 'deepseek']) {
             expect(optionFor(unsupported).disabled).toBe(true);
             expect(optionFor(unsupported).textContent).toContain('Chưa hỗ trợ nhà cung cấp này trong quy trình có kiểm soát.');
         }
-        for (const supported of ['openai', 'alibaba', 'anthropic']) expect(optionFor(supported).disabled).toBe(false);
+        for (const supported of ['openai', 'alibaba', 'anthropic', 'gemini']) expect(optionFor(supported).disabled).toBe(false);
         // The saved Claude choice is neither rewritten nor flagged.
         expect(defaultSelect.value).toBe('anthropic');
         expect(screen.queryByRole('alert')).toBeNull();
@@ -283,8 +283,8 @@ describe('SettingsPage', () => {
         const saved = {
             providers: { openai: { apiKey: '', enabled: true, selectedModel: 'o1' } },
             preferences: {
-                defaultProvider: 'gemini',
-                agentProviders: { orchestrator: 'deepseek', architect: 'openrouter', builder: 'alibaba', reviewer: 'gemini' },
+                defaultProvider: 'openrouter',
+                agentProviders: { orchestrator: 'deepseek', architect: 'openrouter', builder: 'alibaba', reviewer: 'openrouter' },
             },
         };
         localStorage.setItem('cvf_settings', JSON.stringify(saved));
@@ -312,7 +312,8 @@ describe('SettingsPage', () => {
         const { migrateSettingsForGovernedRoute } = await import('./Settings');
         const untouched = { providers: { openai: { apiKey: 'k', enabled: true, selectedModel: 'gpt-4o' } }, preferences: { defaultProvider: 'alibaba', agentProviders: { orchestrator: 'alibaba', architect: 'openai', builder: 'anthropic', reviewer: 'openai' } } };
         expect(migrateSettingsForGovernedRoute(untouched as never).changed).toBe(false);
-        const partial = migrateSettingsForGovernedRoute({ preferences: { defaultProvider: 'gemini' } } as never);
+        const partial = migrateSettingsForGovernedRoute({ preferences: { defaultProvider: 'openrouter' } } as never);
+        expect(migrateSettingsForGovernedRoute({ preferences: { defaultProvider: 'gemini' } } as never).settings.preferences.defaultProvider).toBe('gemini');
         expect(partial.changed).toBe(true);
         expect(partial.settings.preferences.defaultProvider).toBe('openai');
     });
@@ -458,18 +459,19 @@ describe('default provider transparency note', () => {
     });
 });
 
-describe('bring-your-own-key note next to the Claude and OpenAI key fields', () => {
+describe('bring-your-own-key note next to the Claude, OpenAI and Gemini key fields', () => {
     beforeEach(() => { localStorage.removeItem('cvf_settings'); localStorage.removeItem('cvf_integrations'); vi.unstubAllGlobals(); });
     afterEach(() => { mockLanguage.value = 'vi'; });
-    const enableClaude = () => localStorage.setItem('cvf_settings', JSON.stringify({ providers: { anthropic: { enabled: true, apiKey: '', selectedModel: 'claude-sonnet-5-5' } } }));
+    const enableClaude = () => localStorage.setItem('cvf_settings', JSON.stringify({ providers: { anthropic: { enabled: true, apiKey: '', selectedModel: 'claude-sonnet-5-5' }, gemini: { enabled: true, apiKey: '', selectedModel: 'gemini-4-hydrogen' } } }));
     it('shows the English note under both fields and never the key value', async () => {
         mockLanguage.value = 'en';
-        localStorage.setItem('cvf_settings', JSON.stringify({ providers: { openai: { enabled: true, apiKey: 'sk-secret-openai-key-value-1234', selectedModel: 'gpt-6-luna' }, anthropic: { enabled: true, apiKey: '', selectedModel: 'claude-sonnet-5-5' } } }));
+        localStorage.setItem('cvf_settings', JSON.stringify({ providers: { openai: { enabled: true, apiKey: 'sk-secret-openai-key-value-1234', selectedModel: 'gpt-6-luna' }, anthropic: { enabled: true, apiKey: '', selectedModel: 'claude-sonnet-5-5' }, gemini: { enabled: true, apiKey: '', selectedModel: 'gemini-4-hydrogen' } } }));
         renderSettingsPage();
         await waitFor(() => expect(screen.getByTestId('settings-key-note-openai')).toBeTruthy());
         const expected = 'This key is stored only in this browser. It is sent to the CVF server with each governed run and used only for that run; the server does not store it, only a short fingerprint is recorded.';
         expect(screen.getByTestId('settings-key-note-openai').textContent).toBe(expected);
         expect(screen.getByTestId('settings-key-note-anthropic').textContent).toBe(expected);
+        expect(screen.getByTestId('settings-key-note-gemini').textContent).toBe(expected);
         expect(screen.getByTestId('settings-key-note-openai').textContent).not.toContain('sk-secret');
     });
     it('shows the Vietnamese note and not for providers that cannot take a user key', async () => {
@@ -479,7 +481,7 @@ describe('bring-your-own-key note next to the Claude and OpenAI key fields', () 
         expect(screen.getByTestId('settings-key-note-anthropic').textContent).toContain('chỉ được lưu trong trình duyệt này');
         expect(screen.getByTestId('settings-key-note-anthropic').textContent).toContain('máy chủ không lưu khóa');
         expect(screen.queryByTestId('settings-key-note-alibaba')).toBeNull();
-        expect(screen.queryByTestId('settings-key-note-gemini')).toBeNull();
+        expect(screen.getByTestId('settings-key-note-gemini').textContent).toContain('chỉ được lưu trong trình duyệt này');
     });
 });
 
@@ -501,13 +503,13 @@ describe('default provider persistence (O7 revert reproduction)', () => {
         await waitFor(() => expect(screen.getByTestId('default-provider-loaded').textContent).toBe('alibaba'));
         expect(stored().preferences?.defaultProvider).toBe('alibaba'); expect(hook.settings.preferences.defaultProvider).toBe('alibaba');
     });
-    it('the governed-route migration never remaps a supported saved provider (alibaba, openai, anthropic) and only remaps unsupported ones', () => {
+    it('the governed-route migration never remaps a supported saved provider (alibaba, openai, anthropic, gemini) and only remaps unsupported ones', () => {
         const base = { providers: {}, preferences: {} } as unknown as SettingsData;
-        for (const provider of ['alibaba', 'openai', 'anthropic']) {
+        for (const provider of ['alibaba', 'openai', 'anthropic', 'gemini']) {
             const migrated = migrateSettingsForGovernedRoute({ ...base, preferences: { defaultProvider: provider, agentProviders: { orchestrator: provider, architect: provider, builder: provider, reviewer: provider } } } as unknown as SettingsData);
             expect(migrated.changed).toBe(false); expect(migrated.settings.preferences.defaultProvider).toBe(provider);
         }
-        const remapped = migrateSettingsForGovernedRoute({ ...base, preferences: { defaultProvider: 'gemini' } } as unknown as SettingsData);
+        const remapped = migrateSettingsForGovernedRoute({ ...base, preferences: { defaultProvider: 'deepseek' } } as unknown as SettingsData);
         expect(remapped.changed).toBe(true); expect(remapped.settings.preferences.defaultProvider).toBe('openai');
     });
     it('first-load migration marker handling keeps a saved Alibaba default provider', async () => {
@@ -534,22 +536,41 @@ describe('default provider persistence (O7 revert reproduction)', () => {
         await waitFor(() => expect(screen.getByTestId('early').textContent).toBe('alibaba'));
         expect(stored().preferences?.defaultProvider).toBe('alibaba'); expect(stored().preferences?.showWelcomeTour).toBe(false);
     });
-    it('F8: updates keep the in-memory NEXT_PUBLIC_GEMINI_API_KEY injection instead of dropping it from state', async () => {
-        vi.stubEnv('NEXT_PUBLIC_GEMINI_API_KEY', 'env-gemini-key');
+    it('F8: a build-time NEXT_PUBLIC_*_API_KEY is never injected into browser settings, on first load, load or update', async () => {
+        for (const name of ['NEXT_PUBLIC_GEMINI_API_KEY', 'NEXT_PUBLIC_OPENAI_API_KEY', 'NEXT_PUBLIC_ANTHROPIC_API_KEY']) vi.stubEnv(name, 'env-public-key-0123456789abcdef');
         try {
+            // First load with nothing saved.
+            localStorage.removeItem('cvf_settings');
+            let first!: Hook; const firstRender = render(<Probe onReady={h => { first = h; }} />);
+            await waitFor(() => expect(screen.getByTestId('default-provider-loaded')).toBeTruthy());
+            expect(first.settings.providers.gemini.apiKey).toBe('');
+            firstRender.unmount();
+            // Saved settings with no key, then updates.
             localStorage.setItem('cvf_settings', JSON.stringify(SAVED));
             let hook!: Hook; render(<Probe onReady={h => { hook = h; }} />);
             await waitFor(() => expect(screen.getByTestId('default-provider-loaded').textContent).toBe('alibaba'));
-            expect(hook.settings.providers.gemini.apiKey).toBe('env-gemini-key');
+            expect(hook.settings.providers.gemini.apiKey).toBe('');
             act(() => { hook.updatePreferences({ analyticsEnabled: false }); });
-            expect(hook.settings.providers.gemini.apiKey).toBe('env-gemini-key');
+            expect(hook.settings.providers.gemini.apiKey).toBe('');
             act(() => { hook.updateProvider('alibaba', { enabled: false }); });
-            expect(hook.settings.providers.gemini.apiKey).toBe('env-gemini-key'); expect(hook.settings.providers.alibaba.enabled).toBe(false);
+            expect(hook.settings.providers.gemini.apiKey).toBe(''); expect(hook.settings.providers.alibaba.enabled).toBe(false);
             expect(stored().preferences?.defaultProvider).toBe('alibaba');
-            // A key the user saved is never overwritten by the environment key.
-            localStorage.setItem('cvf_settings', JSON.stringify({ ...SAVED, providers: { ...SAVED.providers, gemini: { apiKey: 'user-key', enabled: true, selectedModel: 'gemini-2.0-flash' } } }));
+            expect(localStorage.getItem('cvf_settings')).not.toContain('env-public-key');
+            // A key the user saved is kept as typed.
+            localStorage.setItem('cvf_settings', JSON.stringify({ ...SAVED, providers: { ...SAVED.providers, gemini: { apiKey: 'user-key', enabled: true, selectedModel: 'gemini-4-hydrogen' } } }));
             act(() => { hook.updatePreferences({ analyticsEnabled: true }); });
             expect(hook.settings.providers.gemini.apiKey).toBe('user-key');
+        } finally { vi.unstubAllEnvs(); }
+    });
+    it('a build-time public key never reaches the bring-your-own-key selection or the request header', async () => {
+        vi.stubEnv('NEXT_PUBLIC_GEMINI_API_KEY', 'env-public-key-0123456789abcdef');
+        try {
+            localStorage.setItem('cvf_settings', JSON.stringify({ ...SAVED, preferences: { ...SAVED.preferences, defaultProvider: 'gemini' } }));
+            let hook!: Hook; render(<Probe onReady={h => { hook = h; }} />);
+            await waitFor(() => expect(screen.getByTestId('default-provider-loaded').textContent).toBe('gemini'));
+            const { hasBrowserKeyForSelectedProvider, userProviderKeyHeaders } = await import('@/lib/user-provider-key');
+            expect(hasBrowserKeyForSelectedProvider(hook.settings)).toBe(false);
+            expect(userProviderKeyHeaders(hook.settings, 'gemini')).toEqual({});
         } finally { vi.unstubAllEnvs(); }
     });
 });

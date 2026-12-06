@@ -585,7 +585,7 @@ describe('live-ready readiness names the provider and model before spend (outcom
         expect(description()).not.toContain('A run will use provider'); expect(screen.queryByText('Live task ready')).toBeNull();
     });
 });
-describe('a key saved in this browser counts as ready for Claude and OpenAI (bring your own key)', () => {
+describe('a key saved in this browser counts as ready for Claude, OpenAI and Gemini (bring your own key)', () => {
     afterEach(() => { readiness.selected = undefined; readiness.models = {}; readiness.providers = []; });
     const description = () => screen.getByTestId('setup-description').textContent ?? '';
     const KEY = 'sk-user-own-key-0123456789abcdef';
@@ -594,6 +594,13 @@ describe('a key saved in this browser counts as ready for Claude and OpenAI (bri
         render(<HomePage />);
         expect(screen.getByText('Live task ready')).toBeTruthy();
         expect(description()).toContain('A run will use provider claude, model claude-sonnet-5-5.'); expect(description()).toContain('browser settings');
+        expect(document.body.textContent).not.toContain(KEY);
+    });
+    it('is ready for the selected Gemini lane without a server key, and the key value is never shown', () => {
+        readiness.selected = 'gemini'; readiness.models = { gemini: { apiKey: KEY, selectedModel: 'gemini-4-hydrogen' } }; readiness.providers = [{ provider: 'gemini', configured: false }];
+        render(<HomePage />);
+        expect(screen.getByText('Live task ready')).toBeTruthy();
+        expect(description()).toContain('A run will use provider gemini, model gemini-4-hydrogen.'); expect(description()).toContain('browser settings');
         expect(document.body.textContent).not.toContain(KEY);
     });
     it('is ready for OpenAI, but not for a provider that cannot take a browser key or an empty key', () => {

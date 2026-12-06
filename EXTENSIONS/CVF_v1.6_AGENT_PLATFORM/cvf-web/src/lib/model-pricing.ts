@@ -8,6 +8,7 @@ export const DEFAULT_MODEL_PRICING: ModelPricing = {
     // Use the published post-promotion rate for budget estimates.
     'gemini-4-argon': { input: 4.00, output: 20.00 },
     'gemini-4-neon': { input: 3.00, output: 15.00 },
+    'gemini-4-carbon': { input: 4.00, output: 20.00 },
     'gemini-2.5-flash': { input: 0.075, output: 0.30 },
     'gemini-3-flash': { input: 0.10, output: 0.40 },
     'gemini-2.5-flash-lite': { input: 0.10, output: 0.40 },

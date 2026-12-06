@@ -204,7 +204,7 @@ describe('isolated canonical route candidate', () => {
         ['HTML template', { templateId: 'web_build_handoff' }],
         ['image URL', { imageUrl: ' https://example.invalid/image ' }],
         ['image bytes', { imageBase64: 'eA==' }],
-        ['unsupported provider (gemini)', { provider: 'gemini' }],
+        ['unsupported provider (openrouter)', { provider: 'openrouter' }],
         ['unsupported provider (deepseek)', { provider: 'deepseek' }],
         ['OpenAI image URL', { provider: 'openai', imageUrl: 'https://example.invalid/image' }],
         ['OpenAI vision flag', { provider: 'openai', vision: true }],
@@ -214,7 +214,7 @@ describe('isolated canonical route candidate', () => {
         const fetch = vi.fn(); vi.stubGlobal('fetch', fetch);
         const res = await POST(request(body(extra)) as never);
         expect(res.status).toBe(403);
-        expect((await res.json()).error).toBe('This route supports Alibaba, OpenAI and Claude text requests only.');
+        expect((await res.json()).error).toBe('This route supports Alibaba, OpenAI, Claude and Gemini text requests only.');
         expect(fetch).not.toHaveBeenCalled();
         expect(enforcement).not.toHaveBeenCalled();
     });

@@ -276,7 +276,7 @@ export function ProcessingScreen({
             setStatus(isVi ? `Đã gửi yêu cầu${sentTarget ? ` (${sentTarget})` : ''}, đang chờ phản hồi...` : `Request sent${sentTarget ? ` (${sentTarget})` : ''}, waiting for a response...`);
             const response = await fetch('/api/execute', {
                 method: 'POST',
-                // A Claude or OpenAI key saved in this browser goes in a header only (never the body), for that provider's run.
+                // A Claude, OpenAI or Gemini key saved in this browser goes in a header only (never the body), for that provider's run.
                 headers: { 'Content-Type': 'application/json', ...(attachBrowserKey ? userProviderKeyHeaders(latest.current.settings, !htmlPilotIntent ? executionProvider : undefined) : {}) },
                 signal: attempt.controller.signal,
                 body: JSON.stringify({

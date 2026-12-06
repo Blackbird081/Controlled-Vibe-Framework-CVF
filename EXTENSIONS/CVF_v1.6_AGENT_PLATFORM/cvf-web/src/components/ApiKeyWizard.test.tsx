@@ -202,10 +202,11 @@ describe('ApiKeyWizard', () => {
     });
 
     it('calls updateProvider and onComplete when Finish is clicked with valid data', () => {
+        const unsupportedDefault = { ...settings, preferences: { ...settings.preferences, defaultProvider: 'deepseek' as ProviderKey } } as SettingsData;
         render(
             <ApiKeyWizard
                 onComplete={onComplete}
-                settings={settings}
+                settings={unsupportedDefault}
                 updateProvider={updateProvider}
                 updatePreferences={updatePreferences}
             />
@@ -224,7 +225,7 @@ describe('ApiKeyWizard', () => {
         // Click Finish
         fireEvent.click(screen.getByText('Finish'));
 
-        // The governed route runs OpenAI by default, and an unsupported saved default (gemini here) is replaced by it.
+        // The governed route runs OpenAI by default, and an unsupported saved default (deepseek here) is replaced by it.
         expect(updateProvider).toHaveBeenCalledWith('openai', expect.objectContaining({
             apiKey: 'AIzaSy_valid_key_12345',
             enabled: true,
@@ -233,6 +234,22 @@ describe('ApiKeyWizard', () => {
             defaultProvider: 'openai',
         }));
         expect(onComplete).toHaveBeenCalledTimes(1);
+    });
+
+    it('keeps a saved Gemini default, which the governed route now runs (Experimental)', () => {
+        render(
+            <ApiKeyWizard
+                onComplete={onComplete}
+                settings={settings}
+                updateProvider={updateProvider}
+                updatePreferences={updatePreferences}
+            />
+        );
+        fireEvent.click(screen.getByText('Next'));
+        fireEvent.change(screen.getByPlaceholderText('Paste your API key...'), { target: { value: 'AIzaSy_valid_key_12345' } });
+        fireEvent.click(screen.getByText('Next'));
+        fireEvent.click(screen.getByText('Finish'));
+        expect(updatePreferences).toHaveBeenCalledWith(expect.objectContaining({ defaultProvider: 'gemini' }));
     });
 
     it('toggles API key visibility', () => {

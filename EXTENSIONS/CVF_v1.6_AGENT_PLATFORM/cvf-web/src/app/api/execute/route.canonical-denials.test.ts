@@ -114,7 +114,7 @@ describe('/api/execute canonical denials and explicit failures', () => {
         const res = await POST(req as never);
         const data = await res.json();
         expect(res.status).toBe(403);
-        expect(data.error).toBe('This route supports Alibaba, OpenAI and Claude text requests only.');
+        expect(data.error).toBe('This route supports Alibaba, OpenAI, Claude and Gemini text requests only.');
         expect(providerSpy).not.toHaveBeenCalled();
         expect(fetchSpy).not.toHaveBeenCalled();
     });
@@ -183,7 +183,7 @@ describe('/api/execute canonical denials and explicit failures', () => {
         const data = await res.json();
 
         expect(res.status).toBe(403);
-        expect(data.error).toBe('This route supports Alibaba, OpenAI and Claude text requests only.');
+        expect(data.error).toBe('This route supports Alibaba, OpenAI, Claude and Gemini text requests only.');
         expect(evaluateEnforcementMock).not.toHaveBeenCalled();
         expect(providerSpy).not.toHaveBeenCalled();
     });

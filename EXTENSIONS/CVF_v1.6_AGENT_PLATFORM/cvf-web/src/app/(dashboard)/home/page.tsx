@@ -220,7 +220,7 @@ export default function HomePage() {
                 description: `${language === 'vi' ? 'Đã chọn gói đăng ký Claude; sonnet là tên gọi thay thế. Chỉ xác định được mô hình thực tế nếu thông tin này được báo lại.' : 'Selected Claude subscription; sonnet is an alias, actual model is known only if reported.'} ${selected.checkedAt || ''}`,
                 nextAction: ready ? (language === 'vi' ? 'Chạy tác vụ' : 'Run task') : (language === 'vi' ? 'Kiểm tra đăng nhập trực tiếp với nhà cung cấp AI' : 'Check native sign-in'), tone: ready ? 'emerald' : 'amber' };
         }
-        // A Claude or OpenAI key saved in this browser is sent with each run and used before the server key, so it makes the lane ready.
+        // A Claude, OpenAI or Gemini key saved in this browser is sent with each run and used before the server key, so it makes the lane ready.
         const browserKeyReady = hasBrowserKeyForSelectedProvider(settings);
         if (selected && (selected.configured || browserKeyReady)) {
             const primary = selected;

@@ -29,7 +29,7 @@ describe('validateUserProviderKey', () => {
 });
 
 describe('resolveUserProviderKey', () => {
-    it.each(['claude', 'openai'] as const)('returns the validated key as the override for %s', provider => {
+    it.each(['claude', 'openai', 'gemini'] as const)('returns the validated key as the override for %s', provider => {
         const result = resolveUserProviderKey(headersWith(`  ${GOOD} `), provider, false);
         expect(result).toEqual({ invalid: false, key: GOOD, apiKeyOverride: { [provider]: GOOD }, source: 'user' });
     });
@@ -38,7 +38,7 @@ describe('resolveUserProviderKey', () => {
             expect(resolveUserProviderKey(headers, 'claude', false)).toEqual({ invalid: false, apiKeyOverride: {}, source: 'server' });
         }
     });
-    it.each(['alibaba', 'deepseek', 'gemini', 'openrouter'] as const)('ignores the header for %s, even when it is malformed', provider => {
+    it.each(['alibaba', 'deepseek', 'openrouter'] as const)('ignores the header for %s, even when it is malformed', provider => {
         expect(resolveUserProviderKey(headersWith(GOOD), provider, false)).toEqual({ invalid: false, apiKeyOverride: {}, source: 'server' });
         expect(resolveUserProviderKey(headersWith('bad key'), provider, false).invalid).toBe(false);
     });
@@ -53,10 +53,11 @@ describe('resolveUserProviderKey', () => {
         expect(() => { (result.apiKeyOverride as Record<string, string>).openai = 'x'; }).toThrow();
         expect(resolveUserProviderKey(headersWith(), 'openai', false).apiKeyOverride).toEqual({});
     });
-    it('flags a malformed header for claude/openai without keeping any part of it', () => {
+    it('flags a malformed header for claude/openai/gemini without keeping any part of it', () => {
         for (const value of ['short', `${GOOD} with space`, `${GOOD}\u00e9`]) {
-            const result = resolveUserProviderKey(headersWith(value), 'openai', false);
-            expect(result).toEqual({ invalid: true, apiKeyOverride: {}, source: 'server' });
+            for (const provider of ['openai', 'gemini'] as const) {
+                expect(resolveUserProviderKey(headersWith(value), provider, false)).toEqual({ invalid: true, apiKeyOverride: {}, source: 'server' });
+            }
         }
     });
     it('answers an invalid key with a fixed 400 that contains no header value', async () => {
@@ -78,6 +79,10 @@ describe('browser side header selection', () => {
         expect(userProviderKeyHeaders(settings('openai', { openai: ` ${GOOD} ` }), 'openai')).toEqual({ [USER_PROVIDER_KEY_HEADER]: GOOD });
         expect(userProviderKeyHeaders(settings('openai', { openai: GOOD }), 'claude')).toEqual({});
         expect(userProviderKeyHeaders(settings('openai', { openai: GOOD }), undefined)).toEqual({});
+        // Gemini uses the same Settings and server id; its key is sent only for a Gemini request.
+        expect(userProviderKeyHeaders(settings('gemini', { gemini: ` ${GOOD} ` }), 'gemini')).toEqual({ [USER_PROVIDER_KEY_HEADER]: GOOD });
+        expect(userProviderKeyHeaders(settings('gemini', { gemini: GOOD }), 'openai')).toEqual({});
+        expect(userProviderKeyHeaders(settings('openai', { gemini: GOOD, openai: '' }), 'gemini')).toEqual({});
     });
     it('never sends another provider key, an unselected provider key, or an empty key', () => {
         expect(userProviderKeyHeaders(settings('alibaba', { alibaba: GOOD, openai: GOOD, anthropic: GOOD }), 'alibaba')).toEqual({});
@@ -96,9 +101,11 @@ describe('browser side header selection', () => {
             expect(validateUserProviderKey(sent)).toBeUndefined();
         }
     });
-    it('reports readiness from a saved key for the selected Claude or OpenAI provider only', () => {
+    it('reports readiness from a saved key for the selected Claude, OpenAI or Gemini provider only', () => {
         expect(hasBrowserKeyForSelectedProvider(settings('anthropic', { anthropic: GOOD }))).toBe(true);
         expect(hasBrowserKeyForSelectedProvider(settings('openai', { openai: GOOD }))).toBe(true);
+        expect(hasBrowserKeyForSelectedProvider(settings('gemini', { gemini: GOOD }))).toBe(true);
+        expect(hasBrowserKeyForSelectedProvider(settings('gemini', { openai: GOOD }))).toBe(false);
         expect(hasBrowserKeyForSelectedProvider(settings('openai', { openai: 'short' }))).toBe(true);
         expect(hasBrowserKeyForSelectedProvider(settings('openai', { openai: '  ' }))).toBe(false);
         expect(hasBrowserKeyForSelectedProvider(settings('openai', { anthropic: GOOD }))).toBe(false);

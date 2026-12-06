@@ -1,7 +1,7 @@
 /**
  * Server side of bring-your-own-key (BYOK) for the governed `/api/execute` route.
  *
- * Reads the `x-cvf-user-provider-key` header once, validates it and returns it only for the Claude API-key lane and OpenAI.
+ * Reads the `x-cvf-user-provider-key` header once, validates it and returns it only for the Claude API-key lane, OpenAI and Gemini.
  * Any other provider, and the native Claude subscription lane, ignore the header. Precedence is user key first, then the
  * server env key (the caller applies `apiKeyOverride` over the env keys). The key is never logged, journaled, echoed or put in
  * any receipt: callers receive it for the executor's per-request credential boundary and a `source` label only.

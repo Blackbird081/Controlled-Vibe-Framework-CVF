@@ -6,6 +6,7 @@ import { isAlibabaApiKeyConfigured, resolveAlibabaApiKeySourceName } from '@/lib
 import { isDeepSeekApiKeyConfigured, resolveDeepSeekApiKeySourceName } from '@/lib/deepseek-env';
 import { isOpenAIApiKeyConfigured, resolveOpenAIApiKeySourceName } from '@/lib/openai-env';
 import { isAnthropicApiKeyConfigured, resolveAnthropicApiKeySourceName } from '@/lib/anthropic-env';
+import { isGeminiApiKeyConfigured, resolveGeminiApiKeySourceName } from '@/lib/gemini-env';
 import type { LaneStatus } from '@/lib/provider-lane-status';
 
 /** Canary certification status per provider — updated by evaluate_cvf_provider_lane_certification.py */
@@ -14,6 +15,7 @@ const KNOWN_LANE_STATUS: Partial<Record<AIProvider, LaneStatus>> = {
     deepseek: 'CERTIFIED',   // 3 consecutive PASS 6/6 - 2026-04-21
     openai: 'EXPERIMENTAL',  // historical 3 consecutive PASS 6/6 - 2026-05-09, gpt-4o-mini; current promotion held under R65 Option B
     claude: 'EXPERIMENTAL',  // API-key lane: one Gateway adapter live check; governed-route live proof and canary certification pending
+    gemini: 'EXPERIMENTAL',  // API-key lane: offline-tested only; no live proof yet
 };
 
 function laneStatusFor(provider: AIProvider, configured: boolean): LaneStatus {
@@ -60,9 +62,9 @@ export async function GET(request: NextRequest) {
         }),
         providerStatus({
             provider: 'gemini',
-            configured: !!process.env.GOOGLE_AI_API_KEY,
+            configured: isGeminiApiKeyConfigured(),
             model: DEFAULT_MODELS.gemini,
-            keySourceName: 'GOOGLE_AI_API_KEY',
+            keySourceName: resolveGeminiApiKeySourceName() ?? 'GOOGLE_AI_API_KEY',
         }),
         providerStatus({
             provider: 'alibaba',

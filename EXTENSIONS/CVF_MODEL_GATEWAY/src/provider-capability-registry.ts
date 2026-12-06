@@ -144,4 +144,15 @@ export const PROVIDER_CAPABILITY_REGISTRY = [
       { modelId: "claude-haiku-5-5", supportedMethods: ["complete", "chat"], defaultMethod: "complete" },
     ],
   },
+  {
+    contractVersion: "cvf.providerCapability.v1",
+    providerId: "gemini",
+    capabilityRef: "provider-capability/gemini",
+    ownerRefs: PROVIDER_CAPABILITY_OWNER_REFS,
+    models: [
+      { modelId: "gemini-4-carbon", supportedMethods: ["complete", "chat"], defaultMethod: "complete" },
+      { modelId: "gemini-4-neon", supportedMethods: ["complete", "chat"], defaultMethod: "complete" },
+      { modelId: "gemini-4-hydrogen", supportedMethods: ["complete", "chat"], defaultMethod: "complete" },
+    ],
+  },
 ] as const satisfies readonly ProviderCapabilityFile[];

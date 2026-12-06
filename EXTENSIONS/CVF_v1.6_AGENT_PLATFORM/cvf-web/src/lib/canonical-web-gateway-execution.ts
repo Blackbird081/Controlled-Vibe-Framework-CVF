@@ -21,7 +21,7 @@ import { prepareClaudeSubscription, resolveClaudeSubscriptionModel } from './ser
  * (`assertNonVisionExecutionPathIsDirect`); the candidate physically wires
  * the port and the direct-only assertion fails closed in this revision.
  */
-import { CanonicalExecutionAdapter, ProviderExecutionBridge, ProviderRegistry, QuotaLedger, ProviderHealthMonitor, RoutingPolicyEngine, GatewayReceiptBuilder, CredentialBoundary, createClaudeCliExecutionAdapter, probeClaudeCliSubscription, createAlibabaExecutionAdapter, createOpenAiExecutionAdapter, createAnthropicExecutionAdapter } from 'cvf-model-gateway';
+import { CanonicalExecutionAdapter, ProviderExecutionBridge, ProviderRegistry, QuotaLedger, ProviderHealthMonitor, RoutingPolicyEngine, GatewayReceiptBuilder, CredentialBoundary, createClaudeCliExecutionAdapter, probeClaudeCliSubscription, createAlibabaExecutionAdapter, createOpenAiExecutionAdapter, createAnthropicExecutionAdapter, createGeminiExecutionAdapter } from 'cvf-model-gateway';
 import type {
     CanonicalExecutionAttemptBoundaryInput,
     CanonicalExecutionAttemptBoundaryOutcome,
@@ -40,8 +40,9 @@ import {
 import { ALIBABA_API_KEY_ENV_NAMES, resolveAlibabaRuntimeEnv } from './alibaba-env';
 import { OPENAI_API_KEY_ENV_NAMES } from './openai-env';
 import { ANTHROPIC_API_KEY_ENV_NAMES } from './anthropic-env';
+import { GEMINI_API_KEY_ENV_NAMES } from './gemini-env';
 import { USER_PROVIDER_KEY_ENV_NAME } from './user-provider-key';
-import { GOVERNED_ROUTE_CLAUDE_DEFAULT_MODEL, GOVERNED_ROUTE_CLAUDE_MODELS, GOVERNED_ROUTE_DEFAULT_MODEL, GOVERNED_ROUTE_OPENAI_MODELS } from './governed-route-providers';
+import { GOVERNED_ROUTE_CLAUDE_DEFAULT_MODEL, GOVERNED_ROUTE_CLAUDE_MODELS, GOVERNED_ROUTE_DEFAULT_MODEL, GOVERNED_ROUTE_GEMINI_DEFAULT_MODEL, GOVERNED_ROUTE_GEMINI_MODELS, GOVERNED_ROUTE_OPENAI_MODELS } from './governed-route-providers';
 import { composeProviderRequestSignal } from './provider-request-cancellation';
 import { resolveProviderDeadlineMs } from './execute-route-budget';
 import { CVF_SYSTEM_PROMPT } from './ai/types';
@@ -154,17 +155,17 @@ export function createCanonicalWebGatewayExecutor(bridge: ProviderExecutionBridg
 
 
 
-export const CANONICAL_WEB_PROFILE_DENIED_MESSAGE = 'This route supports Alibaba, OpenAI and Claude text requests only.' as const;
+export const CANONICAL_WEB_PROFILE_DENIED_MESSAGE = 'This route supports Alibaba, OpenAI, Claude and Gemini text requests only.' as const;
 
 /**
- * Candidate profile is checked before any HTML or vision preparation. OpenAI and Claude are admitted by provider id only
+ * Candidate profile is checked before any HTML or vision preparation. OpenAI, Claude and Gemini are admitted by provider id only
  * (Claude runs the subscription lane when `isClaudeSubscriptionMode()` holds, otherwise the server API-key lane); a missing
  * server key is reported by the route's "API key not configured" 400 response, never by silently routing elsewhere.
  */
 export function canonicalWebProfileDenied(body: Partial<ExecutionRequest>, defaultProvider: string | undefined): boolean {
     const raw = body as Record<string, unknown>;
     const provider = body.provider || defaultProvider || 'openai';
-    return !(provider === 'alibaba' || provider === 'openai' || provider === 'claude') || Boolean(body.htmlPilotIntent) || body.templateId === 'web_build_handoff'
+    return !(provider === 'alibaba' || provider === 'openai' || provider === 'claude' || provider === 'gemini') || Boolean(body.htmlPilotIntent) || body.templateId === 'web_build_handoff'
         || Boolean(body.imageUrl || body.imageBase64 || body.mimeType || raw.vision);
 }
 
@@ -211,7 +212,7 @@ export function createAlibabaCanonicalWebExecutor(options: {
  * Credential wiring for one request. With a user key (bring your own key) the boundary reads only a private env entry that holds it,
  * so the server env key is never consulted and `process.env` is never written; the key id marks the source (`user-*`, no secret).
  */
-function credentialWiring(providerId: 'openai' | 'claude', serverEnvNames: readonly string[], userApiKey: string | undefined) {
+function credentialWiring(providerId: 'openai' | 'claude' | 'gemini', serverEnvNames: readonly string[], userApiKey: string | undefined) {
     if (userApiKey) {
         return { reference: { providerId, keyId: `user-${providerId}`, envNames: [USER_PROVIDER_KEY_ENV_NAME] }, readKeyEnv: (): Record<string, string | undefined> => ({ [USER_PROVIDER_KEY_ENV_NAME]: userApiKey }) };
     }
@@ -332,6 +333,73 @@ export function createAnthropicCanonicalWebExecutor(options: {
     const bridge = new ProviderExecutionBridge({
         routing: new RoutingPolicyEngine(registry, health, quota), credential, health, quota,
         receipt: new GatewayReceiptBuilder(), credentialRefs: new Map([['claude', reference]]), adapters: new Map([['claude', adapter]]),
+    });
+    return createCanonicalWebGatewayExecutor(bridge);
+}
+
+/** Default model for the Gemini API-key canonical route (Flash-class); an Experimental lane with no live proof yet. */
+export const CANONICAL_WEB_GEMINI_DEFAULT_MODEL = GOVERNED_ROUTE_GEMINI_DEFAULT_MODEL;
+export const CANONICAL_WEB_GEMINI_ALLOWED_MODELS = GOVERNED_ROUTE_GEMINI_MODELS;
+/** Exactly the Gemini models offered in Settings (and admitted by the Gateway adapter); no server-side extension list. */
+export function isGeminiModelAllowed(model: string): boolean {
+    return CANONICAL_WEB_GEMINI_ALLOWED_MODELS.includes(model);
+}
+
+/** Default model of the routed canonical provider when the request names none (Alibaba free-quota default otherwise). */
+export function canonicalDefaultModel(provider: string): string {
+    return provider === 'openai' ? CANONICAL_WEB_OPENAI_DEFAULT_MODEL : provider === 'claude' ? CANONICAL_WEB_CLAUDE_DEFAULT_MODEL
+        : provider === 'gemini' ? CANONICAL_WEB_GEMINI_DEFAULT_MODEL : CANONICAL_WEB_DEFAULT_MODEL;
+}
+
+/**
+ * Build the existing Gateway owners for one Gemini API-key text route (Experimental, no live proof), with no alternate
+ * provider. The endpoint is fixed to the Gateway-admitted Gemini host; usage comes from the provider response only. The key
+ * is read at each invocation from CVF_GEMINI_API_KEY, then GOOGLE_AI_API_KEY, then GEMINI_API_KEY, or is the caller's own key
+ * for this request. Each call's deadline fits the route response budget that is still left (routeStartedAtMs) minus a safety
+ * margin, or the fixed 75 s ceiling without it; CVF_AI_PROVIDER_TIMEOUT_MS may only shorten it.
+ */
+export function createGeminiCanonicalWebExecutor(options: {
+    model?: string;
+    maxTokens?: number;
+    routeStartedAtMs?: number;
+    /** The caller's own key for this request only (bring your own key); it replaces the server key and is never stored. */
+    userApiKey?: string;
+    env?: Record<string, string | undefined>;
+    adapter?: import('cvf-model-gateway').ProviderExecutionAdapter;
+}): CanonicalWebGatewayExecutor {
+    const { reference, readKeyEnv } = credentialWiring('gemini', GEMINI_API_KEY_ENV_NAMES, options.userApiKey);
+    const readEnv = () => options.env ?? {
+        ...readKeyEnv(),
+        CVF_AI_PROVIDER_TIMEOUT_MS: process.env.CVF_AI_PROVIDER_TIMEOUT_MS,
+    };
+    const env: Record<string, string | undefined> = { ...readEnv() };
+    const credential = new CredentialBoundary(env);
+    const model = options.model || CANONICAL_WEB_GEMINI_DEFAULT_MODEL;
+    const registry = new ProviderRegistry([{ id: 'gemini', displayName: 'Gemini', status: 'enabled', riskClass: 'low', models: [{ id: model, riskClass: 'low' }] }]);
+    const quota = new QuotaLedger();
+    const health = new ProviderHealthMonitor();
+    const providerTimeoutMs = () => {
+        const configured = Number(env.CVF_AI_PROVIDER_TIMEOUT_MS);
+        const fit = resolveProviderDeadlineMs(options.routeStartedAtMs);
+        return Number.isFinite(configured) && configured > 0 ? Math.min(configured, fit) : fit;
+    };
+    const adapter: import('cvf-model-gateway').ProviderExecutionAdapter = {
+        providerId: 'gemini',
+        execute(input) {
+            // Refresh the same boundary object at invocation, including removals; never expose secret values.
+            const latest = { ...readEnv() };
+            for (const key of Object.keys(env)) delete env[key];
+            Object.assign(env, latest);
+            // The deadline is recomputed per call so a retry or continuation never outlives the route budget.
+            const configuredAdapter = options.adapter ?? createGeminiExecutionAdapter({
+                credential, credentialRef: reference, env, maxTokens: options.maxTokens, timeoutMs: providerTimeoutMs(), composeRequestSignal: composeProviderRequestSignal,
+            });
+            return configuredAdapter.execute(input);
+        },
+    };
+    const bridge = new ProviderExecutionBridge({
+        routing: new RoutingPolicyEngine(registry, health, quota), credential, health, quota,
+        receipt: new GatewayReceiptBuilder(), credentialRefs: new Map([['gemini', reference]]), adapters: new Map([['gemini', adapter]]),
     });
     return createCanonicalWebGatewayExecutor(bridge);
 }

@@ -267,7 +267,7 @@ export async function buildExecuteFinalResponse(params: BuildExecuteFinalRespons
                 output: aiResult.output,
                 provider: routedProvider,
                 model,
-                response: aiResult, credentialSource: providerAttemptReconciliation.credentialSource,
+                response: aiResult, credentialSource: providerAttemptReconciliation?.credentialSource,
             });
         } catch (telemetryError) {
             console.warn('Execution telemetry degraded:', telemetryError);

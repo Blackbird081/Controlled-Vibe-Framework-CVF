@@ -19,6 +19,8 @@ export const GOVERNED_ROUTE_CLAUDE_MODELS: readonly string[] = ['claude-opus-5-5
  * Claude is governed in both modes: through the subscription lane (`nativeClaude`) or the server API-key lane. The key
  * itself is server-side, so a missing key is reported by the route (400) and `/api/providers`, never by hiding the choice.
  */
+// The second parameter is kept so existing callers compile; it no longer changes the answer.
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 export function isGovernedRouteProvider(provider: string, _nativeClaude = false): boolean {
     return provider === 'openai' || provider === 'alibaba' || provider === 'anthropic';
 }

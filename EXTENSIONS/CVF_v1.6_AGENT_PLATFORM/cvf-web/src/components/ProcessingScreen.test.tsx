@@ -2,7 +2,7 @@
 /**
  * @vitest-environment jsdom
  */
-import { describe, expect, it, vi, beforeEach } from 'vitest';
+import { afterEach, describe, expect, it, vi, beforeEach } from 'vitest';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { ProcessingScreen } from './ProcessingScreen';
 import { partialVerdictLine, summarizeRolePlan } from './ProcessingScreen.partial-output';
@@ -988,5 +988,77 @@ describe('ProcessingScreen held execution status', () => {
     expect(fetchMock.mock.calls.some(call => call[0] === '/api/execute/control')).toBe(false);
     expect(screen.queryByText(/Previous request outcome unknown/)).toBeNull();
     view.unmount(); vi.unstubAllGlobals();
+  });
+});
+
+describe('ProcessingScreen - bring your own key transport', () => {
+  const props = { templateName: 'Documentation', inputs: { subject: 'fixture' }, intent: 'Write fixture', onComplete: vi.fn(), onCancel: vi.fn() };
+  const providers = selectedSettings.providers as Record<string, { selectedModel?: string; apiKey?: string }>;
+  const KEY = 'sk-user-own-key-0123456789abcdef';
+  const originalProviders = { ...providers };
+  // `lane` is what /api/providers reports for Claude; `executeReply` is the /api/execute response (never resolves by default).
+  const stubFetch = (lane: Record<string, unknown> = { provider: 'claude', configured: false }, executeReply?: unknown) => {
+    const fetchMock = vi.fn().mockImplementation((url: string) => url === '/api/providers'
+      ? Promise.resolve({ ok: true, status: 200, json: async () => ({ providers: [lane] }) })
+      : executeReply ? Promise.resolve(executeReply) : new Promise(() => undefined));
+    vi.stubGlobal('fetch', fetchMock);
+    return fetchMock;
+  };
+  const executeCall = (fetchMock: ReturnType<typeof stubFetch>) => fetchMock.mock.calls.find(call => call[0] === '/api/execute')![1] as RequestInit;
+  const executed = (fetchMock: ReturnType<typeof stubFetch>) => waitFor(() => expect(fetchMock.mock.calls.some(call => call[0] === '/api/execute')).toBe(true));
+  beforeEach(() => { vi.restoreAllMocks(); statusLanguage.value = 'en'; });
+  afterEach(() => {
+    for (const key of Object.keys(providers)) delete providers[key];
+    Object.assign(providers, originalProviders);
+    selectedSettings.preferences.defaultProvider = undefined;
+    statusLanguage.value = 'en';
+    vi.unstubAllGlobals();
+  });
+
+  it.each([['openai', 'openai'], ['anthropic', 'claude']])('sends the saved %s key as a header for the %s run and never in the body', async (selected, sent) => {
+    providers[selected] = { selectedModel: 'm-fixture', apiKey: KEY }; selectedSettings.preferences.defaultProvider = selected;
+    const fetchMock = stubFetch();
+    render(<ProcessingScreen {...props} />);
+    await executed(fetchMock);
+    const init = executeCall(fetchMock);
+    expect(JSON.parse(String(init.body)).provider).toBe(sent);
+    expect((init.headers as Record<string, string>)['x-cvf-user-provider-key']).toBe(KEY);
+    expect(String(init.body)).not.toContain(KEY);
+  });
+  it('sends a malformed saved key as typed so the server refuses it, instead of dropping it to the server key', async () => {
+    providers.openai = { selectedModel: 'm-fixture', apiKey: 'too short' }; selectedSettings.preferences.defaultProvider = 'openai';
+    const fetchMock = stubFetch();
+    render(<ProcessingScreen {...props} />);
+    await executed(fetchMock);
+    expect((executeCall(fetchMock).headers as Record<string, string>)['x-cvf-user-provider-key']).toBe('too short');
+  });
+  it('sends no key header for Alibaba even when a key is saved for it', async () => {
+    providers.alibaba = { selectedModel: 'q', apiKey: KEY }; selectedSettings.preferences.defaultProvider = 'alibaba';
+    const fetchMock = stubFetch();
+    render(<ProcessingScreen {...props} />);
+    await executed(fetchMock);
+    expect(executeCall(fetchMock).headers).toEqual({ 'Content-Type': 'application/json' });
+  });
+  it('does not attach the saved Claude key when the server Claude lane is the native subscription', async () => {
+    providers.anthropic = { selectedModel: 'claude-sonnet-5-5', apiKey: KEY }; selectedSettings.preferences.defaultProvider = 'anthropic';
+    const fetchMock = stubFetch({ provider: 'claude', configured: true, executionSurface: 'claude_cli_subscription', nativeAuthState: 'available', readiness: 'live_task_ready', model: 'sonnet' });
+    render(<ProcessingScreen {...props} />);
+    await executed(fetchMock);
+    const init = executeCall(fetchMock);
+    expect(init.headers).toEqual({ 'Content-Type': 'application/json' });
+    expect(JSON.parse(String(init.body)).model).toBe('sonnet');
+    expect(String(init.body)).not.toContain(KEY);
+  });
+  it.each([
+    ['en', 'The API key saved in this browser is not usable. Check the key in Settings (20-512 visible characters, no spaces) and try again.'],
+    ['vi', 'Khóa API đã lưu trong trình duyệt này không dùng được. Hãy kiểm tra khóa trong Cài đặt (20-512 ký tự hiển thị được, không có khoảng trắng) rồi thử lại.'],
+  ] as const)('explains a refused saved key to the user (%s)', async (language, message) => {
+    statusLanguage.value = language;
+    providers.openai = { selectedModel: 'm-fixture', apiKey: 'too short' }; selectedSettings.preferences.defaultProvider = 'openai';
+    const fetchMock = stubFetch(undefined, { status: 400, headers: { get: () => null }, json: async () => ({ success: false, code: 'USER_PROVIDER_KEY_INVALID', error: 'server english text' }) });
+    render(<ProcessingScreen {...props} />);
+    expect((await screen.findByRole('alert')).textContent).toContain(message);
+    expect(fetchMock.mock.calls.filter(call => call[0] === '/api/execute')).toHaveLength(1);
+    expect(document.body.textContent).not.toContain('too short');
   });
 });

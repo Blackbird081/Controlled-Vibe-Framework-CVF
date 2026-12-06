@@ -211,6 +211,8 @@ export interface ProviderAttemptReconciliationReceipt {
     deniedAttemptCount: number;
     provider: string;
     model: string;
+    /** Present only for a bring-your-own-key run. */
+    credentialSource?: 'user';
     reconciles: boolean;
     claimBoundary: 'summary_counts_only_no_secret_provider_payload_or_raw_body';
 }

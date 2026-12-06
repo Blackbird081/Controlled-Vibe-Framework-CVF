@@ -31,6 +31,8 @@ export async function emitExecutionTelemetry(input: {
   provider: AIProvider;
   model: string;
   response: ExecutionResponse;
+  /** Set to 'user' for a bring-your-own-key run so the spend is distinguishable; team-quota counting is unchanged. */
+  credentialSource?: 'user';
 }) {
   const userId = input.session?.userId ?? 'service-account';
   const teamId = input.session?.teamId ?? 'team_exec';
@@ -52,6 +54,7 @@ export async function emitExecutionTelemetry(input: {
     inputTokens: usage.inputTokens,
     outputTokens: usage.outputTokens,
     estimatedCostUSD,
+    ...(input.credentialSource ? { credentialSource: input.credentialSource } : {}),
   });
 
   const quotaStatus = await checkTeamQuota(teamId, emittedAt);

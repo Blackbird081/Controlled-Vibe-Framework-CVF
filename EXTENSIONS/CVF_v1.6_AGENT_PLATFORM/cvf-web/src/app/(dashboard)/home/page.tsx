@@ -6,6 +6,7 @@ import { Layers3, ShieldCheck, Sparkles, Wand2 } from 'lucide-react';
 import { templates, generateIntent } from '@/lib/templates';
 import { useExecutionStore } from '@/lib/store';
 import { useProviders } from '@/lib/hooks/useExecute';
+import { hasBrowserKeyForSelectedProvider } from '@/lib/user-provider-key';
 import { HomeSpecAccountScope } from '@/lib/hooks/useHomeSpecInput';
 import type { GovernanceEvidenceReceipt } from '@/lib/ai';
 import { useSettings } from '@/components/Settings';
@@ -219,9 +220,11 @@ export default function HomePage() {
                 description: `${language === 'vi' ? 'Đã chọn gói đăng ký Claude; sonnet là tên gọi thay thế. Chỉ xác định được mô hình thực tế nếu thông tin này được báo lại.' : 'Selected Claude subscription; sonnet is an alias, actual model is known only if reported.'} ${selected.checkedAt || ''}`,
                 nextAction: ready ? (language === 'vi' ? 'Chạy tác vụ' : 'Run task') : (language === 'vi' ? 'Kiểm tra đăng nhập trực tiếp với nhà cung cấp AI' : 'Check native sign-in'), tone: ready ? 'emerald' : 'amber' };
         }
-        if (selected?.configured) {
+        // A Claude or OpenAI key saved in this browser is sent with each run and used before the server key, so it makes the lane ready.
+        const browserKeyReady = hasBrowserKeyForSelectedProvider(settings);
+        if (selected && (selected.configured || browserKeyReady)) {
             const primary = selected;
-            const source = primary?.keySourceName || (hasAnyApiKey ? 'browser settings' : 'server env');
+            const source = browserKeyReady ? 'browser settings' : primary.keySourceName || (hasAnyApiKey ? 'browser settings' : 'server env');
             // The provider and model a run will use are named before any spend (selected in Settings; no model means the server default).
             const chosenModel = settings.preferences?.defaultProvider ? settings.providers?.[settings.preferences.defaultProvider]?.selectedModel : undefined;
             const spendTarget = language === 'vi'
@@ -249,7 +252,7 @@ export default function HomePage() {
             nextAction: language === 'vi' ? 'Mở phần cài đặt khóa API' : 'Open Provider Keys',
             tone: 'amber',
         };
-    }, [hasAnyApiKey, language, mockAiEnabled, providers, settings.preferences, settings.providers]);
+    }, [hasAnyApiKey, language, mockAiEnabled, providers, settings]);
 
     const filteredTemplates = useMemo(() => {
         let result = selectedCategory === 'all'

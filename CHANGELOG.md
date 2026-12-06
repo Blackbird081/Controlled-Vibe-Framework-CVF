@@ -15,6 +15,14 @@
   still to come. The Model Gateway uses the official `@anthropic-ai/sdk` for it: in an
   existing checkout, run `npm install` in `EXTENSIONS/CVF_MODEL_GATEWAY` once
   before starting or building CVF Web.
+- CVF Web: bring your own key. A Claude or OpenAI key you save in Settings is
+  now used for your governed runs, even when the server has no key of its own.
+  The key is stored only in your browser and is sent to the CVF server in a
+  request header (never in the request body) with each governed run; it is used
+  only for that run, and the server does not store it (only a short
+  fingerprint is recorded). Your key is used before any server key, and spend
+  from it is marked as user-paid; all risk, DLP, quota and approval checks
+  apply as before.
 
 ### Fixed
 

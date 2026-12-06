@@ -55,6 +55,8 @@ export interface CostEvent extends ControlPlaneEventBase {
   inputTokens: number;
   outputTokens: number;
   estimatedCostUSD: number;
+  /** Present only when the caller's own key (bring your own key) paid for the run; a label, never a secret. */
+  credentialSource?: 'user';
 }
 
 export type ControlPlaneEvent = UnifiedAuditEvent | CostEvent | PolicyControlPlaneEvent;

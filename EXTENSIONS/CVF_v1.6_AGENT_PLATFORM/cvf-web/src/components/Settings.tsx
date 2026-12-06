@@ -367,6 +367,7 @@ export function SettingsPage({ onClose }: SettingsPageProps) {
             data: '💾 Dữ liệu',
             integrations: '🔗 Kết nối',
             apiKey: 'Khóa API',
+            keyNote: 'Khóa này chỉ được lưu trong trình duyệt này. Mỗi lần chạy có kiểm soát, khóa được gửi đến máy chủ CVF và chỉ dùng cho lần chạy đó; máy chủ không lưu khóa, chỉ ghi lại một dấu vân tay ngắn.',
             show: 'Hiện',
             hide: 'Ẩn',
             enabled: 'Bật',
@@ -416,6 +417,7 @@ export function SettingsPage({ onClose }: SettingsPageProps) {
             data: '💾 Data',
             integrations: '🔗 Integrations',
             apiKey: 'API Key',
+            keyNote: 'This key is stored only in this browser. It is sent to the CVF server with each governed run and used only for that run; the server does not store it, only a short fingerprint is recorded.',
             show: 'Show',
             hide: 'Hide',
             enabled: 'Enabled',
@@ -601,6 +603,9 @@ export function SettingsPage({ onClose }: SettingsPageProps) {
                                                 </button>
                                             )}
                                         </div>
+                                        {(provider.id === 'anthropic' || provider.id === 'openai') && (
+                                            <p data-testid={`settings-key-note-${provider.id}`} className="mt-1 text-xs text-gray-500 dark:text-gray-400">{l.keyNote}</p>
+                                        )}
 
                                         {/* Model Selector */}
                                         <div className="mt-3">

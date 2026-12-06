@@ -2,7 +2,7 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { act, renderHook } from '@testing-library/react';
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn() }) }));
-import { useProviders, mapSettingsProviderToExecutionProvider, resolveClaudeReadinessModel, selectExecutionProviderModel, nativeModelReadout } from './useExecute';
+import { useExecute, useProviders, mapSettingsProviderToExecutionProvider, resolveClaudeReadinessModel, selectExecutionProviderModel, nativeModelReadout } from './useExecute';
 afterEach(() => vi.unstubAllGlobals());
 describe('provider readiness observations', () => {
     it('clears previous readiness on failed or malformed status rather than retaining green', async () => {
@@ -37,5 +37,40 @@ describe('pure provider and native model ownership', () => {
         expect(nativeModelReadout({ executionSurface: 'claude_cli_subscription' }, false)).toBe('Alias: sonnet; observed model: unknown');
         expect(nativeModelReadout({ executionSurface: 'claude_cli_subscription' }, true)).toBe('Bí danh: sonnet; model quan sát: chưa rõ');
         expect(nativeModelReadout({ executionSurface: 'claude_cli_subscription', observedModelId: 'fixture-observed' }, false)).toBe('Alias: sonnet; observed model: fixture-observed');
+    });
+});
+
+describe('bring-your-own-key transport', () => {
+    const KEY = 'sk-user-own-key-0123456789abcdef';
+    const settings = (defaultProvider: string) => ({
+        preferences: { defaultProvider },
+        providers: { anthropic: { apiKey: KEY, enabled: true, selectedModel: 'claude-sonnet-5-5' }, openai: { apiKey: KEY, enabled: true, selectedModel: 'gpt-6-luna' }, alibaba: { apiKey: KEY, enabled: true, selectedModel: 'q' } },
+    }) as never;
+    const run = async (provider: 'claude' | 'openai' | 'alibaba', selected: string) => {
+        const fetch = vi.fn().mockResolvedValue({ status: 200, json: async () => ({ success: true }) });
+        vi.stubGlobal('fetch', fetch);
+        const { result } = renderHook(() => useExecute());
+        await act(async () => { await result.current.execute('t', 'T', { a: 'b' }, 'intent', provider, 'governance', settings(selected)); });
+        const init = fetch.mock.calls[0][1] as { headers: Record<string, string>; body: string };
+        return { init, url: fetch.mock.calls[0][0] };
+    };
+    it('sends the Claude key (saved as anthropic) and the OpenAI key in the header only, never in the body', async () => {
+        for (const [provider, selected] of [['claude', 'anthropic'], ['openai', 'openai']] as const) {
+            const { init, url } = await run(provider, selected);
+            expect(url).toBe('/api/execute');
+            expect(init.headers['x-cvf-user-provider-key']).toBe(KEY);
+            expect(init.headers['Content-Type']).toBe('application/json');
+            expect(init.body).not.toContain(KEY);
+            expect(init.body).not.toContain('apiKey');
+        }
+    });
+    it('sends no key header for Alibaba, for a provider that is not the selected one, or without settings', async () => {
+        expect((await run('alibaba', 'alibaba')).init.headers).toEqual({ 'Content-Type': 'application/json' });
+        expect((await run('claude', 'openai')).init.headers).toEqual({ 'Content-Type': 'application/json' });
+        const fetch = vi.fn().mockResolvedValue({ status: 200, json: async () => ({ success: true }) });
+        vi.stubGlobal('fetch', fetch);
+        const { result } = renderHook(() => useExecute());
+        await act(async () => { await result.current.execute('t', 'T', { a: 'b' }, 'intent', 'openai'); });
+        expect((fetch.mock.calls[0][1] as { headers: Record<string, string> }).headers).toEqual({ 'Content-Type': 'application/json' });
     });
 });

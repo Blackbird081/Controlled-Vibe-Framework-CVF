@@ -458,6 +458,31 @@ describe('default provider transparency note', () => {
     });
 });
 
+describe('bring-your-own-key note next to the Claude and OpenAI key fields', () => {
+    beforeEach(() => { localStorage.removeItem('cvf_settings'); localStorage.removeItem('cvf_integrations'); vi.unstubAllGlobals(); });
+    afterEach(() => { mockLanguage.value = 'vi'; });
+    const enableClaude = () => localStorage.setItem('cvf_settings', JSON.stringify({ providers: { anthropic: { enabled: true, apiKey: '', selectedModel: 'claude-sonnet-5-5' } } }));
+    it('shows the English note under both fields and never the key value', async () => {
+        mockLanguage.value = 'en';
+        localStorage.setItem('cvf_settings', JSON.stringify({ providers: { openai: { enabled: true, apiKey: 'sk-secret-openai-key-value-1234', selectedModel: 'gpt-6-luna' }, anthropic: { enabled: true, apiKey: '', selectedModel: 'claude-sonnet-5-5' } } }));
+        renderSettingsPage();
+        await waitFor(() => expect(screen.getByTestId('settings-key-note-openai')).toBeTruthy());
+        const expected = 'This key is stored only in this browser. It is sent to the CVF server with each governed run and used only for that run; the server does not store it, only a short fingerprint is recorded.';
+        expect(screen.getByTestId('settings-key-note-openai').textContent).toBe(expected);
+        expect(screen.getByTestId('settings-key-note-anthropic').textContent).toBe(expected);
+        expect(screen.getByTestId('settings-key-note-openai').textContent).not.toContain('sk-secret');
+    });
+    it('shows the Vietnamese note and not for providers that cannot take a user key', async () => {
+        enableClaude();
+        renderSettingsPage();
+        await waitFor(() => expect(screen.getByTestId('settings-key-note-anthropic')).toBeTruthy());
+        expect(screen.getByTestId('settings-key-note-anthropic').textContent).toContain('chỉ được lưu trong trình duyệt này');
+        expect(screen.getByTestId('settings-key-note-anthropic').textContent).toContain('máy chủ không lưu khóa');
+        expect(screen.queryByTestId('settings-key-note-alibaba')).toBeNull();
+        expect(screen.queryByTestId('settings-key-note-gemini')).toBeNull();
+    });
+});
+
 // Outcome fidelity O7: attempts to reproduce the observed revert of the default provider to OpenAI after a restart.
 describe('default provider persistence (O7 revert reproduction)', () => {
     const SAVED = { providers: { alibaba: { apiKey: '', enabled: true, selectedModel: 'qwen-plus-character' } }, preferences: { defaultProvider: 'alibaba', analyticsEnabled: true } };

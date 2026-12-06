@@ -38,6 +38,13 @@ describe('provider-lane-metadata current claim contract', () => {
         expect(openai?.status).not.toBe('CERTIFIED');
     });
 
+    it('reports Claude as EXPERIMENTAL with governed-route live proof still pending (one adapter live check only)', () => {
+        const claude = PROVIDER_LANE_EVIDENCE.anthropic;
+        expect(claude).toBeDefined();
+        expect(claude?.status).toBe('EXPERIMENTAL');
+        expect(claude?.passWindow.toLowerCase()).toContain('route live proof pending');
+    });
+
     it('falls back to no static entry for an unknown integration, so a configured-but-unlisted provider is never presented as CERTIFIED', () => {
         const unknown = PROVIDER_LANE_EVIDENCE['some-unlisted-integration'];
         expect(unknown).toBeUndefined();
@@ -53,7 +60,7 @@ describe('provider-lane-metadata current claim contract', () => {
         const certifiedProviders = entries.filter(([, v]) => v?.status === 'CERTIFIED').map(([k]) => k);
         expect(certifiedProviders).toEqual(['deepseek']);
         const experimentalProviders = entries.filter(([, v]) => v?.status === 'EXPERIMENTAL').map(([k]) => k).sort();
-        expect(experimentalProviders).toEqual(['alibaba', 'openai']);
+        expect(experimentalProviders).toEqual(['alibaba', 'anthropic', 'openai']);
     });
 
     it('keeps every declared lane status covered by a badge style token', () => {

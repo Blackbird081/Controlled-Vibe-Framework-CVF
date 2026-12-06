@@ -214,7 +214,7 @@ describe('isolated canonical route candidate', () => {
         const fetch = vi.fn(); vi.stubGlobal('fetch', fetch);
         const res = await POST(request(body(extra)) as never);
         expect(res.status).toBe(403);
-        expect((await res.json()).error).toBe('This route supports Alibaba, OpenAI and Claude subscription text requests only.');
+        expect((await res.json()).error).toBe('This route supports Alibaba, OpenAI and Claude text requests only.');
         expect(fetch).not.toHaveBeenCalled();
         expect(enforcement).not.toHaveBeenCalled();
     });

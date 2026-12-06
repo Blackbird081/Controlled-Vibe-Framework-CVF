@@ -30,3 +30,7 @@ Guard Contract boundary:
 - provider choice requires registry allow-list, health usability, and quota allow
 - receipts preserve policy, routing, fallback, quota, validation, and credential
   metadata without exposing raw secrets
+
+Third-party dependency:
+
+- `@anthropic-ai/sdk` 1.17.0 (Apache-2.0, official Anthropic TypeScript SDK) is used only by the Claude API-key adapter in `src/providers/anthropic/`; no other adapter imports it.

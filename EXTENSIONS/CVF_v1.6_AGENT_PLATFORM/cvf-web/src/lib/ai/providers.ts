@@ -188,7 +188,8 @@ async function executeClaude(
         const data = await response.json();
         return {
             success: true,
-            output: data.content[0].text,
+            // Thinking blocks may precede the answer; read every text block, never content[0].
+            output: (Array.isArray(data.content) ? data.content : []).filter((block: { type?: string }) => block?.type === 'text').map((block: { text?: string }) => block.text ?? '').join(''),
             provider: 'claude',
             model: config.model,
             tokensUsed: data.usage?.input_tokens + data.usage?.output_tokens,

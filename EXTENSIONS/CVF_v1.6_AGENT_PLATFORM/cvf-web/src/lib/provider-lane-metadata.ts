@@ -21,6 +21,13 @@ export const PROVIDER_LANE_EVIDENCE: Partial<Record<string, LaneEvidence>> = {
     passWindow: '3/3 PASS',
     note: 'Certified by repeated CVF canary',
   },
+  // Keyed by the Settings provider id (`anthropic`), like the other entries; the server lane id is `claude`.
+  anthropic: {
+    status: 'EXPERIMENTAL',
+    label: 'Experimental',
+    passWindow: 'Governed-route live proof pending',
+    note: 'No canary certification is recorded for either Claude lane; the API-key lane has one Gateway adapter live check (2026-12-06)',
+  },
   openai: {
     status: 'EXPERIMENTAL',
     label: 'Experimental',

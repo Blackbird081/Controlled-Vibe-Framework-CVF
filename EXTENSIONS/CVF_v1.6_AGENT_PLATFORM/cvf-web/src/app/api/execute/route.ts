@@ -26,6 +26,7 @@ import { applyDLPFilter } from '@/lib/dlp-filter';
 import { withSessionAuditPayload } from '@/lib/middleware-auth';
 import { resolveAlibabaApiKey } from '@/lib/alibaba-env';
 import { resolveOpenAIApiKey } from '@/lib/openai-env';
+import { resolveAnthropicApiKey } from '@/lib/anthropic-env';
 import { blockInlineKnowledgeContextBypass } from './route-knowledge-context';
 import { resolveMemoryContext, selectKnowledgeContext, sot3RejectionResponse } from './route-context-selection';
 import { buildEvidenceReceipt, buildGovernanceEnvelope } from '@/lib/web-governance-envelope';
@@ -41,7 +42,7 @@ import { buildOutputBypassGuardResult, checkRoleOutputPermission, detectBypassIn
 import { buildExecutionDiagnostic } from '@/lib/execution-diagnostics';
 import { buildProviderAttemptDeniedResponse, buildProviderAttemptReconciliation, buildProviderRequestCancelledResponse, createProviderAttemptLedger } from '@/lib/provider-attempt-admission';
 import type { ProviderAttemptLedger } from '@/lib/provider-attempt-admission';
-import { CANONICAL_WEB_DEFAULT_MODEL, CANONICAL_WEB_OPENAI_DEFAULT_MODEL, CANONICAL_WEB_PROFILE_DENIED_MESSAGE, canonicalWebProfileDenied, canonicalWebExecutionResponse, canonicalWebSystemPrompt, createAlibabaCanonicalWebExecutor, createOpenAiCanonicalWebExecutor, createClaudeSubscriptionCanonicalWebExecutor, sot3CanonicalExecutionIdFanoutArg } from '@/lib/canonical-web-gateway-execution';
+import { CANONICAL_WEB_CLAUDE_DEFAULT_MODEL, CANONICAL_WEB_DEFAULT_MODEL, CANONICAL_WEB_OPENAI_DEFAULT_MODEL, CANONICAL_WEB_PROFILE_DENIED_MESSAGE, canonicalWebProfileDenied, canonicalWebExecutionResponse, canonicalWebSystemPrompt, createAlibabaCanonicalWebExecutor, createAnthropicCanonicalWebExecutor, createOpenAiCanonicalWebExecutor, createClaudeSubscriptionCanonicalWebExecutor, sot3CanonicalExecutionIdFanoutArg } from '@/lib/canonical-web-gateway-execution';
 import { getApprovalStore } from '../approvals/store';
 import { buildApprovalActorBinding, buildApprovalRequestSnapshot, computeApprovalRequestHash } from '../approvals/approval-binding';
 import { buildExecuteFinalResponse, buildOutputValidationExhaustedResponse, buildExecuteRouteFailure, resolveRouteLineage, type RouteLineageTracker } from './route-final-response';
@@ -164,7 +165,7 @@ export async function POST(request: NextRequest) {
         // Get API key from environment
         const apiKeyMap: Record<AIProvider, string | undefined> = {
             openai: resolveOpenAIApiKey(),
-            claude: process.env.ANTHROPIC_API_KEY,
+            claude: resolveAnthropicApiKey(),
             gemini: process.env.GOOGLE_AI_API_KEY,
             alibaba: resolveAlibabaApiKey(),
             openrouter: process.env.OPENROUTER_API_KEY,
@@ -538,7 +539,7 @@ export async function POST(request: NextRequest) {
         // A requested canonical provider without a server key stays visible to the router so the route reports the missing
         // key (400) instead of silently selecting another provider.
         const configuredProviders = nativeClaude ? ['claude' as const] : (Object.keys(apiKeyMap) as AIProvider[]).filter(
-            p => !!apiKeyMap[p] || (p === provider && (p === 'openai' || p === 'alibaba'))
+            p => !!apiKeyMap[p] || (p === provider && (p === 'openai' || p === 'alibaba' || p === 'claude'))
         );
         const routingResult = routeWebProvider({
             requestedProvider: provider,
@@ -558,8 +559,10 @@ export async function POST(request: NextRequest) {
         if (providerMismatch) return providerMismatch;
         const preflight = routedProviderPreflightResponse({ nativeClaude, routedProvider, apiKey: apiKeyMap[routedProvider], requestedModel: body.model, enforcement, govEnvelope, routingDecision: routingResult.decision });
         if (preflight) return preflight;
+        // Explicit executor refusal precedes lineage, knowledge, memory and the attempt ledger: nothing to reconcile, no silent provider fallthrough.
+        if (!nativeClaude && routedProvider !== 'openai' && routedProvider !== 'claude' && routedProvider !== 'alibaba') return NextResponse.json({ success: false, code: 'ROUTED_PROVIDER_MISMATCH', error: CANONICAL_WEB_PROFILE_DENIED_MESSAGE }, { status: 403 });
         // The role-plan reviewer model check precedes knowledge/memory resolution, lineage reservation and any provider call.
-        const canonicalModel = body.model || (routedProvider === 'openai' ? CANONICAL_WEB_OPENAI_DEFAULT_MODEL : CANONICAL_WEB_DEFAULT_MODEL);
+        const canonicalModel = body.model || (routedProvider === 'openai' ? CANONICAL_WEB_OPENAI_DEFAULT_MODEL : routedProvider === 'claude' ? CANONICAL_WEB_CLAUDE_DEFAULT_MODEL : CANONICAL_WEB_DEFAULT_MODEL);
         if (process.env[MAO_ROLE_PLAN_ENV] === '1' && routedProvider === 'alibaba' && maoRolePlanReviewerModelUnfit(canonicalModel)) {
             return NextResponse.json({ success: false, code: 'ROLE_PLAN_REVIEWER_MODEL_UNFIT', error: `The role plan needs a reviewer model that is not a flash model; use ${ROLE_PLAN_FIT_REVIEWER_MODEL}.`, provider: routedProvider, model: canonicalModel }, { status: 400 });
         }
@@ -626,6 +629,7 @@ export async function POST(request: NextRequest) {
         let executor;
         try { executor = nativeClaude ? await createClaudeSubscriptionCanonicalWebExecutor({ model: canonicalModel, signal: request.signal })
             : routedProvider === 'openai' ? createOpenAiCanonicalWebExecutor({ model: canonicalModel, maxTokens: executionMaxTokens })
+            : routedProvider === 'claude' ? createAnthropicCanonicalWebExecutor({ model: canonicalModel, maxTokens: executionMaxTokens, routeStartedAtMs })
             : createAlibabaCanonicalWebExecutor({ model: canonicalModel, maxTokens: executionMaxTokens }); }
         catch { return NextResponse.json(nativeClaude
             ? { success: false, code: 'CLAUDE_NATIVE_NOT_READY', error: 'Native subscription readiness is unavailable. Do not resend automatically.', automaticRetryAllowed: false }

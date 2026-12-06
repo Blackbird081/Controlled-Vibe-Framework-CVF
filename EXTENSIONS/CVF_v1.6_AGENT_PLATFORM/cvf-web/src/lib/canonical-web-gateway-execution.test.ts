@@ -478,8 +478,13 @@ describe('Alibaba canonical candidate', () => {
         expect(canonicalWebProfileDenied({ provider: 'openai', mimeType: 'image/png' }, undefined)).toBe(true);
         expect(canonicalWebProfileDenied({ provider: 'openai', templateId: 'web_build_handoff' }, undefined)).toBe(true);
         expect(canonicalWebProfileDenied({ provider: 'openai', htmlPilotIntent: { operationKey: 'x' } }, undefined)).toBe(true);
-        // Claude stays subscription-only: not admitted without the native subscription mode.
-        expect(canonicalWebProfileDenied({ provider: 'claude' }, undefined)).toBe(true);
+        // Claude is admitted by provider id in both modes (subscription lane or API-key lane); the excluded profiles still deny it.
+        expect(canonicalWebProfileDenied({ provider: 'claude' }, undefined)).toBe(false);
+        expect(canonicalWebProfileDenied({}, 'claude')).toBe(false);
+        expect(canonicalWebProfileDenied({ provider: 'claude', imageBase64: 'eA==' }, undefined)).toBe(true);
+        expect(canonicalWebProfileDenied({ provider: 'claude', mimeType: 'image/png' }, undefined)).toBe(true);
+        expect(canonicalWebProfileDenied({ provider: 'claude', templateId: 'web_build_handoff' }, undefined)).toBe(true);
+        expect(canonicalWebProfileDenied({ provider: 'claude', htmlPilotIntent: { operationKey: 'x' } }, undefined)).toBe(true);
     });
 });
 
@@ -565,6 +570,113 @@ describe('OpenAI canonical candidate', () => {
     });
 });
 
+
+describe('Claude API-key canonical candidate', () => {
+    // The Anthropic SDK refuses browser-like runtimes; this suite runs under jsdom, the server never does.
+    beforeEach(() => { vi.stubGlobal('window', undefined); });
+    afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals(); });
+    const params = (ledger: ReturnType<typeof createProviderAttemptLedger>) => ({
+        canonicalExecutionId: 'claude-trace-1', prompt: 'fixture prompt',
+        policy: { traceId: 'claude-trace-1', policyResult: 'allow' as const, allowedProviderIds: ['claude'] },
+        preferredProviderId: 'claude', routing: { requestedModelId: 'claude-sonnet-5-5' }, ledger, purpose: 'initial' as const,
+    });
+    const sse = (event: Record<string, unknown>) => `event: ${String(event.type)}\ndata: ${JSON.stringify(event)}\n\n`;
+    const messageStream = () => new Response([
+        sse({ type: 'message_start', message: { id: 'msg_1', type: 'message', role: 'assistant', model: 'claude-sonnet-5-5', content: [], stop_reason: null, stop_sequence: null, usage: { input_tokens: 9, output_tokens: 1 } } }),
+        sse({ type: 'content_block_start', index: 0, content_block: { type: 'thinking', thinking: '', signature: '' } }),
+        sse({ type: 'content_block_delta', index: 0, delta: { type: 'thinking_delta', thinking: 'plan' } }),
+        sse({ type: 'content_block_stop', index: 0 }),
+        sse({ type: 'content_block_start', index: 1, content_block: { type: 'text', text: '' } }),
+        sse({ type: 'content_block_delta', index: 1, delta: { type: 'text_delta', text: 'claude answer' } }),
+        sse({ type: 'content_block_stop', index: 1 }),
+        sse({ type: 'message_delta', delta: { stop_reason: 'end_turn', stop_sequence: null }, usage: { output_tokens: 4 } }),
+        sse({ type: 'message_stop' }),
+    ].join(''), { status: 200, headers: { 'content-type': 'text/event-stream' } });
+
+    it('allowlists exactly the three Claude models offered in Settings and nothing else', async () => {
+        const { isClaudeModelAllowed, CANONICAL_WEB_CLAUDE_DEFAULT_MODEL } = await import('./canonical-web-gateway-execution');
+        const { AVAILABLE_MODELS } = await import('@/components/Settings');
+        expect(CANONICAL_WEB_CLAUDE_DEFAULT_MODEL).toBe('claude-sonnet-5-5');
+        expect(AVAILABLE_MODELS.anthropic.map(model => model.id).sort()).toEqual(['claude-haiku-5-5', 'claude-opus-5-5', 'claude-sonnet-5-5']);
+        for (const model of AVAILABLE_MODELS.anthropic) expect(isClaudeModelAllowed(model.id)).toBe(true);
+        for (const model of ['sonnet', 'claude-sonnet-4-20250514', 'claude-3-opus', 'claude-opus-4-1', 'gpt-6-luna', '']) expect(isClaudeModelAllowed(model)).toBe(false);
+    });
+
+    it('runs through the actual port and one fixture adapter, joining identities and reporting provider usage only', async () => {
+        const { createAnthropicCanonicalWebExecutor, canonicalWebExecutionResponse } = await import('./canonical-web-gateway-execution');
+        resetRateLimitStoresForTest();
+        const adapter = { providerId: 'claude', execute: vi.fn().mockResolvedValue({ text: 'fixture output', providerUsage: { inputTokens: 5, outputTokens: 6 } }) };
+        const executor = createAnthropicCanonicalWebExecutor({ env: { CVF_ANTHROPIC_API_KEY: 'fixture-claude-secret' }, adapter });
+        const ledger = createProviderAttemptLedger({ identityKind: 'session', identityHash: 'claude-candidate', providerModel: 'claude:claude-sonnet-5-5' });
+        const result = await executor.execute(params(ledger));
+        expect(adapter.execute).toHaveBeenCalledTimes(1);
+        expect(ledger.providerCallCount).toBe(1);
+        expect(result.attemptOutcome).toBe('invoked');
+        expect(result.receipt.providerId).toBe('claude');
+        expect(result.receipt.canonicalExecutionId).toBe('claude-trace-1');
+        const response = canonicalWebExecutionResponse(result, 'fallback', Date.now(), 'claude');
+        expect(response).toMatchObject({ provider: 'claude', usage: { inputTokens: 5, outputTokens: 6 }, canonicalGateway: { usageProvenance: 'provider_reported_partial_or_complete' } });
+        expect(response.canonicalGateway?.executionSurface).toBeUndefined();
+        expect(JSON.stringify(result)).not.toContain('fixture-claude-secret');
+    });
+
+    it('calls only the admitted Anthropic host with the CVF key first, refreshed at invocation, and never leaks it', async () => {
+        const { createAnthropicCanonicalWebExecutor } = await import('./canonical-web-gateway-execution');
+        resetRateLimitStoresForTest();
+        const env: Record<string, string | undefined> = { CVF_ANTHROPIC_API_KEY: 'fixture-old', ANTHROPIC_API_KEY: 'fixture-machine' };
+        const fetch = vi.fn().mockImplementation(async () => messageStream());
+        vi.stubGlobal('fetch', fetch);
+        const executor = createAnthropicCanonicalWebExecutor({ env, maxTokens: 2048 });
+        const ledger = createProviderAttemptLedger({ identityKind: 'session', identityHash: 'claude-refresh', providerModel: 'claude:claude-sonnet-5-5' });
+        env.CVF_ANTHROPIC_API_KEY = 'fixture-new';
+        const result = await executor.execute(params(ledger));
+        expect(result.response?.text).toBe('claude answer');
+        expect(fetch).toHaveBeenCalledTimes(1);
+        const [url, init] = fetch.mock.calls[0];
+        expect(String(url)).toBe('https://api.anthropic.com/v1/messages');
+        expect(init.redirect).toBe('error');
+        const body = JSON.parse(String(init.body));
+        expect(body).toMatchObject({ model: 'claude-sonnet-5-5', thinking: { type: 'adaptive' }, output_config: { effort: 'medium' } });
+        expect(body.max_tokens).toBeGreaterThanOrEqual(16000);
+        for (const key of ['temperature', 'top_p', 'top_k']) expect(body).not.toHaveProperty(key);
+        expect(result.receipt.credentialFingerprint).toBe(fingerprintSecret('fixture-new'));
+        expect(result.response?.providerUsage).toMatchObject({ inputTokens: 9, outputTokens: 4 });
+        for (const secret of ['fixture-new', 'fixture-old', 'fixture-machine']) expect(JSON.stringify(result)).not.toContain(secret);
+    });
+
+    it('keeps the provider deadline inside the 85 s route budget: remaining budget minus margin, shortened only by the env', async () => {
+        const { createAnthropicCanonicalWebExecutor } = await import('./canonical-web-gateway-execution');
+        const { resolveProviderDeadlineMs } = await import('./execute-route-budget');
+        expect(resolveProviderDeadlineMs(undefined)).toBe(75_000);
+        expect(resolveProviderDeadlineMs(1_000, 21_000)).toBe(55_000);
+        expect(resolveProviderDeadlineMs(1_000, 200_000)).toBe(1_000);
+        const sentTimeoutSeconds = async (extraEnv: Record<string, string>, routeStartedAtMs?: number) => {
+            resetRateLimitStoresForTest();
+            const fetch = vi.fn().mockImplementation(async () => messageStream());
+            vi.stubGlobal('fetch', fetch);
+            const executor = createAnthropicCanonicalWebExecutor({ env: { CVF_ANTHROPIC_API_KEY: 'fixture-claude-secret', ...extraEnv }, routeStartedAtMs });
+            const ledger = createProviderAttemptLedger({ identityKind: 'session', identityHash: 'claude-deadline', providerModel: 'claude:claude-sonnet-5-5' });
+            await executor.execute(params(ledger));
+            return Number(new Headers(fetch.mock.calls[0][1].headers).get('x-stainless-timeout'));
+        };
+        expect(await sentTimeoutSeconds({})).toBe(75);
+        expect(await sentTimeoutSeconds({ CVF_AI_PROVIDER_TIMEOUT_MS: '600000' })).toBe(75);
+        expect(await sentTimeoutSeconds({ CVF_AI_PROVIDER_TIMEOUT_MS: '30000' })).toBe(30);
+        expect([54, 55]).toContain(await sentTimeoutSeconds({}, Date.now() - 20_000));
+    });
+
+    it('fails closed without a key: no network call, shielded credential error', async () => {
+        const { createAnthropicCanonicalWebExecutor } = await import('./canonical-web-gateway-execution');
+        resetRateLimitStoresForTest();
+        const fetch = vi.fn(); vi.stubGlobal('fetch', fetch);
+        const executor = createAnthropicCanonicalWebExecutor({ env: {} });
+        const ledger = createProviderAttemptLedger({ identityKind: 'session', identityHash: 'claude-nokey', providerModel: 'claude:claude-sonnet-5-5' });
+        const result = await executor.execute(params(ledger));
+        expect(fetch).not.toHaveBeenCalled();
+        expect(result.response).toBeUndefined();
+        expect(result.error).toMatchObject({ errorClass: 'credential_shielded', credentialShielded: true });
+    });
+});
 
 describe('Alibaba canonical invocation-time credentials', () => {
     afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals(); });

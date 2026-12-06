@@ -110,7 +110,7 @@ function safeGatewayFailureOf(payload: CanonicalExecutionPortResult, canonicalId
     const error = payload.error;
     const manifest = payload.materialContextManifest;
     const providerId = payload.receipt?.providerId;
-    if (payload.response || !error || !manifest || (providerId !== 'openai' && providerId !== 'alibaba')) return undefined;
+    if (payload.response || !error || !manifest || (providerId !== 'openai' && providerId !== 'alibaba' && providerId !== 'claude')) return undefined;
     if (payload.attemptOutcome !== 'invoked' || error.traceId !== canonicalId || payload.materialContextManifestDisposition !== 'attached'
         || manifest.selectedProviderId !== providerId || !/^[a-f0-9]{64}$/.test(manifest.manifestDigest)
         || payload.receipt.metadata?.materialContextManifestDigest !== manifest.manifestDigest) return undefined;

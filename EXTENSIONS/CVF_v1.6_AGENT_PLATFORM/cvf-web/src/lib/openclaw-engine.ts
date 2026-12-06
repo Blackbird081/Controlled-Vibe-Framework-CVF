@@ -183,13 +183,14 @@ Actions should be snake_case like: deploy_system, update_pricing, grant_admin_ro
                 },
                 body: JSON.stringify({
                     model,
-                    max_tokens: 200,
+                    max_tokens: 2000, // Adaptive thinking on 5.5 models can spend a 200-token budget before any text block.
+                    output_config: { effort: 'low' },
                     system: systemPrompt,
                     messages: [{ role: 'user', content: message }],
                 }),
             });
             const data = await res.json();
-            content = data?.content?.[0]?.text || '';
+            content = (Array.isArray(data?.content) ? data.content : []).filter((block: { type?: string }) => block?.type === 'text').map((block: { text?: string }) => block.text ?? '').join('');
             dailyTokenUsage += (data?.usage?.input_tokens || 0) + (data?.usage?.output_tokens || 0);
         }
 

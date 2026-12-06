@@ -14,8 +14,14 @@
     "test:coverage": "vitest run --coverage --config vitest.config.ts",
     "check": "tsc -p tsconfig.json --noEmit"
   },
-  "keywords": ["cvf", "model-gateway", "adapter-hub", "external-integration"],
+  "keywords": [
+    "cvf",
+    "model-gateway",
+    "adapter-hub",
+    "external-integration"
+  ],
   "dependencies": {
+    "@anthropic-ai/sdk": "1.17.0",
     "cvf-control-plane-foundation": "file:../CVF_CONTROL_PLANE_FOUNDATION",
     "cvf-guard-contract": "file:../CVF_GUARD_CONTRACT"
   },

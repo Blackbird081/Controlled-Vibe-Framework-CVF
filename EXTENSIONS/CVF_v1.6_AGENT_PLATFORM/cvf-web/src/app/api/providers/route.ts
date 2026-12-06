@@ -5,6 +5,7 @@ import { AIProvider, DEFAULT_MODELS, ProviderStatus } from '@/lib/ai';
 import { isAlibabaApiKeyConfigured, resolveAlibabaApiKeySourceName } from '@/lib/alibaba-env';
 import { isDeepSeekApiKeyConfigured, resolveDeepSeekApiKeySourceName } from '@/lib/deepseek-env';
 import { isOpenAIApiKeyConfigured, resolveOpenAIApiKeySourceName } from '@/lib/openai-env';
+import { isAnthropicApiKeyConfigured, resolveAnthropicApiKeySourceName } from '@/lib/anthropic-env';
 import type { LaneStatus } from '@/lib/provider-lane-status';
 
 /** Canary certification status per provider — updated by evaluate_cvf_provider_lane_certification.py */
@@ -12,6 +13,7 @@ const KNOWN_LANE_STATUS: Partial<Record<AIProvider, LaneStatus>> = {
     alibaba: 'EXPERIMENTAL', // current target qwen-flash; fresh live proof pending, historical receipt does not transfer
     deepseek: 'CERTIFIED',   // 3 consecutive PASS 6/6 - 2026-04-21
     openai: 'EXPERIMENTAL',  // historical 3 consecutive PASS 6/6 - 2026-05-09, gpt-4o-mini; current promotion held under R65 Option B
+    claude: 'EXPERIMENTAL',  // API-key lane: one Gateway adapter live check; governed-route live proof and canary certification pending
 };
 
 function laneStatusFor(provider: AIProvider, configured: boolean): LaneStatus {
@@ -52,9 +54,9 @@ export async function GET(request: NextRequest) {
         }),
         providerStatus({
             provider: 'claude',
-            configured: !!process.env.ANTHROPIC_API_KEY,
+            configured: isAnthropicApiKeyConfigured(),
             model: DEFAULT_MODELS.claude,
-            keySourceName: 'ANTHROPIC_API_KEY',
+            keySourceName: resolveAnthropicApiKeySourceName() ?? 'ANTHROPIC_API_KEY',
         }),
         providerStatus({
             provider: 'gemini',

@@ -50,11 +50,11 @@ export interface MaoSafeProviderDiagnostic {
     nativeProcessState: 'not_started' | 'started' | 'unknown';
 }
 /**
- * Closed Gateway failure facts for the API-key lanes (OpenAI/Alibaba): only closed enums and numbers, never raw
+ * Closed Gateway failure facts for the API-key lanes (OpenAI/Alibaba/Claude API key): only closed enums and numbers, never raw
  * provider text, message, credential fingerprint or any secret.
  */
 export interface MaoSafeGatewayFailure {
-    providerId: 'openai' | 'alibaba';
+    providerId: 'openai' | 'alibaba' | 'claude';
     errorClass: 'policy_denied' | 'no_candidate' | 'quota_exceeded' | 'provider_unavailable' | 'invalid_request' | 'credential_shielded' | 'internal_error' | 'admission_blocked';
     retryable: boolean;
     providerDiagnostic: {
@@ -79,7 +79,7 @@ function safeGatewayFailureOf(payload: CanonicalExecutionPortResult, canonicalId
     const error = payload.error;
     const manifest = payload.materialContextManifest;
     const providerId = payload.receipt?.providerId;
-    if (payload.response || !error || !manifest || (providerId !== 'openai' && providerId !== 'alibaba')) return undefined;
+    if (payload.response || !error || !manifest || (providerId !== 'openai' && providerId !== 'alibaba' && providerId !== 'claude')) return undefined;
     if (payload.attemptOutcome !== 'invoked' || error.traceId !== canonicalId || payload.materialContextManifestDisposition !== 'attached'
         || manifest.selectedProviderId !== providerId || !/^[a-f0-9]{64}$/.test(manifest.manifestDigest)
         || payload.receipt.metadata?.materialContextManifestDigest !== manifest.manifestDigest) return undefined;

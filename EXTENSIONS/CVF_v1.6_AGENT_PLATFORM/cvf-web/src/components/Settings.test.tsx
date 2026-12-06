@@ -260,8 +260,8 @@ describe('SettingsPage', () => {
         });
     });
 
-    it('marks providers the governed route cannot run as unavailable, and explains a saved choice that stays unsupported', async () => {
-        // Claude is valid only on the native subscription lane, which this render has no server report for.
+    it('marks providers the governed route cannot run as unavailable, and keeps a saved Claude choice selectable (API-key lane or subscription)', async () => {
+        // Claude runs on the governed route in both modes, so it needs no server report to stay selectable.
         localStorage.setItem('cvf_settings', JSON.stringify({ preferences: { defaultProvider: 'anthropic' } }));
         renderSettingsPage();
         await waitFor(() => expect(screen.getByText('⚙️ Cài đặt')).toBeTruthy());
@@ -269,14 +269,14 @@ describe('SettingsPage', () => {
 
         const defaultSelect = screen.getByText('Nhà cung cấp AI mặc định').parentElement!.querySelector('select') as HTMLSelectElement;
         const optionFor = (value: string) => Array.from(defaultSelect.options).find(option => option.value === value)!;
-        for (const unsupported of ['gemini', 'openrouter', 'deepseek', 'anthropic']) {
+        for (const unsupported of ['gemini', 'openrouter', 'deepseek']) {
             expect(optionFor(unsupported).disabled).toBe(true);
             expect(optionFor(unsupported).textContent).toContain('Chưa hỗ trợ nhà cung cấp này trong quy trình có kiểm soát.');
         }
-        for (const supported of ['openai', 'alibaba']) expect(optionFor(supported).disabled).toBe(false);
-        // The saved native-lane choice is not crashed on or rewritten; it is explained instead.
+        for (const supported of ['openai', 'alibaba', 'anthropic']) expect(optionFor(supported).disabled).toBe(false);
+        // The saved Claude choice is neither rewritten nor flagged.
         expect(defaultSelect.value).toBe('anthropic');
-        expect(screen.getByRole('alert').textContent).toContain('Chưa hỗ trợ nhà cung cấp này trong quy trình có kiểm soát.');
+        expect(screen.queryByRole('alert')).toBeNull();
     });
 
     it('migrates saved unsupported providers and a retired OpenAI model to the governed defaults, persisted and idempotent', async () => {

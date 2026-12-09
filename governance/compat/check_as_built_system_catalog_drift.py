@@ -26,11 +26,33 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import importlib.util
 import json
 import subprocess
 import sys
 from pathlib import Path
 from typing import Any
+
+try:
+    from guard_binding_catalog import private_binding
+except ModuleNotFoundError:
+    from governance.compat.guard_binding_catalog import private_binding
+
+
+def _withdrawn_from_public(rel_path: str) -> bool:
+    """Paths the public projection withdraws on purpose (scripts/public_autorun_contract.py WITHDRAWN_PATHS)."""
+    contract = Path(__file__).resolve().parents[2] / "scripts" / "public_autorun_contract.py"
+    if not contract.is_file():
+        return False
+    spec = importlib.util.spec_from_file_location("cvf_public_autorun_contract", contract)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return rel_path in getattr(module, "WITHDRAWN_PATHS", frozenset())
+
+
+def _private_only(rel_path: str) -> bool:
+    """A private binding or a path withdrawn from the public projection is absent there by design."""
+    return private_binding(rel_path) or _withdrawn_from_public(rel_path)
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 
@@ -187,7 +209,9 @@ def validate_wiring() -> list[str]:
     for rel_path, label in WIRING_TARGETS:
         full = REPO_ROOT / rel_path
         if not full.exists():
-            issues.append(f"wiring: {label} ({rel_path}) does not exist")
+            # A private-only binding is absent from the public projection by design; it is checked where it exists.
+            if not _private_only(rel_path):
+                issues.append(f"wiring: {label} ({rel_path}) does not exist")
             continue
         text = full.read_text(encoding="utf-8", errors="replace")
         count = text.count(THIS_CHECKER_PATH)

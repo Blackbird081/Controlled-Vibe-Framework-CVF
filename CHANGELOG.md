@@ -30,6 +30,11 @@
 
 ### Fixed
 
+- Workspaces: new projects now tell the AI assistant to keep its CVF start-up
+  declaration (project, phase, risk level and similar internal fields) in the
+  project's handoff file. It no longer belongs in, or as a footnote to, a
+  message the owner reads, so owner messages stay in plain words.
+
 - CVF Web: the default Claude model is now `claude-sonnet-5-5` instead of a
   retired id, and Claude answers are read from every text block, so an answer
   that follows a thinking block is no longer lost or reported empty.

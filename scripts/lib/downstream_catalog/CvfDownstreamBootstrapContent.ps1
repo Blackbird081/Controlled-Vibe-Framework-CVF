@@ -54,7 +54,8 @@ tranche or work order, and whenever responsibility or the active handoff
 changes. Read current files again; do not rely on chat history,
 provider-local memory, or a declaration from a previous session.
 
-Emit a fresh ``CVF Agent Declaration`` before the first material action. At a
+Record a fresh ``CVF Agent Declaration`` in the active handoff, never in a
+message to the owner, before the first material action. At a
 tranche transition, also record the acknowledgment in the active handoff
 before BUILD. If continuity surfaces disagree, stop and report
 ``BLOCKED_CONTINUITY_DRIFT``.

@@ -28,7 +28,7 @@ Before performing ANY action on this project, you MUST:
    `CVF_SESSION/ACTIVE_SESSION_STATE.json` and record `BOOTSTRAP_MIGRATION_PENDING` as a non-blocking note - a missing
    bootstrap is not a reason to stop, nor license to read full history. Then read `CVF_SESSION_MEMORY.md`, the active
    handoff, `IMPLEMENTATION_STATUS.json`, and `docs/INDEX.md`. Do a targeted full-state/historical-handoff lookup only    when a current fact is missing or contradictory.
-5. Declare your operating context before your first substantive action, as a `CVF Agent Declaration` naming project,
+5. Record your operating context before your first substantive action, as a `CVF Agent Declaration` in the active handoff (never in a message to the owner) naming project,
    CVF core path and commit, phase, risk ceiling, live evidence required (YES), active role, active handoff, next    allowed move, and parked checkpoint.
 
 If you cannot complete steps 1-5 because a file is missing or unreadable: -> **STOP. Report which file is missing. Do not proceed.**
@@ -46,14 +46,14 @@ new or resumed chat/session starts; context was compacted, lost, summarized, or 
 new tranche or work order starts; responsibility moves to another agent or role; or the active state or handoff
 changed since the last acknowledgment. At every trigger, re-read the continuity summary, active state, active handoff,
 implementation truth, and documentation index from the canonical paths above. Do not rely on chat history,
-provider-local memory, or a previous session declaration as a substitute. Before the first material action, emit a
-fresh `CVF Agent Declaration` from current file values; for a tranche transition, also record the acknowledgment in
+provider-local memory, or a previous session declaration as a substitute. Before the first material action, record a
+fresh `CVF Agent Declaration` from current file values in the active handoff, not in an owner message; for a tranche transition, also record the acknowledgment in
 the active handoff before BUILD begins. If summary, state, and handoff disagree, stop at INTAKE and report
 `BLOCKED_CONTINUITY_DRIFT`; do not choose one silently.
 
 ## Phase Model
 
-Talking to the owner: every question, report and handoff the owner reads is in the language the owner wrote in (not the language of a handoff specification's agent section) and in plain everyday words; do not use CVF or engineering terms with the owner (risk levels, phase names, gate, tranche, work order, ACT, doctor) unless explained in one plain sentence; ask at most three questions at a time, each with a suggested answer; give numbered steps to open and try the result. Records kept for agents may stay in English.
+Talking to the owner: every question, report and handoff the owner reads is in the language the owner wrote in (not the language of a handoff specification's agent section) and in plain everyday words; do not use CVF or engineering terms with the owner (risk levels, phase names, gate, tranche, work order, ACT, doctor) unless explained in one plain sentence; ask at most three questions at a time, each with a suggested answer; give numbered steps to open and try the result. Records kept for agents may stay in English; the `CVF Agent Declaration` is such a record and never goes into, or as a footnote to, a message the owner reads.
 
 `INTAKE -> DESIGN -> SPEC -> WORK_ORDER -> BUILD -> REVIEW -> FREEZE`
 

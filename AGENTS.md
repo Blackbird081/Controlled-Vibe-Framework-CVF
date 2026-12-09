@@ -87,6 +87,10 @@ section "Development-Owned Internal Readiness Before User Feedback", in the CVF 
 The development team proves usable product delivery before requesting feedback;
 noncoders supply business decisions, not technical QA. Follow its acceptance layers,
 five evidence questions and authority/claim limits in the existing project records.
+Every agent owns technical testing up to a usable MVP. Write each milestone's done
+condition so the development team can produce and evidence it; the owner's real job,
+a human walkthrough, user feedback, future natural samples or a single outside case
+come after release, for improvement, and never gate a milestone.
 
 Agents must honor the startup order, workspace isolation rule, public claim
 boundary, and live-proof requirement above.

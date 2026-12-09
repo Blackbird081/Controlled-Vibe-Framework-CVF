@@ -28,6 +28,14 @@
   from it is marked as user-paid; all risk, DLP, quota and approval checks
   apply as before.
 
+### Changed
+
+- Agents: every agent now owns technical testing up to a usable MVP. Each
+  milestone's done condition must be something the development team can
+  produce and evidence; the owner's real job, a walkthrough or user feedback
+  comes after release and never gates a milestone. Stated in `AGENTS.md`, the
+  product milestone coverage contract and the project AGENTS template.
+
 ### Fixed
 
 - Workspaces: new projects now tell the AI assistant to keep its CVF start-up

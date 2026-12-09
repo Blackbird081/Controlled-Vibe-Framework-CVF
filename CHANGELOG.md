@@ -38,6 +38,11 @@
 
 ### Fixed
 
+- CI: the weekly live governance smoke runs on ubuntu-24.04 (ubuntu-latest moved
+  to 26.04, where the Playwright release in use cannot install Chromium), and the
+  weekly as-built catalog check accepts paths the public projection withdraws on
+  purpose; the gap index README lists all 13 gaps.
+
 - Workspaces: new projects now tell the AI assistant to keep its CVF start-up
   declaration (project, phase, risk level and similar internal fields) in the
   project's handoff file. It no longer belongs in, or as a footnote to, a

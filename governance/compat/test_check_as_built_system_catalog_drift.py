@@ -159,3 +159,15 @@ def test_classify_buckets_known_prefixes() -> None:
     assert counts["AGGREGATE_DRIFT"] == 1
     assert counts["wiring"] == 1
     assert counts["GAP_INDEX_DRIFT"] == 1
+
+
+def test_validate_wiring_skips_absent_private_only_catalog_but_flags_absent_public_catalog(tmp_path, monkeypatch) -> None:
+    """The public projection omits the private autorun runner and its catalog; a missing public catalog still fails."""
+    monkeypatch.setattr(MODULE, "REPO_ROOT", tmp_path)
+    monkeypatch.setattr(MODULE, "WIRING_TARGETS", (
+        ("governance/compat/agent_autorun_command_catalog.py", "autorun command catalog"),
+        ("governance/compat/local_governance_hook_catalog_pre_commit.py", "pre-commit hook catalog"),
+    ))
+
+    issues = MODULE.validate_wiring()
+    assert issues == ["wiring: pre-commit hook catalog (governance/compat/local_governance_hook_catalog_pre_commit.py) does not exist"]

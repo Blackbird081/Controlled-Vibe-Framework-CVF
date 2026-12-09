@@ -43,6 +43,14 @@ change), evidence required, decision owner and allowed next decisions: continue,
 repair within authority, revise through the scope owner, hold or stop. Record the
 actual decision and its evidence. A missed date is disclosed, never silently moved.
 
+Write every internal milestone's done condition so the development team can
+produce and evidence it itself, up to a usable MVP. A user's or operator's real
+job, a human walkthrough, user feedback, a future natural flow of samples, an
+external account or a single outside case belongs to the later release and
+feedback decision; it must not gate an internal milestone or hold a lane open.
+A checkpoint that still needs future samples names its expiry and closes at
+that expiry with its recorded result.
+
 ### Milestone Coverage Reconciliation
 
 Before admitting work, reconcile every acceptance criterion of the selected

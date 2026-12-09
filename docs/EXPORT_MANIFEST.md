@@ -38,16 +38,16 @@ production readiness or a successful QBS benchmark claim.
 
 ## Public Change Evidence
 
-Change summary: New workspace projects now tell the AI assistant to record its `CVF Agent Declaration` (project, core commit, phase, risk ceiling, role, handoff and next move) in the project's active handoff, never in or as a footnote to a message the owner reads. The downstream AGENTS template said to "declare" or "emit" it without saying where, while the same template forbids those internal terms toward the owner; in a substitute-user trial the declaration reached the owner as an English footnote. The project session-memory text written at project creation carries the same instruction. CHANGELOG [Unreleased] records it.
+Change summary: Development-owned MVP before user feedback becomes a rule every agent follows. Each milestone's done condition must be something the development team can produce and evidence up to a usable MVP; the owner's real job, a human walkthrough, user feedback, future natural samples, an external account or a single outside case belongs to the later release and improvement step and never gates a milestone or holds a lane open; a checkpoint that needs future samples names its expiry. Public `AGENTS.md` states it in Protocol / Contract / Requirements, the product milestone coverage contract adds it to Roadmap Creation And Progressive Detail, and the project AGENTS template carries the same sentence. CHANGELOG [Unreleased] records it.
 
-Changed owners: `CHANGELOG.md`, `governance/toolkit/05_OPERATION/CVF_DOWNSTREAM_AGENTS_TEMPLATE.md` (three sentences reworded, line count unchanged at 180), `scripts/lib/downstream_catalog/CvfDownstreamBootstrapContent.ps1` (one sentence reworded in the generated project session memory).
+Changed owners: `AGENTS.md` and its exported source `governance/toolkit/05_OPERATION/CVF_PUBLIC_CORE_AGENTS.md` (the same four lines, byte-identical), `CHANGELOG.md`, `docs/reference/CVF_PRODUCT_MILESTONE_COVERAGE_CONTRACT_2026-10-23.md` (one paragraph added), `governance/toolkit/05_OPERATION/CVF_DOWNSTREAM_AGENTS_TEMPLATE.md` (one sentence appended; line count unchanged at 180).
 
-Structural review: PUBLIC_PROJECTION_STRUCTURE_REVIEWED; no file added, moved or removed; no new route, dependency or rule; text-only changes inside existing files.
+Structural review: PUBLIC_PROJECTION_STRUCTURE_REVIEWED; no file added, moved or removed; no new route, dependency, checker or workflow; text-only changes inside existing files.
 
-Validation: Both template files are byte-identical to the stated private source commit; `CHANGELOG.md` gains one Fixed entry. In the private tree the carrier compaction gate is compliant (180 lines, 18892 of 20480 bytes) and the workspace onboarding contract tests pass (3). No provider call was made. CI is the public gate.
+Validation: The project AGENTS template is byte-identical to the stated private source commit. The public `AGENTS.md` and contract are public projections that differ from the private files, so the same paragraph is applied to each without the private-only learning-record pointer. In the private tree the carrier compaction gate is compliant and the workspace onboarding and doctor tests pass (9). No provider call was made. CI is the public gate.
 
 ```public-change-evidence-json
-{"schemaVersion":"cvf.publicChangeEvidence.v1","publicBase":"26243a7d171c98235f4f2e4f227e03b0a39c165b","sourceCommit":"4802961514e834f035a6f94b6e8def90de0f4d3b","changedPaths":["CHANGELOG.md","governance/toolkit/05_OPERATION/CVF_DOWNSTREAM_AGENTS_TEMPLATE.md","scripts/lib/downstream_catalog/CvfDownstreamBootstrapContent.ps1"],"claimBoundary":"PUBLIC_CHANGE_TRACEABILITY_NOT_PRIVATE_CLOSURE"}
+{"schemaVersion":"cvf.publicChangeEvidence.v1","publicBase":"eb7a127db4bc67791f3585d5ba93ff9907c9b998","sourceCommit":"751bd11e7a3a5f6a8e3939eb8567b0d85b164ca2","changedPaths":["AGENTS.md","CHANGELOG.md","docs/reference/CVF_PRODUCT_MILESTONE_COVERAGE_CONTRACT_2026-10-23.md","governance/toolkit/05_OPERATION/CVF_DOWNSTREAM_AGENTS_TEMPLATE.md","governance/toolkit/05_OPERATION/CVF_PUBLIC_CORE_AGENTS.md"],"claimBoundary":"PUBLIC_CHANGE_TRACEABILITY_NOT_PRIVATE_CLOSURE"}
 ```
 
 ## Historical Export Binding

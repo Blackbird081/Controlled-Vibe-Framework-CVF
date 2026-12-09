@@ -56,6 +56,9 @@ const noFirstPreviewGuardrail = [
 
 export const homeIntakeRulesNoFirstPreview = homeIntakeRules.replace(executeGuardrail, noFirstPreviewGuardrail);
 
+/** The last line of the no-first-preview guardrail; the packet's specific reason is added right after it. */
+export const homeNoFirstPreviewAnchor = noFirstPreviewGuardrail.split('\n').at(-1) as string;
+
 export const homeIntakeRulesFirstPreview = homeIntakeRules.replace(executeGuardrail, firstPreviewGuardrail);
 
 export const homeFirstPreviewPurposeLine = "- For this low-risk request the packet also permits building a first local preview inside the project folder (see Guardrails); assumptions and open questions are then reviewed with the user.";

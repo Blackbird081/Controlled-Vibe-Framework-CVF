@@ -6,6 +6,10 @@ const genericTopicPrefix = new RegExp(`^${genericTopic}\\s*[:\\u2013\\u2014-]\\s
 const genericTopicSuffix = new RegExp(`\\s+(?:(?:ve|about) )?${genericTopic}$`);
 const vagueUnknown = /^(?:(?:chua biet|khong (?:biet|ro|chac)) (?:cu the )?(?:la gi|gi|the nao)|(?:(?:i|we) )?(?:do not|don't) know what (?:it|that|this) is)$/;
 
+const listMarker = /^(?:[-*\u2022\u2013]|\d+[.)])\s+/u;
+// In the files/samples/links answer, saying there is nothing yet is the answer, not an open question.
+const noneYet = /^(?:(?:toi|minh|em|chi|anh|chung toi|chung minh) )?(?:chua|khong) co (?:tep|file|mau|duong dan|link|tai lieu)|^(?:(?:i|we) (?:have|has) )?no (?:files?|samples?|links?|documents?)\b/;
+
 function normalizeForMatching(text: string) {
     return text.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').replaceAll('\u0111', 'd')
         .replace(/[\u2018\u2019]/g, "'").replace(/\s+/g, ' ').trim();
@@ -49,7 +53,9 @@ export function collectHomeOpenQuestions(
     const optional = new Set<string>();
 
     function collect(text: string, fieldId?: string) {
-        for (const sentence of segments(text)) {
+        for (const raw of segments(text)) {
+            // A sentence from the user's own bullet list is judged and rendered without its marker, so it never reads "- - ...".
+            const sentence = raw.replace(listMarker, '');
             const match = normalizeForMatching(sentence).replace(/[.!?;]+$/u, '');
             const withoutGenericTopic = match.replace(genericTopicPrefix, '').replace(genericTopicSuffix, '');
             const body = withoutGenericTopic.replace(/^(?:toi|minh|em|chung toi|chung minh|we)\s+/, '');
@@ -59,7 +65,9 @@ export function collectHomeOpenQuestions(
                     const bucket = requiredFields.has(fieldId) ? required : optional;
                     bucket.add(`${label.replace(/[?:]$/u, '')}: ${unknownAnswerLabel}`);
                 }
-            } else if (body !== 'khong co' && unknown.test(body.replace(routineNegative, ''))) {
+            } else if (body !== 'khong co'
+                && !(fieldId === 'homeInputReferences' && noneYet.test(match) && !unknown.test(match.replace(noneYet, '')))
+                && unknown.test(body.replace(routineNegative, ''))) {
                 specific.add(sentence);
             }
         }

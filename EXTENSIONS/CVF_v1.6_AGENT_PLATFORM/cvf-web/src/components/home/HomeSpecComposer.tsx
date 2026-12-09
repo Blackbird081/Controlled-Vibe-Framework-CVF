@@ -303,7 +303,8 @@ function HomeSpecWork({ language, initialTemplate, selectionRequest, starterGoal
     const packet = stage === 'draft' && exportTemplate
         ? prepareHomeSpec(exportTemplate, enteredValues, coverageValues, language, originalUserText, originalUserText,
             suggestedAssfPackageId, generic ? t.genericFields : undefined,
-            { sections: previewSections.map(({ label, value }) => ({ label, value })), references: referencesAnswer }) : undefined;
+            { sections: previewSections.map(({ label, value }) => ({ label, value })), references: referencesAnswer,
+                requestParts: [goal.trim(), extra.trim()].filter(Boolean) }) : undefined;
     const trackingDetails = [enteredValues.details, enteredValues.context, enteredValues.deliverable].filter(Boolean).join('\n');
     const trackingFollowUp = enteredValues.followUp ?? '';
     const trackingTable = packet && packet.riskLevel !== 'R4'

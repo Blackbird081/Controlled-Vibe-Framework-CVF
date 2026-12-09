@@ -20,6 +20,14 @@ const outsideEffects = [
     /\b(?:sua|cap nhat) [^.!?\n]{0,65}(?:trang web|website)[^.!?\n]{0,65}(?:dang chay|dang hoat dong)\b/,
     /\b(?:use (?:my |our |the )?(?:openai|api) key|dung (?:khoa|ma) api)\b/,
 ];
+// Fixed wording per cue above, for the receiving agent; user text is never copied into the rules.
+const outsideEffectLabels = [
+    'posting, sharing or putting something online, or sending by message',
+    'publishing, uploading or sending email or SMS',
+    'automatic texting, notifying, emailing, calling or money transfer',
+    'editing a live website',
+    'using an API key',
+];
 const containsSecrets = /\b(?:luu|ghi nho|ghi lai) (?:mat khau|ma pin)|\b(?:store|remember) (?:the |my |our )?(?:password|pin)\b/;
 const explicitSensitiveData = /\b(?:du lieu (?:ca nhan|cua tre|tre em)|thong tin ca nhan|ho so benh nhan)\b/;
 
@@ -32,7 +40,11 @@ export function prepareHomeSpec(
     userText: string,
     suggestedAssfPackageId?: string,
     genericFieldLabels?: Record<string, string>,
-    readable?: { sections: readonly HomeReadableSection[]; references?: string; authorityInput?: { text: string; details: string } },
+    readable?: {
+        sections: readonly HomeReadableSection[]; references?: string; authorityInput?: { text: string; details: string };
+        /** The separate parts of the request (description, clarification); an answer equal to one of them is a repeat. */
+        requestParts?: readonly string[];
+    },
 ): { markdown: string; openQuestions: string[]; riskLevel: RiskLevel } {
     const catalogTemplate = getHomeExportTemplate(template.id, 'en');
     const localized = catalogTemplate ?? template;
@@ -42,7 +54,8 @@ export function prepareHomeSpec(
     const riskInputs = [authorityText, details].join('\n');
     const restriction = homeSpecExternalRequest(authorityText, details);
     const normalized = normalizeRequestText(riskInputs);
-    const external = Boolean(restriction) || outsideEffects.some(pattern => pattern.test(normalized));
+    const outsideCue = outsideEffects.findIndex(pattern => pattern.test(normalized));
+    const external = Boolean(restriction) || outsideCue >= 0;
     const sensitive = containsSecrets.test(normalized) || explicitSensitiveData.test(normalized)
         || matchesSensitiveApprovalContent(riskInputs) || homeRiskQuestions(language, riskInputs).length > 0;
     const fallback = template.id === 'home-general' || catalogTemplate ? 'R1' : 'R3';
@@ -52,6 +65,10 @@ export function prepareHomeSpec(
         && template.id === 'home-general';
     // Broader mentions still get the explicit exclusions in the bounded local preview.
     const outsidePart = firstPreview && hasOutsideEffectCue(riskInputs);
+    const noPreviewReason = firstPreview ? undefined : homeNoPreviewReason({
+        restriction, cue: outsideCue >= 0 ? outsideEffectLabels[outsideCue] : undefined, sensitive,
+        textRisk: inferRiskLevelFromText(riskInputs), certifiedFloor: authority?.riskLevel ?? null, general: template.id === 'home-general',
+    });
     const certifiedBoundaries = authority ? [
         '### Certified Outcome Boundaries',
         'When using a certified package, apply at least its risk floor and follow its execution boundaries below.',
@@ -85,10 +102,26 @@ export function prepareHomeSpec(
         openQuestions,
         firstPreview,
         outsidePart,
+        noPreviewReason,
+        taskParts: readable?.requestParts,
     });
     const readableSections = readable?.sections ?? [{ label: homeSpecPreviewCopy[language].description, value: userText.trim() }];
     const readableMarkdown = buildHomeReadableSection(language, readableSections, readable?.references, openQuestions, outsidePart);
     return { markdown: readableMarkdown + markdown, openQuestions, riskLevel };
+}
+
+/** One plain reason, for the receiving agent, why this packet withholds the first local preview. */
+function homeNoPreviewReason(input: {
+    restriction: 'action' | 'hazard' | null; cue?: string; sensitive: boolean;
+    textRisk: RiskLevel | null; certifiedFloor: RiskLevel | null; general: boolean;
+}): string {
+    if (input.restriction === 'hazard') return 'the request names a physical-safety hazard';
+    if (input.restriction === 'action') return 'the request wording reads as an outside action such as ordering, booking, paying or sending to someone; if it only describes what the result should do, confirm that with the user during intake';
+    if (input.cue) return `the request wording reads as an outside effect (${input.cue}); if it only describes what the result should do or not do, confirm that with the user during intake`;
+    if (input.sensitive) return 'the request mentions sensitive data, secrets or an approval-sensitive topic';
+    if (input.textRisk === 'R2' || input.textRisk === 'R3' || input.textRisk === 'R4') return 'the request text contains high-risk terms';
+    if (input.certifiedFloor && input.certifiedFloor !== 'R0' && input.certifiedFloor !== 'R1') return 'the chosen certified template sets a higher risk floor';
+    return input.general ? 'the request is not rated low risk' : 'the request uses a specific template rather than a general small request';
 }
 
 export function generateHomeSpec(...args: Parameters<typeof prepareHomeSpec>): string {

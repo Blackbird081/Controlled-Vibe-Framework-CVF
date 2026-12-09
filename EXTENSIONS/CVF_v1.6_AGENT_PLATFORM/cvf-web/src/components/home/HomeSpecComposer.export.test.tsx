@@ -117,7 +117,8 @@ describe('Home specification without a writing provider', () => {
         const { text } = await captured.get(0);
         expect(text).toContain(answer);
         expect(text).toContain('| Risk Level | R3 |');
-        expect(text).not.toContain('first local preview permitted');
+        expect(text).not.toContain('First local preview is permitted');
+        expect(text).toContain('First local preview is NOT granted');
     });
 
     it.each([

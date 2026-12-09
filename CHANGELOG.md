@@ -38,6 +38,14 @@
 
 ### Fixed
 
+- CVF Web Home: when a specification withholds the first local preview, it now
+  tells the receiving agent why in plain fixed wording (outside effect, outside
+  action, hazard, sensitive data, risk terms or template floor) and asks it to
+  confirm with the user when the wording only describes the result. A
+  multi-line description is no longer repeated under User Input and Input
+  Coverage, a bulleted uncertainty no longer renders as "- - ...", and "no
+  files yet" in the files answer is no longer listed as an open question.
+
 - CI: the weekly live governance smoke runs on ubuntu-24.04 (ubuntu-latest moved
   to 26.04, where the Playwright release in use cannot install Chromium), and the
   weekly as-built catalog check accepts paths the public projection withdraws on

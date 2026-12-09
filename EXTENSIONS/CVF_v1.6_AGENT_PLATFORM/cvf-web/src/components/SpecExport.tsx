@@ -17,7 +17,7 @@ import { renderTemplateIntent } from '@/lib/template-intent';
 import type { RiskLevel } from '@/lib/risk-check';
 import { getTemplateDescription, getTemplateFieldLabel, getTemplateIntentPattern, getTemplateName, getTemplateOutputTemplate } from '@/lib/template-i18n';
 import { buildPortableAgentHandoffReadiness } from '@/lib/spec-export-portable-handoff';
-import { homeFirstPreviewAuthoritySentence, homeFirstPreviewIntakeLine, homeFirstPreviewPhase, homeFirstPreviewPurposeLine, homeIntakeExecution, homeIntakeExecutionFirstPreview, homeIntakeRulesFirstPreview, homeIntakeRulesNoFirstPreview, homeOutsidePartGuardrail, homeOutsidePartGuardrailAnchor, homeTalkingToUser, homeIntakeValidation, homeNoInputsRecorded } from '@/lib/spec-export-home-intake';
+import { homeFirstPreviewAuthoritySentence, homeFirstPreviewIntakeLine, homeFirstPreviewPhase, homeFirstPreviewPurposeLine, homeIntakeExecution, homeIntakeExecutionFirstPreview, homeIntakeRulesFirstPreview, homeIntakeRulesNoFirstPreview, homeNoFirstPreviewAnchor, homeOutsidePartGuardrail, homeOutsidePartGuardrailAnchor, homeTalkingToUser, homeIntakeValidation, homeNoInputsRecorded } from '@/lib/spec-export-home-intake';
 import { getHomeCommonQuestions, isHomeCommonQuestion } from '@/lib/home-spec-common-questions';
 import type { HandoffRiskBasis } from '@/lib/agent-chat';
 import { buildEnglishWorkingBrief, buildEnglishWorkingValues, buildIntakeWorkingBrief, buildVietnameseIdeaBrief, collectHandoffRiskText } from '@/lib/spec-export-english-working-brief';
@@ -46,6 +46,10 @@ interface HomeIntakePacket {
     firstPreview?: boolean;
     /** The request names an outside effect: the first preview covers only the local part. */
     outsidePart?: boolean;
+    /** Why no first preview is granted, named for the receiving agent. */
+    noPreviewReason?: string;
+    /** Whole parts of the request (description, clarification) that an answer may repeat. */
+    taskParts?: readonly string[];
 }
 
 function renderHomeOutput(template: Template, output: string, values: Record<string, string>) {
@@ -73,16 +77,22 @@ function withoutEchoedFieldLines(template: Template, pattern: string, values: Re
 
 const collapseWhitespace = (text: string) => text.replace(/\s+/g, ' ').trim();
 /**
- * Home exports state the request once, in Task. A value counts as a repeat only when it equals the whole request or
- * one long line of it (the description or a clarification sentence) exactly, ignoring spacing. A value that is merely
+ * Home exports state the request once, in Task. A value counts as a repeat only when it equals the whole request,
+ * one long line of it, or a whole request part (description or clarification), ignoring spacing. A value that is merely
  * contained in the request may carry a separate decision, so it is always kept, and a short line such as "Không" or
  * "chưa biết" never makes an identical short answer elsewhere read "see Task".
  */
 const HOME_REPEAT_LINE_MIN_LENGTH = 30;
 
-function makeHomeRequestMatcher(request: string) {
+function withNoPreviewReason(rules: string, reason: string | undefined): string {
+    return reason ? rules.replace(homeNoFirstPreviewAnchor, () => `${homeNoFirstPreviewAnchor}\n  - Reason here: ${reason}.`) : rules;
+}
+
+function makeHomeRequestMatcher(request: string, parts: readonly string[] = []) {
     const lines = request.split('\n').map(collapseWhitespace).filter(line => line.length >= HOME_REPEAT_LINE_MIN_LENGTH);
-    const keys = new Set([collapseWhitespace(request), ...lines].filter(Boolean));
+    // A whole request part (the multi-line description or a clarification) also counts; a run of lines inside one does not.
+    const longParts = parts.map(collapseWhitespace).filter(part => part.length >= HOME_REPEAT_LINE_MIN_LENGTH);
+    const keys = new Set([collapseWhitespace(request), ...lines, ...longParts].filter(Boolean));
     return (value: string | undefined): boolean => keys.has(collapseWhitespace(value ?? ''));
 }
 
@@ -335,7 +345,7 @@ export function generateSpec(
         return field ? getTemplateFieldLabel(template.id, field.id, field.label, lang) : fallback;
     };
 
-    const repeatsRequest = homeIntake ? makeHomeRequestMatcher(homeIntake.task) : () => false;
+    const repeatsRequest = homeIntake ? makeHomeRequestMatcher(homeIntake.task, homeIntake.taskParts) : () => false;
     // Home only: a value that repeats the request points at Task instead of restating it.
     const referenceValues = (reference: string) => homeIntake
         ? Object.fromEntries(Object.entries(workingValues).map(([id, value]) => [id, repeatsRequest(value) ? reference : value]))
@@ -603,7 +613,7 @@ ${lang === 'vi'
 
     if (mode === 'governance') {
         spec += homeIntake ? (homeIntake.firstPreview ? (homeIntake.outsidePart ? homeIntakeRulesFirstPreview.replace(homeOutsidePartGuardrailAnchor, `${homeOutsidePartGuardrail}
-${homeOutsidePartGuardrailAnchor}`) : homeIntakeRulesFirstPreview) : homeIntakeRulesNoFirstPreview) : governanceRules[lang];
+${homeOutsidePartGuardrailAnchor}`) : homeIntakeRulesFirstPreview) : withNoPreviewReason(homeIntakeRulesNoFirstPreview, homeIntake.noPreviewReason)) : governanceRules[lang];
     }
     if (mode === 'full') {
         spec += fullModeProtocol[lang];

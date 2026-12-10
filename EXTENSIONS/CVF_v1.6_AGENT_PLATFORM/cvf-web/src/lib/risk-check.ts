@@ -108,6 +108,23 @@ export function inferRiskLevelFromText(
     return risk;
 }
 
+export type TextRiskCause = 'outsideAction' | 'critical' | 'elevated' | 'explicitLevel';
+
+/**
+ * Names why `inferRiskLevelFromText` (default options) rates a text above its fallback, in the same order and on the
+ * same NFC text, so a reader can be told the cause without echoing the user's words. Null when no text rule applies.
+ */
+export function describeTextRiskCause(text: string): TextRiskCause | null {
+    text = text.normalize('NFC');
+    if (matchesOutsideAction(text)) return 'outsideAction';
+    if (CRITICAL_TERMS.test(text)) return 'critical';
+    if (/\b(?:database|api)\b/i.test(text)) return 'elevated';
+    for (const match of text.matchAll(/\bR\s*([0-4])\b/gi)) {
+        if (Number(match[1]) >= 2) return 'explicitLevel';
+    }
+    return null;
+}
+
 /** Color mapping for risk severity indicators */
 export function getRiskSeverityColor(riskLevel: RiskLevel): string {
     switch (riskLevel) {

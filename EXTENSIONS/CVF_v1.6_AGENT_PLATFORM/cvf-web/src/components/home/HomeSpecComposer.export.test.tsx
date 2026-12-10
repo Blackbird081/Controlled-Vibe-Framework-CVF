@@ -190,8 +190,10 @@ describe('Home specification without a writing provider', () => {
         expect(screen.getByRole('heading', { name: 'Câu hỏi mở' })).toBeTruthy();
         fireEvent.click(screen.getByRole('button', { name: 'Tải tệp tiếng Anh cho trợ lý AI' }));
         const { text } = await captured.get(0);
-        expect(text.split('### Provided')[1].split('### User Will Supply')[0]).toContain(success);
-        expect(text.split('### Provided')[1].split('### User Will Supply')[0]).toContain(excluded);
+        expect(text.split('### Provided')[1].split('### User Will Supply')[0]).toContain('- Success criteria');
+        expect(text.split('### Provided')[1].split('### User Will Supply')[0]).toContain('- First-version exclusions');
+        expect(text.split('## ✅ Input Coverage')[0]).toContain(success.trim());
+        expect(text.split('## ✅ Input Coverage')[0]).toContain(excluded.trim());
         expect(text.split('### User Will Supply')[1].split('### Open Questions')[0]).toContain(material);
         expect(fixture.request).not.toHaveBeenCalled();
     });
@@ -247,7 +249,8 @@ describe('Home specification without a writing provider', () => {
         if (previousClipboard) Object.defineProperty(navigator, 'clipboard', previousClipboard);
         else Reflect.deleteProperty(navigator, 'clipboard');
         const [coverage, task] = file.text.split('## ✅ Input Coverage')[1].split('## 🎯 Task');
-        expect(coverage.split('### User Will Supply')[0]).toContain(`- **Who will use this website?:** ${topic}`);
+        expect(coverage.split('### User Will Supply')[0]).toContain('- Who will use this website?');
+        expect(file.text.split('## ✅ Input Coverage')[0]).toContain(`- **Who will use this website?:** ${topic}`);
         expect(task.split('\n---\n')[0]).toContain(context);
         expect(file.text).toContain(fromUserContext);
         expect(file.text).toContain('User-selected language: English (en)');
@@ -381,7 +384,8 @@ describe('Home specification without a writing provider', () => {
         fireEvent.click(screen.getByRole('button', { name: 'Tải tệp tiếng Anh cho trợ lý AI' }));
         const { text } = await captured.get(0);
         const [coverage, task] = text.split('## ✅ Input Coverage')[1].split('## 🎯 Task');
-        expect(coverage.split('### User Will Supply')[0]).toContain(fromUserContext);
+        // Coverage lists labels only; the credited value sits under User Input.
+        expect(text.split('## ✅ Input Coverage')[0]).toContain(fromUserContext);
         expect(coverage.split('### Open Questions')[1]).not.toContain('- Tên ứng dụng');
         expect(task.split('\n---\n')[0]).toContain(`${appGoal}\n${appDetail}`);
         expect(text).toContain(fromUserContext);
@@ -404,7 +408,8 @@ describe('Home specification without a writing provider', () => {
         fireEvent.click(screen.getByRole('button', { name: 'Download specification' }));
         const { text } = await captured.get(0);
         const coverage = text.split('## ✅ Input Coverage')[1].split('---\n\n## 🎯 Task')[0];
-        expect(coverage.split('### User Will Supply')[0]).toContain(fromUserContext);
+        // Coverage lists labels only; the credited value sits under User Input.
+        expect(text.split('## ✅ Input Coverage')[0]).toContain(fromUserContext);
         expect(coverage.split('### Open Questions')[1]).toContain('- Who will use this website?');
         expect(text).toContain(fromUserContext);
     });
@@ -430,7 +435,8 @@ describe('Home specification without a writing provider', () => {
         fireEvent.click(screen.getByRole('button', { name: 'Download specification' }));
         const { text } = await captured.get(0);
         const coverage = text.split('## ✅ Input Coverage')[1].split('---\n\n## 🎯 Task')[0];
-        expect(coverage.split('### User Will Supply')[0]).toContain(`- **Who will use this website?:** ${topic}`);
+        expect(coverage.split('### User Will Supply')[0]).toContain('- Who will use this website?');
+        expect(text.split('## ✅ Input Coverage')[0]).toContain(`- **Who will use this website?:** ${topic}`);
         expect(coverage.split('### Open Questions')[1]).toContain('- What is this website for?');
         expect(coverage.split('### Open Questions')[1]).not.toContain('- Who will use this website?');
         expect(text).not.toContain(fromUserContext);

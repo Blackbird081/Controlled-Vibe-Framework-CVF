@@ -614,6 +614,7 @@ function HomeSpecWork({ language, initialTemplate, selectionRequest, starterGoal
             ...previewSections.map(section => `## ${section.label}\n\n${section.value}`),
             `## ${t.userWillSupply}\n\n${referencesAnswer || t.noMaterials}`,
             `## ${t.openQuestions}\n\n${openQuestions.length ? openQuestions.map(question => '- ' + question).join('\n') : t.nothingOpen}`,
+            ...(packet?.noPreviewNotice ? [`## ${packet.noPreviewNotice.title}\n\n${packet.noPreviewNotice.text}`] : []),
         ].join('\n\n');
         const url = URL.createObjectURL(new Blob([summary + '\n'], { type: 'text/markdown;charset=utf-8' }));
         const link = Object.assign(document.createElement('a'), { href: url, download: `cvf-summary-${language}.md` });
@@ -884,6 +885,10 @@ function HomeSpecWork({ language, initialTemplate, selectionRequest, starterGoal
                                 {openQuestions.map(question => <li key={question}>{question}</li>)}
                             </ul>}
                         </section>
+                        {packet?.noPreviewNotice && <section>
+                            <h3 className="font-semibold">{packet.noPreviewNotice.title}</h3>
+                            <p>{packet.noPreviewNotice.text}</p>
+                        </section>}
                     </article>
                     {canClarify && clarification.result && <HomeSpecClarificationPanel language={language} result={clarification.result} />}
                     <div className="space-y-1"><h3 id="home-spec-how-to" className="font-semibold">{t.howTo}</h3>

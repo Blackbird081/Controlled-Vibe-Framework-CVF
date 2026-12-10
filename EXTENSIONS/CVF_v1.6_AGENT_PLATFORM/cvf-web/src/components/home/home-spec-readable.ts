@@ -42,6 +42,59 @@ const downloadCopy = {
 
 export type HomeReadableSection = { label: string; value: string };
 
+/** Why the first local preview is withheld; the same categories drive the agent rule and the user-facing note below. */
+export type HomeNoPreviewCause =
+    | 'hazard' | 'action' | 'cue' | 'sensitive'
+    | 'outsideAction' | 'critical' | 'elevated' | 'explicitLevel' | 'riskTerms'
+    | 'floor' | 'notGeneral' | 'notLowRisk';
+
+export type HomeNoPreviewNotice = { title: string; text: string };
+
+const noPreviewNoticeCopy = {
+    vi: {
+        title: 'Trước khi làm bản xem thử',
+        lead: 'Trợ lý sẽ hỏi lại bạn trước khi làm, vì',
+        causes: {
+            hazard: 'trong mô tả có nhắc đến một nguy cơ về an toàn. Bạn cần xác nhận trước khi tiếp tục.',
+            action: 'yêu cầu nghe như nhờ đặt hàng, đặt chỗ, thanh toán hoặc gửi gì đó cho người khác. Phần đó cần bạn xác nhận.',
+            cue: 'yêu cầu có phần đăng lên mạng, chia sẻ, gửi tin, tự động thông báo hoặc dùng mã truy cập để kết nối với dịch vụ khác. Phần đó cần bạn xác nhận.',
+            sensitive: 'yêu cầu có nhắc đến thông tin cá nhân, mật khẩu hoặc dữ liệu nhạy cảm. Phần đó cần bạn xác nhận.',
+            outsideAction: 'yêu cầu có phần gửi tin nhắn, thông báo hoặc email cho người khác, hoặc xoá dữ liệu. Phần đó cần bạn xác nhận.',
+            critical: 'yêu cầu có nhắc đến việc chạy thật trên mạng, bảo mật hoặc điều nguy hiểm. Phần đó cần bạn xác nhận.',
+            elevated: 'yêu cầu có nhắc đến cơ sở dữ liệu hoặc kết nối với phần mềm khác. Phần đó cần bạn xác nhận.',
+            explicitLevel: 'trong yêu cầu có ghi một mức rủi ro cao. Bạn cần xác nhận trước khi làm.',
+            riskTerms: 'yêu cầu có từ ngữ cho thấy việc này cần cẩn thận hơn. Bạn cần xác nhận trước khi làm.',
+            floor: 'loại kết quả bạn chọn cần được xem kỹ hơn trước khi làm. Bạn cần xác nhận trước khi làm.',
+            notGeneral: 'đây không phải một yêu cầu nhỏ, đơn giản nên cần hỏi thêm cho đủ thông tin.',
+            notLowRisk: 'yêu cầu này cần được xem kỹ hơn một yêu cầu nhỏ, đơn giản. Bạn cần xác nhận trước khi làm.',
+        },
+    },
+    en: {
+        title: 'Before the first preview',
+        lead: 'The assistant will check with you before building anything, because',
+        causes: {
+            hazard: 'the description mentions a safety hazard. You need to confirm before it goes on.',
+            action: 'the request sounds like asking to order, book, pay or send something to someone. That part needs your confirmation.',
+            cue: 'the request includes posting online, sharing, sending messages, automatic notifications or using an access key. That part needs your confirmation.',
+            sensitive: 'the request mentions personal information, passwords or sensitive data. That part needs your confirmation.',
+            outsideAction: 'the request includes sending a message, notification or email to someone else, or deleting data. That part needs your confirmation.',
+            critical: 'the request mentions going live online, security or something dangerous. That part needs your confirmation.',
+            elevated: 'the request mentions a database or a connection to other software. That part needs your confirmation.',
+            explicitLevel: 'the request names a high risk level. You need to confirm before it is built.',
+            riskTerms: 'the request uses words that suggest it needs more care. You need to confirm before it is built.',
+            floor: 'the kind of result you chose needs a closer look before it is built. You need to confirm before it is built.',
+            notGeneral: 'this is not a small, simple request, so more details are needed first.',
+            notLowRisk: 'this request needs a closer look than a small, simple one. You need to confirm before it is built.',
+        },
+    },
+} as const;
+
+/** Plain-language note, in the user's language, for why no first preview is built; fixed wording, never user text. */
+export function homeNoPreviewNotice(language: HomeSpecLocale, cause: HomeNoPreviewCause): HomeNoPreviewNotice {
+    const copy = noPreviewNoticeCopy[language];
+    return { title: copy.title, text: `${copy.lead} ${copy.causes[cause]}` };
+}
+
 const collapse = (text: string) => text.replace(/\s+/g, ' ').trim();
 
 const requestLabels: ReadonlySet<string> = new Set(Object.values(homeSpecPreviewCopy).flatMap(copy => [copy.description, copy.clarification]));
@@ -71,6 +124,7 @@ export function buildHomeReadableSection(
     references: string | undefined,
     openQuestions: readonly string[],
     outsidePart = false,
+    noPreviewNotice?: HomeNoPreviewNotice,
 ): string {
     const t = homeSpecPreviewCopy[language];
     const d = downloadCopy[language];
@@ -84,6 +138,7 @@ export function buildHomeReadableSection(
         openQuestions.length ? t.checkOpen : t.nothingOpen,
         ...(openQuestions.length ? [openQuestions.map(question => `- ${question}`).join('\n')] : []),
         ...(outsidePart ? [`## ${d.outsideTitle}`, d.outsideText] : []),
+        ...(noPreviewNotice ? [`## ${noPreviewNotice.title}`, noPreviewNotice.text] : []),
         `## ${t.howTo}`,
         d.howToText,
         `---\n\n**${d.divider}**`,

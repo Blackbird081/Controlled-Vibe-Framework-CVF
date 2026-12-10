@@ -6,9 +6,14 @@ const genericTopicPrefix = new RegExp(`^${genericTopic}\\s*[:\\u2013\\u2014-]\\s
 const genericTopicSuffix = new RegExp(`\\s+(?:(?:ve|about) )?${genericTopic}$`);
 const vagueUnknown = /^(?:(?:chua biet|khong (?:biet|ro|chac)) (?:cu the )?(?:la gi|gi|the nao)|(?:(?:i|we) )?(?:do not|don't) know what (?:it|that|this) is)$/;
 
+// In the first-version exclusions answer, these wordings state what is left out ("chua lam", "de ban sau", "not now").
+const leftOut = /\b(?:(?:chua|khong) (?:lam|can|nhat thiet)|(?:ban|de|lam|tinh) sau|bo qua|not (?:now|needed|built|included|yet)|(?:leave|left) (?:it |this |that )?out|skip|later|out of scope|(?:will|would) not (?:build|do|include|need)|won't|(?:do not|don't) need|no need)\b/;
+// ...unless the sentence asks whether to leave it out ("co nen de sau ... khong", "whether", "if"): that stays a question.
+const asksWhether = /\b(?:whether|if)\b|\bco (?:nen|can|phai)\b.*\bkhong$/;
+
 const listMarker = /^(?:[-*\u2022\u2013]|\d+[.)])\s+/u;
 // In the files/samples/links answer, saying there is nothing yet is the answer, not an open question.
-const noneYet = /^(?:(?:toi|minh|em|chi|anh|chung toi|chung minh) )?(?:chua|khong) co (?:tep|file|mau|duong dan|link|tai lieu)|^(?:(?:i|we) (?:have|has) )?no (?:files?|samples?|links?|documents?)\b/;
+const noneYet = /^(?:(?:toi|minh|em|chi|anh|co|chung toi|chung minh) )?(?:chua|khong) co (?:gi\b|tep|file|mau|duong dan|link|tai lieu)|^(?:(?:i|we) (?:have|has) )?no (?:files?|samples?|links?|documents?)\b|^(?:(?:i|we) (?:have|has) )?nothing (?:to (?:attach|send)|yet)\b|^none\b/;
 
 function normalizeForMatching(text: string) {
     return text.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').replaceAll('\u0111', 'd')
@@ -31,12 +36,42 @@ export function normalizeHomeOpenQuestion(text: string): string {
     return normalizeForMatching(text).replaceAll("'", '').replace(/\p{P}+/gu, ' ').replace(/\s+/g, ' ').trim();
 }
 
-export function dedupeHomeOpenQuestions(questions: string[]): string[] {
-    const seen = new Set<string>();
+const MIN_WORDS_AFTER_LABEL = 4;
+// A "label:" lead-in is short text without digits before the first colon, so a time such as "7:30" is never one.
+const labelLeadIn = /^[^:\d]{1,60}:/u;
+// Joining words that a restatement may add or drop; every other word of the shorter sentence must be in the longer.
+const fillerWords: ReadonlySet<string> = new Set(['thi', 'la', 'nen', 'va', 'ma', 'then', 'so', 'and', 'the', 'a', 'an']);
+// Short items such as "App name: you do not know yet" differ by one word and must stay separate; only sentences collapse.
+const MIN_WORDS_FOR_NEAR_DUPLICATE = 10;
+
+/** Word set of a question for near-duplicate matching: no "label:" lead-in, accents, case or punctuation. */
+function questionWords(question: string): Set<string> {
+    const text = question.normalize('NFC');
+    const label = text.match(labelLeadIn)?.[0];
+    const rest = label ? text.slice(label.length) : text;
+    const body = label && normalizeHomeOpenQuestion(rest).split(' ').filter(Boolean).length >= MIN_WORDS_AFTER_LABEL ? rest : text;
+    return new Set(normalizeHomeOpenQuestion(body).split(' ').filter(Boolean));
+}
+
+function isNearDuplicate(a: ReadonlySet<string>, b: ReadonlySet<string>): boolean {
+    const [shorter, longer] = a.size <= b.size ? [a, b] : [b, a];
+    if (shorter.size < MIN_WORDS_FOR_NEAR_DUPLICATE) return false;
+    // One changed content word ("parents" vs "teachers", "monthly" vs "yearly") makes it a different question.
+    for (const word of shorter) if (!longer.has(word) && !fillerWords.has(word)) return false;
+    return true;
+}
+
+/**
+ * Drops repeats, keeping the first: identical after normalization. With `nearDuplicates`, also a long sentence whose
+ * words, apart from joining words, all appear in another (the export lists one request restated in several fields once).
+ */
+export function dedupeHomeOpenQuestions(questions: string[], { nearDuplicates = false }: { nearDuplicates?: boolean } = {}): string[] {
+    const kept: Array<{ key: string; words: Set<string> }> = [];
     return questions.filter((question) => {
         const key = normalizeHomeOpenQuestion(question);
-        if (seen.has(key)) return false;
-        seen.add(key);
+        const words = questionWords(question);
+        if (kept.some(entry => entry.key === key || (nearDuplicates && isNearDuplicate(entry.words, words)))) return false;
+        kept.push({ key, words });
         return true;
     });
 }
@@ -66,6 +101,8 @@ export function collectHomeOpenQuestions(
                     bucket.add(`${label.replace(/[?:]$/u, '')}: ${unknownAnswerLabel}`);
                 }
             } else if (body !== 'khong co'
+                // A sentence that says what the first version leaves out is a statement, not a question.
+                && !(fieldId === 'outOfScope' && leftOut.test(body) && !asksWhether.test(body))
                 && !(fieldId === 'homeInputReferences' && noneYet.test(match) && !unknown.test(match.replace(noneYet, '')))
                 && unknown.test(body.replace(routineNegative, ''))) {
                 specific.add(sentence);

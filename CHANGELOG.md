@@ -38,6 +38,17 @@
 
 ### Fixed
 
+- CVF Web Home: when the first local preview is withheld, the agent rule now names
+  the specific cause (sending a message, notification or email or deleting data;
+  production or security; a database or API; an explicit risk level), and the
+  owner gets a short plain note in Vietnamese or English on why the assistant
+  checks first. Open questions restated in several answers are listed once, an
+  exclusions answer that only states what is left out is not a question, and
+  "nothing to attach" is an answer. Provided lists labels only; the feature
+  field is labelled "Core Features". Risk levels and preview grants are
+  unchanged. The project AGENTS template asks agents to test every control they
+  ask the owner to try and to name files created outside the project.
+
 - CVF Web Home: when a specification withholds the first local preview, it now
   tells the receiving agent why in plain fixed wording (outside effect, outside
   action, hazard, sensitive data, risk terms or template floor) and asks it to

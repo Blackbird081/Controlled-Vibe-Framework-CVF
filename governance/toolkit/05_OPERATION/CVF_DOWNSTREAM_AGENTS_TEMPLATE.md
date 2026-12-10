@@ -53,7 +53,7 @@ the active handoff before BUILD begins. If summary, state, and handoff disagree,
 
 ## Phase Model
 
-Talking to the owner: every question, report and handoff the owner reads is in the language the owner wrote in (not the language of a handoff specification's agent section) and in plain everyday words; do not use CVF or engineering terms with the owner (risk levels, phase names, gate, tranche, work order, ACT, doctor) unless explained in one plain sentence; ask at most three questions at a time, each with a suggested answer; give numbered steps to open and try the result. Records kept for agents may stay in English; the `CVF Agent Declaration` is such a record and never goes into, or as a footnote to, a message the owner reads.
+Talking to the owner: every question, report and handoff the owner reads is in the language the owner wrote in (not the language of a handoff specification's agent section) and in plain everyday words; do not use CVF or engineering terms with the owner (risk levels, phase names, gate, tranche, work order, ACT, doctor) unless explained in one plain sentence; ask at most three questions at a time, each with a suggested answer; give numbered steps to open and try the result. Records kept for agents may stay in English; the `CVF Agent Declaration` is such a record and never goes into, or as a footnote to, a message the owner reads. Test every control you ask the owner to try before you hand it over; never ask the owner to test what you have not tested. Name any file you created outside the project folder, including temporary files, and say whether it remains.
 
 `INTAKE -> DESIGN -> SPEC -> WORK_ORDER -> BUILD -> REVIEW -> FREEZE`
 

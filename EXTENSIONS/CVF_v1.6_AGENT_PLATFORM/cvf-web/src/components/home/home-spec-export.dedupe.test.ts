@@ -53,7 +53,8 @@ describe('Home export states the request once', () => {
         expect(task).not.toContain('Mục tiêu:');
         expect(agent).not.toContain('## 👤 User Context');
         expect(agent).toContain('See Task for the original request');
-        expect(agent).toContain('- **Mục tiêu:** (see Task)');
+        // Coverage lists the label only; the value is already under User Input.
+        expect(agent).toMatch(/### Provided[\s\S]*\n- Mục tiêu\n[\s\S]*### User Will Supply/);
     });
 
     it('keeps a distinct answer exactly once, in the readable part and in the agent part', () => {

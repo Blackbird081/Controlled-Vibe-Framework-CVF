@@ -471,10 +471,11 @@ export function generateSpec(
         userContextRepeatsTask
             ? 'See Task for the original request and User Input for the full set of supplied answers.'
             : 'See Task and User Context for the original request and User Input for the full set of supplied answers.',
+        // The values are already under User Input, so only the labels of what was provided are listed here.
         ...requiredFields.filter(field => !isHomeCommonQuestion(field.id) && !missingRequired.includes(field))
-            .map(field => `- **${resolveFieldLabel(field, field.id)}:** ${repeatsRequest(values[field.id]) ? '(see Task)' : values[field.id]}`),
+            .map(field => `- ${resolveFieldLabel(field, field.id)}`),
         ...commonQuestions.filter(field => field.id !== 'homeInputReferences' && values[field.id]?.trim())
-            .map(field => `- **${field.exportLabel}:** ${values[field.id]}`),
+            .map(field => `- ${field.exportLabel}`),
         '### User Will Supply',
         values.homeInputReferences?.trim() ? values.homeInputReferences : homeNoInputsRecorded,
         '### Open Questions',

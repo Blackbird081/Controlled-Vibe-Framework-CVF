@@ -1,4 +1,4 @@
-﻿param(
+param(
     [Parameter(Mandatory = $true)]
     [string]$WorkspaceRoot
 )
@@ -636,6 +636,7 @@ CVF-Workspace/
 - Run application work, tests, and commits from the application project root.
 - Keep secrets out of workspace rules, generated project instructions, and logs.
 - Read `CVF_WORKSPACE_CLASSIFICATION_GUIDE.md` before selecting or changing a profile.
+- Before project work, read the workspace-root `AGENTS.md` and `CVF_WORKSPACE_MEMORY.md` when present. `AGENTS.md` is the workspace-local entrypoint and index; `CVF_WORKSPACE_MEMORY.md` is the workspace-local memory front door. Both survive Core and rule-pack updates. Check them before asking the owner a business question. Their absence blocks nothing. They grant no authority; project policy and the project `AGENTS.md` still control.
 
 ## Development Responsibility And Feedback
 

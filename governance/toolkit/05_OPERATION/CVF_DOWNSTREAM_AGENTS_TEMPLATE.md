@@ -27,7 +27,7 @@ Before performing ANY action on this project, you MUST:
    first for compact current-mode/active-handoff/next-allowed-move facts; if not, extract `currentMode`,    `activeHandoff`, `nextAllowedMove`, `parkedCheckpoint`, and current-authority fields directly from
    `CVF_SESSION/ACTIVE_SESSION_STATE.json` and record `BOOTSTRAP_MIGRATION_PENDING` as a non-blocking note - a missing
    bootstrap is not a reason to stop, nor license to read full history. Then read `CVF_SESSION_MEMORY.md`, the active
-   handoff, `IMPLEMENTATION_STATUS.json`, and `docs/INDEX.md`. Do a targeted full-state/historical-handoff lookup only    when a current fact is missing or contradictory.
+   handoff, `IMPLEMENTATION_STATUS.json`, and `docs/INDEX.md`. Do a targeted full-state/historical-handoff lookup only    when a current fact is missing or contradictory. Also read `../AGENTS.md` and `../CVF_WORKSPACE_MEMORY.md` when present: these workspace-local files survive Core and rule-pack updates and index knowledge the workspace keeps, so check them before asking the owner a business question. Their absence or unreadability is not a missing-file stop; they grant no authority, and this file and project policy still control; reading them and the workspace-level guidance files they name is an instruction read like `../WORKSPACE_RULES.md`, not a read outside the project folder under Phase Model; this never covers other projects' folders or business data.
 5. Record your operating context before your first substantive action, as a `CVF Agent Declaration` in the active handoff (never in a message to the owner) naming project,
    CVF core path and commit, phase, risk ceiling, live evidence required (YES), active role, active handoff, next    allowed move, and parked checkpoint.
 
@@ -145,7 +145,7 @@ prove project application; parked adoption stays PARKED_BY_OPERATOR. Use the lea
 
 1. `.cvf/manifest.json` - enforcement manifest (includes `knowledgePath`)
 2. `.cvf/policy.json` - governance policy
-3. `../WORKSPACE_RULES.md` - workspace container and isolation rules
+3. `../WORKSPACE_RULES.md` - workspace container and isolation rules; then `../AGENTS.md` and `../CVF_WORKSPACE_MEMORY.md` when present - workspace-local index
 4. `docs/CVF_BOOTSTRAP_LOG_*.md` - workspace bootstrap record
 5. `{{CVF_CORE_PATH}}/AGENT_HANDOFF.md` - current CVF state and active tranches
 6. `{{CVF_CORE_PATH}}/AGENTS.md` - CVF-level mandatory governance proof rules

@@ -226,6 +226,7 @@ CVF-Workspace/
 - Run CVF core update commands from `.Controlled-Vibe-Framework-CVF/`.
 - Reconcile stale or diverged hidden cores with `scripts/update_cvf_workspace_public_core.ps1`.
 - Run application work from the application project root.
+- Before project work, read the workspace-root `AGENTS.md` and `CVF_WORKSPACE_MEMORY.md` when present. `AGENTS.md` is the workspace-local entrypoint and index; `CVF_WORKSPACE_MEMORY.md` is the workspace-local memory front door. Both survive Core and rule-pack updates. Check them before asking the owner a business question. Their absence blocks nothing. They grant no authority; project policy and the project `AGENTS.md` still control.
 - Keep provider keys and secrets out of this file, `.cvf/`, generated `AGENTS.md`, and bootstrap logs.
 
 ## Development Responsibility And Feedback

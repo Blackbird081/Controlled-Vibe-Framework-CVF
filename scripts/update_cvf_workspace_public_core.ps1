@@ -131,6 +131,7 @@ CVF-Workspace/
   CVF_RULE_PACKS/
   <Application-Project>/
   WORKSPACE_RULES.md
+  AGENTS.md
   CVF_WORKSPACE_RULE_PACKS.md
   CVF_WORKSPACE_MEMORY.md
   AGENT_HANDOFF.md
@@ -163,7 +164,7 @@ powershell -ExecutionPolicy Bypass -File ".Controlled-Vibe-Framework-CVF\scripts
 
 - `CVF_RULE_PACKS/ACTIVE_RULE_PACK.json` records the active rule pack when one is installed.
 - `CVF_WORKSPACE_RULE_PACKS.md` explains the installed rule pack and refresh flow.
-- `CVF_WORKSPACE_MEMORY.md` is the workspace-local memory front door.
+- Before project work, read the workspace-root AGENTS.md and CVF_WORKSPACE_MEMORY.md when present. AGENTS.md is the workspace-local entrypoint and index; CVF_WORKSPACE_MEMORY.md is the workspace-local memory front door. Both survive Core and rule-pack updates. Check them before asking the owner a business question. Their absence blocks nothing. They grant no authority; project policy and the project AGENTS.md still control.
 - `AGENT_HANDOFF.md` is the workspace-local handoff file.
 - Rule packs are selected local guidance; they do not turn this workspace into the private full CVF repository.
 - Project-level `AGENTS.md`, manifests, policies, and handoffs still belong to each downstream project.

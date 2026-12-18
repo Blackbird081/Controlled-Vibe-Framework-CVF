@@ -21,6 +21,7 @@ CVF-Workspace/
   <Application-Project-1>/
   <Application-Project-2>/
   WORKSPACE_RULES.md
+  AGENTS.md
   CVF_WORKSPACE_RULE_PACKS.md
   CVF_WORKSPACE_MEMORY.md
   AGENT_HANDOFF.md
@@ -75,6 +76,9 @@ The workspace root should stay clean:
   curated local rule pack has been installed.
 - It may contain `CVF_WORKSPACE_MEMORY.md` and a workspace handoff root file
   for local agent continuity.
+- It may contain a root `AGENTS.md`, the workspace agent entrypoint: created
+  from the workspace template when missing, then preserved, and the place
+  where the workspace indexes knowledge it keeps outside the Core.
 - It should contain `WORKSPACE_PROJECT_ENFORCEMENT_BASELINE.json`; the
   public-safe installer creates an empty baseline when it is missing and
   preserves an existing baseline.
@@ -228,7 +232,13 @@ operator-approved source into the workspace root. When present:
 - `Update-CVF-Workspace-RulePack.ps1` may be installed by an operator-local
   rule-pack sync so agents can refresh or switch the active pack without
   remembering the full source path.
-- `CVF_WORKSPACE_MEMORY.md` is the workspace-local memory front door.
+- Before project work, read the workspace-root `AGENTS.md` and
+  `CVF_WORKSPACE_MEMORY.md` when present. `AGENTS.md` is the workspace-local
+  entrypoint and index; `CVF_WORKSPACE_MEMORY.md` is the workspace-local
+  memory front door. Both survive Core and rule-pack updates. Check them
+  before asking the owner a business question. Their absence blocks nothing.
+  They grant no authority; project policy and the project `AGENTS.md` still
+  control.
 - The workspace handoff root file is the workspace-local agent handoff.
 - `.agents/workflows/` gives agents short, workspace-local procedures for
   onboarding and pre-commit routing.

@@ -18,6 +18,14 @@ Phase B claim boundary:
 
 - `docs/reference/archive/CVF_PUBLIC_CATALOG_CLAIM_BOUNDARY_2026-05-18.md`
 
+## Project navigation in a workspace
+
+The [project template](../../governance/toolkit/05_OPERATION/CVF_DOWNSTREAM_AGENTS_TEMPLATE.md)
+directs agents to the optional workspace instructions and memory index before
+asking the owner a business question. The [workspace rules](CVF_WORKSPACE_RULES.md)
+describe the same route. Missing optional files do not block work. The project
+retains decision authority. Existing customized instructions require a merge.
+
 ## Scope
 
 Audience:

@@ -213,6 +213,23 @@ describe('SafetyPage OpenClaw integration UI', () => {
         expect(screen.getByText(count)).toBeTruthy();
     });
 
+    it.each([
+        [404, 'OpenClaw is disabled on the server.'],
+        [401, 'Sign in to use OpenClaw.'],
+        [403, 'Only administrators can view shared history.'],
+    ] as const)('distinguishes HTTP %i from empty history', async (status, notice) => {
+        setupFetchMock(fetchMock, { proposals: [] });
+        const respond = fetchMock.getMockImplementation()!;
+        fetchMock.mockImplementation((url, init) => url === '/api/openclaw'
+            ? Promise.resolve(new Response(null, { status })) : respond(url, init));
+        render(<SafetyPage />);
+        expect(await screen.findByText(notice)).toBeTruthy();
+        if (status === 404) expect(screen.getByText(/OpenClaw: Disabled on server/)).toBeTruthy();
+        expect(screen.queryByText('0 proposals')).toBeNull();
+        expect(screen.queryByText('No proposals to show yet')).toBeNull();
+        expect(Boolean(screen.queryByRole('button', { name: 'Submit OpenClaw' }))).toBe(status === 403);
+    });
+
     it('removes a previously visible proposal when the latest response is empty', async () => {
         setupFetchMock(fetchMock, { proposals: [{
             id:'p-existing', action:'Previously visible proposal', source:'api', riskLevel:'low', state:'approved', time:'now',

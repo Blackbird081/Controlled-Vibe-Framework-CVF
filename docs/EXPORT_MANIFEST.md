@@ -38,16 +38,16 @@ production readiness or a successful QBS benchmark claim.
 
 ## Public Change Evidence
 
-Change summary: Projects can follow optional workspace guidance before asking a business question. Project authority is unchanged. The Web lockfile updates Vite to 8.3.7, its required build dependencies and semver, retaining the Vitest release and audit threshold.
+Change summary: The OpenClaw API is disabled by default. When enabled, submitting a request requires a verified session. Only administrators can read or reset shared history. Reading history no longer resets it.
 
-Changed owners: Workspace rules, downstream instructions, workspace creation, update and root wrapper scripts, technical product catalog and the Web dependency lock.
+Changed owners: Web OpenClaw route, client configuration, Safety page and their focused tests.
 
-Structural review: PUBLIC_PROJECTION_STRUCTURE_REVIEWED. No new files or routes. No private workspace data.
+Structural review: PUBLIC_PROJECTION_STRUCTURE_REVIEWED; One new route test covers the existing API. No new route or deployment setting.
 
-Validation: The five routing files match the encoding-corrected sources after public name mapping. The Web lock matches the private source commit. Clean install, dependency audit and non-live Web tests were checked locally.
+Validation: Five Web files match the source commit. Offline checks covered access controls, reset behavior and Safety page states. No live provider behavior was tested.
 
 ```public-change-evidence-json
-{"schemaVersion":"cvf.publicChangeEvidence.v1","publicBase":"0daaeb87f48f6599177a0a0b7b35ae61cf378623","sourceCommit":"4276932b015ffb46b472f05d7379582a9240a4f7","changedPaths":["EXTENSIONS/CVF_v1.6_AGENT_PLATFORM/cvf-web/package-lock.json","docs/reference/CVF_TECHNICAL_PRODUCT_CATALOG_2026-05-18.md","docs/reference/CVF_WORKSPACE_RULES.md","governance/toolkit/05_OPERATION/CVF_DOWNSTREAM_AGENTS_TEMPLATE.md","scripts/install_cvf_workspace_root_wrappers.ps1","scripts/new-cvf-workspace.ps1","scripts/update_cvf_workspace_public_core.ps1"],"claimBoundary":"PUBLIC_CHANGE_TRACEABILITY_NOT_PRIVATE_CLOSURE"}
+{"schemaVersion":"cvf.publicChangeEvidence.v1","publicBase":"fefd3fae5ccb580fa86df0a98ab667c8663ade0d","sourceCommit":"3e137366af1175885a48ea68f06404a43eec504e","changedPaths":["EXTENSIONS/CVF_v1.6_AGENT_PLATFORM/cvf-web/src/app/(dashboard)/safety/page.test.tsx","EXTENSIONS/CVF_v1.6_AGENT_PLATFORM/cvf-web/src/app/(dashboard)/safety/page.tsx","EXTENSIONS/CVF_v1.6_AGENT_PLATFORM/cvf-web/src/app/api/openclaw/route.test.ts","EXTENSIONS/CVF_v1.6_AGENT_PLATFORM/cvf-web/src/app/api/openclaw/route.ts","EXTENSIONS/CVF_v1.6_AGENT_PLATFORM/cvf-web/src/lib/openclaw-config.ts"],"claimBoundary":"PUBLIC_CHANGE_TRACEABILITY_NOT_PRIVATE_CLOSURE"}
 ```
 
 ## Historical Export Binding

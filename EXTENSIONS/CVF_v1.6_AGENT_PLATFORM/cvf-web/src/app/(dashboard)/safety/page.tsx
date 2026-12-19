@@ -17,7 +17,7 @@ import {
 import {
     OPENCLAW_MODE_INFO,
     submitToOpenClaw,
-    fetchProposals,
+    fetchProposalHistory,
     type OpenClawMode,
     type OpenClawProposal,
 } from '@/lib/openclaw-config';
@@ -395,13 +395,17 @@ function OpenClawTestSection({ language, onSubmit, lastResult }: {
 }) {
     const [input, setInput] = useState('');
     const [loading, setLoading] = useState(false);
+    const [failed, setFailed] = useState(false);
 
     const handleSubmit = async () => {
         if (!input.trim() || loading) return;
         setLoading(true);
+        setFailed(false);
         try {
             await onSubmit(input.trim());
             setInput('');
+        } catch {
+            setFailed(true);
         } finally {
             setLoading(false);
         }
@@ -443,7 +447,10 @@ function OpenClawTestSection({ language, onSubmit, lastResult }: {
                     </button>
                 </div>
 
-                {lastResult && (
+                {failed && <p role="alert" className="mt-3 text-sm">
+                    {language === 'vi' ? 'Không gửi được yêu cầu. Kiểm tra phiên đăng nhập và trạng thái OpenClaw trên máy chủ.' : 'Request failed. Check your session and whether OpenClaw is enabled on the server.'}
+                </p>}
+                {!failed && lastResult && (
                     <div className="p-4 rounded-lg bg-gray-50 dark:bg-[#0d0f1a] space-y-3">
                         <div className="flex items-center gap-2">
                             <span className="text-lg">
@@ -1231,6 +1238,7 @@ export default function SafetyPage() {
 
     // Live proposals
     const [proposals, setProposals] = useState<OpenClawProposal[]>([]);
+    const [historyError, setHistoryError] = useState<number>();
     const proposalRequest = useRef(0);
     const [lastResult, setLastResult] = useState<Record<string, unknown> | null>(null);
 
@@ -1244,8 +1252,10 @@ export default function SafetyPage() {
 
     const loadProposals = useCallback(async () => {
         const request = ++proposalRequest.current;
-        const latest = await fetchProposals();
-        if (request === proposalRequest.current) setProposals(latest);
+        const latest = await fetchProposalHistory();
+        if (request !== proposalRequest.current) return;
+        setProposals(latest.proposals);
+        setHistoryError(latest.errorStatus);
     }, []);
 
     useEffect(() => {
@@ -1313,15 +1323,17 @@ export default function SafetyPage() {
                         </div>
                     </div>
                     <div className="flex items-center gap-2">
-                        <span className={`px-3 py-1 rounded-full text-xs font-semibold ${openClawEnabled
+                        <span className={`px-3 py-1 rounded-full text-xs font-semibold ${openClawEnabled && historyError !== 404
                             ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300'
                             : 'bg-gray-100 text-gray-500 dark:bg-gray-700 dark:text-gray-400'
                             }`}>
-                            🐾 OpenClaw: {openClawEnabled ? (lang === 'vi' ? 'BẬT' : 'ON') : (lang === 'vi' ? 'TẮT' : 'OFF')}
+                            🐾 OpenClaw: {openClawEnabled && historyError === 404
+                                ? (lang === 'vi' ? 'Máy chủ đã tắt' : 'Disabled on server')
+                                : openClawEnabled ? (lang === 'vi' ? 'BẬT' : 'ON') : (lang === 'vi' ? 'TẮT' : 'OFF')}
                         </span>
-                        <span className="px-3 py-1 rounded-full text-xs font-semibold bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300">
+                        {historyError === undefined && <span className="px-3 py-1 rounded-full text-xs font-semibold bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300">
                             {proposalStats.total} {lang === 'vi' ? 'đề xuất' : 'proposals'}
-                        </span>
+                        </span>}
                     </div>
                 </div>
             </div>
@@ -1338,7 +1350,7 @@ export default function SafetyPage() {
             />
 
             {/* OpenClaw Test Section */}
-            {openClawEnabled && (
+            {openClawEnabled && historyError !== 404 && historyError !== 401 && (
                 <OpenClawTestSection
                     language={lang}
                     onSubmit={handleTestSubmit}
@@ -1347,7 +1359,13 @@ export default function SafetyPage() {
             )}
 
             {/* Proposals Table */}
-            <ProposalsTable proposals={proposals} language={lang} />
+            {historyError === undefined ? <ProposalsTable proposals={proposals} language={lang} /> :
+                <p role="status" className="text-sm text-gray-600 dark:text-gray-300">
+                    {historyError === 404 ? (lang === 'vi' ? 'Máy chủ chưa bật OpenClaw.' : 'OpenClaw is disabled on the server.')
+                        : historyError === 401 ? (lang === 'vi' ? 'Đăng nhập để dùng OpenClaw.' : 'Sign in to use OpenClaw.')
+                        : historyError === 403 ? (lang === 'vi' ? 'Chỉ quản trị viên có thể xem lịch sử chung.' : 'Only administrators can view shared history.')
+                        : (lang === 'vi' ? 'Không tải được lịch sử đề xuất.' : 'Could not load proposal history.')}
+                </p>}
 
             {/* Kernel Telemetry Section */}
             <KernelHealthDashboard stats={kernelTelemetry?.stats ?? null} lang={lang} />

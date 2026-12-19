@@ -153,13 +153,17 @@ export async function submitToOpenClaw(
     return res.json();
 }
 
-export async function fetchProposals(): Promise<OpenClawProposal[]> {
+export async function fetchProposalHistory(): Promise<{ proposals: OpenClawProposal[]; errorStatus?: number }> {
     try {
         const res = await fetch('/api/openclaw');
-        if (!res.ok) return [];
+        if (!res.ok) return { proposals: [], errorStatus: res.status || 0 };
         const data = await res.json();
-        return data.proposals || [];
+        return { proposals: data.proposals || [] };
     } catch {
-        return [];
+        return { proposals: [], errorStatus: 0 };
     }
+}
+
+export async function fetchProposals(): Promise<OpenClawProposal[]> {
+    return (await fetchProposalHistory()).proposals;
 }

@@ -3,6 +3,8 @@
 > **Developed by Tien - Tan Thuan Port@2026**
 >
 > **Controlled vibe coding. Safe and governable, with speed and cost in mind.**
+>
+> **You know the work. The agent knows the craft. The decisions stay yours.** See [CVF positioning](docs/reference/CVF_POSITIONING.md).
 
 English | [Vietnamese guide (Tieng Viet)](docs/GET_STARTED.md)
 

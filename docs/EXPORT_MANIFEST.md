@@ -38,16 +38,16 @@ production readiness or a successful QBS benchmark claim.
 
 ## Public Change Evidence
 
-Change summary: The OpenClaw API is disabled by default. When enabled, submitting a request requires a verified session. Only administrators can read or reset shared history. Reading history no longer resets it.
+Change summary: The positioning page is replaced. It states who decides what, defines professional grade as four checkable questions and records the lesson that guides building CVF and software built with CVF. The README shows the one-line positioning under the tagline.
 
-Changed owners: Web OpenClaw route, client configuration, Safety page and their focused tests.
+Changed owners: docs/reference/CVF_POSITIONING.md and the README header.
 
-Structural review: PUBLIC_PROJECTION_STRUCTURE_REVIEWED; One new route test covers the existing API. No new route or deployment setting.
+Structural review: PUBLIC_PROJECTION_STRUCTURE_REVIEWED; Documentation only. No rule, gate, registry, route or version change.
 
-Validation: Five Web files match the source commit. Offline checks covered access controls, reset behavior and Safety page states. No live provider behavior was tested.
+Validation: The positioning page matches the source commit byte for byte. The README line matches the source README line. The public doc drift phrase check passes. No runtime or provider behavior is claimed.
 
 ```public-change-evidence-json
-{"schemaVersion":"cvf.publicChangeEvidence.v1","publicBase":"fefd3fae5ccb580fa86df0a98ab667c8663ade0d","sourceCommit":"3e137366af1175885a48ea68f06404a43eec504e","changedPaths":["EXTENSIONS/CVF_v1.6_AGENT_PLATFORM/cvf-web/src/app/(dashboard)/safety/page.test.tsx","EXTENSIONS/CVF_v1.6_AGENT_PLATFORM/cvf-web/src/app/(dashboard)/safety/page.tsx","EXTENSIONS/CVF_v1.6_AGENT_PLATFORM/cvf-web/src/app/api/openclaw/route.test.ts","EXTENSIONS/CVF_v1.6_AGENT_PLATFORM/cvf-web/src/app/api/openclaw/route.ts","EXTENSIONS/CVF_v1.6_AGENT_PLATFORM/cvf-web/src/lib/openclaw-config.ts"],"claimBoundary":"PUBLIC_CHANGE_TRACEABILITY_NOT_PRIVATE_CLOSURE"}
+{"schemaVersion":"cvf.publicChangeEvidence.v1","publicBase":"ddccdcf76c1614c95a0df2130f20e748c651c70b","sourceCommit":"9cc4a7d05ced2b83718a8aedfb4e1ad7634408cd","changedPaths":["README.md","docs/reference/CVF_POSITIONING.md"],"claimBoundary":"PUBLIC_CHANGE_TRACEABILITY_NOT_PRIVATE_CLOSURE"}
 ```
 
 ## Historical Export Binding

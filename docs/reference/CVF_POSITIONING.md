@@ -1,180 +1,54 @@
-# CVF Positioning — Identity & Definition
+# CVF Positioning: what CVF is for and how it grows
 
 Memory class: POINTER_RECORD
 
-> **Created:** Feb 08, 2026 | **Updated:** Feb 25, 2026  
-> **Purpose:** Answer the question "What is CVF?" clearly, avoiding confusion
+> Updated: 2026-12-21. Replaces the February 2026 positioning page. Git keeps the history.
 
----
+**You know the work. The agent knows the craft. The decisions stay yours.**
 
-## 1. What is CVF?
+CVF lets a person who does not code build professional-grade software they can rely on, with AI agents. You set the goal, scope, permissions, budget and stop conditions. You decide business trade-offs and accept the result. Agents choose technical methods within those limits, challenge assumptions with evidence, and raise risks you have not thought of. One lead agent owns delivery and verification. It may split the work, and it respects independent review.
 
-**CVF (Controlled Vibe Framework)** is a **governance-first control plane** for AI-assisted development.
+CVF stays a governance framework. Serving people who do not code is how it is applied, not a new identity.
 
-```
-CVF = Rules + Process + Tools
-      to control quality when working with AI
-```
+Tagline: *Controlled vibe coding. Safe and governable, with speed and cost in mind.*
 
-### Precise Definition
+## Professional-grade: four questions the result must answer
 
-| Aspect | CVF IS | CVF IS NOT |
-|--------|--------|------------|
-| Type | Governance-first control plane | AI model / AI tool |
-| Scope | Process + standards | Code library / SDK |
-| Target | Human-supervised AI execution | Pure AI automation |
-| Output | Runtime controls, workflow discipline, evidence chain | App / Software product |
-| Dependency | Agent-agnostic | Tied to specific AI |
+1. Can a person finish the agreed job and verify the result against what they asked for?
+2. After a break, can they see what is done, what is pending and what needs their decision, without rebuilding the work from memory?
+3. After an interruption or a failed step, can they recover without losing confirmed work or repeating an external action?
+4. Can they tell what was tested, what remains uncertain and how that affects their next decision?
 
----
+The development team checks questions 1 to 3 itself, with synthetic data, on one normal case and one interrupted case. Example: stop after 11 of 15 orders are confirmed, reopen in a new session, and check which 11 are confirmed, which 4 remain, that the pending choice is still shown and that nothing is sent twice. A correct total can hide a wrong order. Question 4 is about the honesty of the handover. Technical checking is never handed to the user.
 
-## 2. Architecture Layers
+## Three layers
 
-CVF has 5 distinct layers (not a monolith):
+| Layer | Holds | Rule |
+|---|---|---|
+| Hard core | A short, closed list of actions an agent must never take, and the checks that protect it. The single list is being set in `CVF_WORKSPACE_RULES.md`; until then the existing binding rules apply | Applied without grading |
+| Capability | Skills with substance, tools, shared domain knowledge, pinned outside sources | Kept at the nearest owner, judged by use in a real job |
+| Procedure | Phases, records, receipts, form checks | Scaled to risk, kept only while it earns its place |
 
-```
-┌─────────────────────────────────────────────────────────┐
-│  🛡️ SAFETY UI (Layer 5)    — Non-Coder Safety Dashboard │
-│     v1.7.2                  — Read-only risk view         │
-│     Risk: 🟢Safe 🟡Attention 🟠Review 🔴Dangerous       │
-├─────────────────────────────────────────────────────────┤
-│  🌐 PLATFORM (Layer 4)     — Web UI, Agent Chat          │
-│     v1.6 Agent Platform    — Production runtime           │
-│  🔐 v1.6.1                 — Enterprise Governance Engine │
-├─────────────────────────────────────────────────────────┤
-│  ⚙️ SAFETY RUNTIME (Layer 3) — Policy Enforcement        │
-│     v1.7 Intelligence      — Reasoning gate, Entropy      │
-│     v1.7.1 Runtime         — Auth, Audit, DI              │
-├─────────────────────────────────────────────────────────┤
-│  🛠️ TOOLS (Layer 2)         — Scoring, UAT, Validation   │
-│     v1.3, governance/      — Python scripts, CI/CD       │
-├─────────────────────────────────────────────────────────┤
-│  📖 CORE (Layer 1) ← This IS CVF                        │
-│     v1.0, v1.1, v1.2       — Rules + End-user Forms     │
-│     → Always needed. Start here.                          │
-└─────────────────────────────────────────────────────────┘
-```
+The layers describe how to sort work. They do not replace the current architecture.
 
-### Layer 1: Core (Required)
+## The lesson
 
-- **Principles:** Outcome > Code, Spec-first, Risk-aware
-- **Canonical loop:** INTAKE -> DESIGN -> SPEC -> WORK ORDER -> BUILD -> REVIEW -> FREEZE
-- **Current runtime projection:** some surfaces use INTAKE -> DESIGN -> BUILD -> REVIEW -> FREEZE; SPEC and WORK ORDER remain governance boundaries unless an accepted adoption artifact makes them runtime states
-- **Risk Model:** R0 (Auto) → R1 (Audit) → R2 (Review) → R3 (Manual)
-- **Skill Library:** [end-user forms](../../governance/skill-library/registry/user-skills/INDEX.md) and a separate [agent package catalog](../../docs/reference/agent_system_skills/generated/skill-index.json)
+It applies to building CVF and to building software with CVF.
 
-### Layer 2: Tools (Optional)
+1. **Value is what the person receives,** not the number of rules, packages or passing checks. A real run shows what worked under the conditions tested. Reuse evidence while its assumptions hold, and recheck what changed.
+2. **One lead agent owns the whole job** from start to handover. Finishing pieces is not finishing the product.
+3. **The hard list is short and closed.** Agents apply it and do not reason about which class a rule belongs to.
+4. **The product belongs to the person.** Show early when there is a business choice worth weighing; correcting a sketch costs less than correcting a finished build. What a domain expert knows about their own users is design evidence. Personal preferences stay in the project.
+5. **Procedure must earn its place.** Propose retiring a procedure when its risk is gone or covered more simply. Follow it until its owner changes it. Stronger models or fewer lines alone do not prove the risk is gone.
+6. **Give each decision one authoritative home.** Keep essential instructions visible where people act, and check that every entry point leads to the same action. When two instructions conflict, look up the authoritative source and pause only the affected action.
+7. **Learning ends as something an agent can use:** a decision or tool with a visible failure case. Separate defects, new requirements, domain constraints and preferences. Turn recurring defects into regression checks at the nearest responsible owner. Share only the reusable part, without one project's data.
+8. **From any source take the working part,** not only the pattern. Every skill, from outside or from our own projects, passes the same screening at the level that receives it, including licence, pinned version and safe execution.
+9. **Roles follow granted authority and environment,** not model names. An agent in the same workspace can be an independent reviewer. A remote research agent advises. The person gives direction, spending and external-effect decisions, not process.
+10. **Treat suggestions as input. Act on clear decisions without asking again.** If a decision is missing, pause only the affected action and continue independent work. Plans stay short.
+11. **CVF Core changes in CVF.** A project is a use case that tells CVF whether a change helped. It is not a step of CVF's plan.
 
-- `report_spec_metrics.py` — Spec quality scoring
-- `score_uat.py` — UAT scoring
-- `check_version_sync.py` — Version drift checking
-- `inject_spec_scores.py` — Inject scores into governance
-- `validate_registry.py` — CI/CD validation
+## Where this is applied
 
-### Layer 3: Safety Runtime (Optional)
+For CVF Core and for every application built with it, ask the same question before starting and before handover: **What can the person now finish safely, and what evidence shows it?**
 
-- **v1.7 Intelligence** — Reasoning gate, entropy guard, prompt sanitizer
-- **v1.7.1 Runtime** — Policy lifecycle engine, auth, DI container, audit trail
-- Anomaly detection, system prompt hardening
-
-### Layer 4: Platform (Reference Implementation)
-
-- Web app (Next.js) — governed UI and non-coder control surface
-- AI Agent Chat — Gemini, OpenAI, Anthropic
-- 34 Agent Tools — multi-agent workflows
-- Template Marketplace — community templates
-
-### Layer 5: Safety Dashboard (Non-Coder)
-
-- **v1.7.2** — Real-time risk visualization
-- Risk levels: 🟢Safe 🟡Attention 🟠Review 🔴Dangerous
-- Read-only interface for managers and stakeholders
-- Policy simulation with what-if scenarios
-
----
-
-## 3. Suitable Use Cases
-
-### ✅ Suitable
-
-| Scenario | How to use CVF |
-|----------|----------------|
-| Solo dev using AI daily | Layer 1: Skills + Risk awareness |
-| Team of 3-5 people | Layer 1 + 2: Skills + governance + scoring |
-| Code review with AI | Skill `tech_review/01_code_review.skill.md` |
-| Writing specifications | Skill `application_development/05_api_design_spec.skill.md` |
-| Evaluating AI output | UAT process + evaluation checklist |
-| AI safety for non-coders | Layer 5: Safety Dashboard |
-| Enterprise AI governance | Layer 1 + 3 + 4: Full stack governance |
-
-### ❌ Not Suitable
-
-| Scenario | Reason |
-|----------|--------|
-| Replacing AI models | CVF is not AI, only manages the process |
-| Real-time API | CVF is a framework, not a service |
-| Customer-facing product | CVF is an internal tool/process |
-| Compliance (SOC2, etc.) | Requires dedicated compliance framework |
-
----
-
-## 4. Comparison with Other Frameworks
-
-| Feature | CVF | DORA | SAFe | Custom Prompts |
-|---------|-----|------|------|----------------|
-| AI governance | ✅ Core focus | ❌ | ❌ | ❌ |
-| Risk-based phases | ✅ R0-R3 | ❌ | ✅ | ❌ |
-| Skill library | ✅ End-user forms | ❌ | ❌ | Partial |
-| Agent-agnostic | ✅ | N/A | N/A | ❌ Usually locked |
-| Quality scoring | ✅ | ✅ Metrics | ✅ Metrics | ❌ |
-| AI Safety Runtime | ✅ v1.7.x | ❌ | ❌ | ❌ |
-| Lightweight | ✅ | ✅ | ❌ Heavy | ✅ |
-
-## 5. Current Positioning Discipline
-
-Safe current statement:
-
-> CVF is a governance-first control plane with a substantially aligned runtime on the active reference path, while the current remediation wave is complete for the active wave, continuation is explicitly gated by `GC-018`, and no fresh post-closure reassessment trigger is currently open.
-
-Statements to avoid until further roadmap closure:
-
-- full platform parity with larger orchestration ecosystems
-- fully unified autonomy across every active CVF channel
-- complete replacement of human supervision
-- implying that breadth expansion remains open by default after the current wave
-
----
-
-## 6. Tagline
-
-**Controlled vibe coding. Safe and governable, with speed and cost in mind.**
-
-The user sets the boundaries and accepts the result. Agents choose the method
-and check the evidence within those boundaries.
-
----
-
-## 7. Elevator Pitch
-
-> CVF is a governance framework that helps you control AI when developing software.  
-> Instead of letting AI run free, CVF provides 141 ready-made skill templates,  
-> a risk level system (R0-R3), automated quality scoring, and an AI Safety Runtime.  
-> Works with any AI: Copilot, ChatGPT, Claude, Gemini.  
-> 5 minutes to get started. Zero dependencies.
-
----
-
-## 8. Anti-Patterns (Avoid)
-
-| Say | Instead of | Because |
-|-----|-----------|---------|
-| "CVF platform" | "CVF framework" | CVF is rules, not a platform |
-| "CVF v1.6" | "CVF Core + Agent Platform v1.6" | v1.6 is the platform layer, not core |
-| "Install CVF" | "Apply CVF" | CVF is not installed, copy skill files |
-| "CVF AI" | "CVF governance" | CVF manages AI, it is not AI |
-
----
-
-*Updated: June 2026*
-
-<!-- Text Encoding Exception: retains localized reader text and navigation symbols. -->
+This page adds no rule, gate or registry. Binding rules stay in their owner files. Rewording the purpose on this page does not by itself change the CVF version; see `docs/VERSIONING.md`.

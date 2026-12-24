@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Find a task</title>
+<style>body{overflow-wrap:anywhere;font:16px system-ui;background:#111218;color:#f4f7fb;margin:0}main{max-width:42rem;margin:3rem auto;padding:0 1rem}input,button{font:inherit;min-height:44px;box-sizing:border-box}input{width:100%;padding:.5rem;color:#111}button{padding:.5rem 1rem;cursor:pointer;max-width:100%}section{margin-top:1.5rem;padding:1rem;background:#1c1d27}button:focus-visible,input:focus-visible{outline:3px solid #8384ff;outline-offset:2px}</style></head>
+<body><main><h1>Find a task</h1><label for="search">Search tasks</label><input id="search" type="search" autocomplete="off"><section><div id="status" role="status" aria-live="polite"></div><ul id="results"></ul><button id="clear" type="button" hidden>Clear search</button></section></main>
+<script>
+const tasks = ['Review draft', 'Prepare report', 'Schedule meeting'];
+const input = document.querySelector('#search'), list = document.querySelector('#results'), status = document.querySelector('#status'), clear = document.querySelector('#clear');
+function render() {
+  const query = input.value.trim().toLocaleLowerCase();
+  const matches = tasks.filter(task => task.toLocaleLowerCase().includes(query));
+  list.replaceChildren(...matches.map(task => { const li = document.createElement('li'); li.textContent = task; return li; }));
+  status.textContent = matches.length ? `${matches.length} tasks found` : 'No tasks match. Clear your search to see all tasks.';
+  clear.hidden = matches.length > 0;
+}
+input.addEventListener('input', render);
+clear.addEventListener('click', () => { input.value = ''; render(); input.focus(); });
+render();
+</script></body></html>

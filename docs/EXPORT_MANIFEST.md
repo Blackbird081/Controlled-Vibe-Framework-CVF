@@ -38,16 +38,16 @@ production readiness or a successful QBS benchmark claim.
 
 ## Public Change Evidence
 
-Change summary: The positioning page is replaced. It states who decides what, defines professional grade as four checkable questions and records the lesson that guides building CVF and software built with CVF. The README shows the one-line positioning under the tagline.
+Change summary: New project instructions explain how to find an applicable skill in a verified Core and read its guidance with a receipt. The frontend package adds four web checks and a local example for restoring keyboard focus after clearing a filter.
 
-Changed owners: docs/reference/CVF_POSITIONING.md and the README header.
+Changed owners: Frontend guidance, example and MIT licence, frontend registry description, generated ASSF index and downstream project template. Existing projects and the two Web catalog files are unchanged.
 
-Structural review: PUBLIC_PROJECTION_STRUCTURE_REVIEWED; Documentation only. No rule, gate, registry, route or version change.
+Structural review: PUBLIC_PROJECTION_STRUCTURE_REVIEWED; The six files keep the existing skill ID, selection triggers and source integrity checks. The preview instructions distinguish reading linked examples from trying a copy inside the project.
 
-Validation: The positioning page matches the source commit byte for byte. The README line matches the source README line. The public doc drift phrase check passes. No runtime or provider behavior is claimed.
+Validation: The ASSF index, public instruction carrier and Web projection checks passed. Offline bootstrap produced the updated instructions. The inventory check still reports the same missing audit package as the base. The Web catalog description remains unchanged. No claim of live governance or autonomous skill use.
 
 ```public-change-evidence-json
-{"schemaVersion":"cvf.publicChangeEvidence.v1","publicBase":"ddccdcf76c1614c95a0df2130f20e748c651c70b","sourceCommit":"9cc4a7d05ced2b83718a8aedfb4e1ad7634408cd","changedPaths":["README.md","docs/reference/CVF_POSITIONING.md"],"claimBoundary":"PUBLIC_CHANGE_TRACEABILITY_NOT_PRIVATE_CLOSURE"}
+{"schemaVersion":"cvf.publicChangeEvidence.v1","publicBase":"ab5e933695cce625e472343810c4b0e62c140a61","sourceCommit":"1f15ca17c6b458ab424abf512191e10ec5657a96","changedPaths":["docs/reference/agent_system_skills/generated/skill-index.json","docs/reference/agent_system_skills/packages/cvf-engineering-frontend-ui/SKILL.md","docs/reference/agent_system_skills/packages/cvf-engineering-frontend-ui/examples/empty-state/LICENSE.upstream","docs/reference/agent_system_skills/packages/cvf-engineering-frontend-ui/examples/empty-state/index.html","docs/reference/agent_system_skills/registry/entries/cvf-engineering-frontend-ui.json","governance/toolkit/05_OPERATION/CVF_DOWNSTREAM_AGENTS_TEMPLATE.md"],"claimBoundary":"PUBLIC_CHANGE_TRACEABILITY_NOT_PRIVATE_CLOSURE"}
 ```
 
 ## Historical Export Binding

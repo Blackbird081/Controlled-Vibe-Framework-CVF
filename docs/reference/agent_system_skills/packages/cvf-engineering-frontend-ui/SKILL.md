@@ -12,9 +12,16 @@ skillId: cvf-engineering-frontend-ui
 
 ## Purpose
 
-Guide production-quality frontend UI work while binding output to CVF DESIGN.md, responsive layout, accessibility, and runtime verification requirements.
+Guide web UI work with checks for responsive layout, keyboard focus, touch targets, empty search results and page titles.
 
 Use when a governed CVF task matches the `frontend-ui-engineering` package pattern after explicit package selection and receipt-backed production execution. Do not use as autonomous runtime authority, provider routing authority, public-sync proof, merge approval, commit permission, or permission to bypass active CVF work-order gates.
+
+### CVF Web UI Checklist
+
+- **UX-V**: When a list scrolls, verify the focused item remains fully visible.
+- **UX-P**: On mobile, give result rows and primary actions touch targets of at least 44 by 44 CSS pixels.
+- **UX-E**: When a filter hides all rows, offer to clear it and restore keyboard focus. Try the [local search example](examples/empty-state/index.html) with a query that matches nothing, then press Tab and Enter. An empty collection needs its own next step.
+- **UX-A**: Title each page with what the user wants to do in their own terms.
 
 ## Scope / Applies-To
 

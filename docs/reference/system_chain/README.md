@@ -42,16 +42,20 @@ summarizes.
 - Live-proof coverage ledger:
   `docs/reference/system_chain/CVF_SYSTEM_CHAIN_LIVE_PROOF_COVERAGE.json`
 
+The audit, evidence and reviewer acceptance records listed above are private
+provenance records and are not part of this repository.
+
 The semantic map and live-proof coverage ledger are orthogonal. `CURRENT` in
 the semantic map means the exact source-backed conclusion is current; it does
 not by itself mean a retained current runtime or provider receipt exists. The
 coverage ledger classifies the required proof type and queues only the lanes
 whose claims actually cross a runtime, operator-surface, or provider boundary.
 
-This README and its JSON companion carry only findings already accepted by
-the MSEA-R90 reviewer closure. No claim here is stronger than that
-acceptance; several rows below explicitly preserve `PARTIAL` scope rather
-than presenting a partial connection as `CURRENT`.
+This README and its JSON companion carry findings accepted by the MSEA-R90
+reviewer closure and later reviews, including the 2026-12-24 lowering of
+lane 4 for this repository. No claim here is stronger than that acceptance;
+several rows below explicitly preserve `PARTIAL` scope rather than presenting
+a partial connection as `CURRENT`.
 
 ## The Five-Lane Whole Picture
 
@@ -75,6 +79,9 @@ boundaries. L4 remains unresolved. R98
 ratifies `AGENTS.md` as the differently named active L2 operational owner with
 an explicit boundary: responsibility coverage is proven, but textual
 equivalence, `/protocols` path existence, and frozen-status transfer are not.
+That decision was made on the source repository's `AGENTS.md`. The
+`AGENTS.md` here is a shorter public carrier, so the L2 coverage is not
+confirmed in this repository.
 R97 adds
 the missing module-inventory row for `EXTENSIONS/examples/`; consolidation and
 root-path alignment remain open.
@@ -127,17 +134,25 @@ laneId: `RUNTIME_TO_ENFORCEMENT`
 
 **Posture: CURRENT.** Verdict: `PROVEN_CONNECTED_VIA_DATA_DRIVEN_REGISTRY`.
 
-The nine deep-chain cross-family checkers
+This posture and verdict are a finding about the source repository
+(`PRIVATE_INVOCATION_NOT_PUBLIC_PROOF`). The chain cannot be run or confirmed
+from this repository.
+
+In the source repository, the nine deep-chain cross-family checkers
 (`check_cross_family_approval_artifact_external_revocation_issuer_proof_authority_*.py`,
-CF-076 through CF-084) are invoked through a real, data-driven,
-parameterized chain: the documentation-testing CI workflow runs
+CF-076 through CF-084) are invoked through a data-driven, parameterized
+chain: the documentation-testing CI workflow runs
 `scripts/run_cvf_cross_extension_conformance.py`, which reads
 `docs/reference/CVF_CONFORMANCE_SCENARIOS.json`'s CF-076..CF-084 command
 arrays and subprocess-executes
 `scripts/run_cvf_packet_posture_gate_conformance.py --gate` against each of
-the nine checkers over four canonical packet postures.
+the nine checkers over four canonical packet postures, and
 `governance/compat/check_conformance_artifact_consistency.py` enforces
 registry/report/summary mutual consistency.
+
+In this repository the nine checkers and the scenario registry are present,
+but the two runners are not distributed. The public CI job checks the registry
+schema only and does not run the nine checkers.
 
 The R72F `RETIREMENT_HOLD_SOURCE_GAP` lifecycle disposition for these nine
 checkers is unchanged by this map. Execution-edge existence and
@@ -148,11 +163,15 @@ or re-decide the R72F disposition.
 
 laneId: `ENFORCEMENT_TO_EVIDENCE`
 
-**Posture: CURRENT** (for the corrected citations). Verdict:
-`TWELVE_OF_TWELVE_DISPOSITIONED`.
+**Posture: PARTIAL.** Verdict: `FOUR_OF_TWELVE_DISPOSITIONED`. Lowered on
+2026-12-24 for this repository; see the review of that date below. A citation
+counts here only when the recorded successor file is present, or when a target
+recorded as missing is absent and marked missing. Eight of the recorded
+successors are not distributed in this repository and are not counted.
 
-All twelve prior path candidates across the seven-document evidence
-manifest were recomputed fresh by MSEA-R90 Audit A: eleven were
+At the 2026-07-10 audit of the source repository, all twelve prior path
+candidates across the seven-document evidence manifest were recomputed by
+MSEA-R90 Audit A: eleven were
 `STALE_ARCHIVE_MOVE` (each with a confirmed archive successor) and one was
 confirmed `MISSING`
 (`CVF_H2_WORKING_MEMORY_RUNTIME_PROOF_COMPLETION_2026-05-22.md`, verified
@@ -175,13 +194,18 @@ laneId: `EVIDENCE_TO_OPERATOR_SURFACE`
 UI route at
 `EXTENSIONS/CVF_v1.6_AGENT_PLATFORM/cvf-web/src/app/(dashboard)/governance`.
 
-`CI_REPO_GATE` class evidence (the 186 `governance/compat/check_*.py`
-scripts, including the nine cross-family checkers from Lane 3) has proven
-**current** CLI aggregate/per-check human-readable output:
-`governance/compat/run_agent_autorun_workflow_gate.py` prints a
-`[PASS]`/`[FAIL] <name> (<duration>)` line per configured checker, and
-`governance/compat/run_local_governance_hook_chain.py` prints a
-`PASS`/`FAIL` line per hook-chain step plus an aggregate summary. Web
+`CI_REPO_GATE` class evidence (the 209 `governance/compat/check_*.py`
+scripts, including the nine cross-family checkers from Lane 3) has CLI output
+in this repository through
+`governance/compat/run_local_governance_hook_chain.py`, which prints a
+`PASS`/`FAIL` line per hook-chain step plus an aggregate summary. The chain
+runs only the checks listed in its catalog, which does not include the nine.
+`governance/compat/run_agent_autorun_workflow_gate.py` is a placeholder here
+that reports `PUBLIC_CORE_AUTORUN_UNSUPPORTED`; its per-checker output exists
+only in the source repository. The `scripts/cvf_doctor.py` and
+automation-assist tools are not distributed. The UC-04 results described below
+were obtained in the source repository in July 2026, and their receipts are
+not in this repository. Web
 
 UC-04A is now proven bounded for the CLI surface. The retained
 `negative_pre_closure` case exposed the expected non-empty range and dirty
@@ -288,8 +312,9 @@ is implied.
 Operations exposes a bounded five-job-type subset
 (`EXTENSIONS/CVF_v1.6_AGENT_PLATFORM/cvf-web/src/lib/server/web-governance-jobs.ts`),
 of which exactly one job type (`docs_governance_check`) wires directly to
-one named checker (`check_docs_governance_compat.py`). **No unified Web
-inventory across all 186 checkers exists** - this remains an explicit
+one named checker (`check_docs_governance_compat.py`). The `cvf_doctor` job
+type runs `scripts/cvf_doctor.py`, which is not in this repository. **No unified
+Web inventory across all 209 checkers exists** - this remains an explicit
 **future** gap, not something to infer from the presence of the
 `/governance` route directory alone.
 
@@ -346,7 +371,7 @@ own claim. If you need to know whether this map itself is still trustworthy,
 run:
 
 ```
-python governance/compat/check_system_chain_map_freshness.py --as-of-date <YYYY-MM-DD> --json --enforce
+python governance/compat/check_system_chain_map_freshness.py --profile public --as-of-date <YYYY-MM-DD> --json --enforce
 ```
 
 A `CURRENT` result means every fingerprinted source still matches its
@@ -354,6 +379,43 @@ recorded hash, the Markdown and JSON lane records still agree, and the map
 was reviewed within the last 30 days. Any other result names a specific
 remediation action - see
 `docs/reference/system_chain/CVF_SYSTEM_CHAIN_FRESHNESS_STANDARD.md`.
+
+## Public Review Of 2026-12-24
+
+On 2026-12-24 the five lanes were read against the files of this repository at
+commit `f96b21d5`. The recorded fingerprints of all map sources present here
+matched. This was a static read: no runtime or provider proof was executed
+again. The lane 4 change corrects an overstatement; it is not new evidence.
+The next review is due by 2027-01-23.
+
+- Lane 1 stays `PARTIAL`. The doctrine files, the L1 pointer, `AGENTS.md` and
+  `ECOSYSTEM/operating-model/` are present. The L2 ownership finding is not
+  confirmed here, because the public `AGENTS.md` is a shorter carrier.
+- Lane 2 stays `PARTIAL`. The execute route calls the mandatory gateway before
+  the provider, and the GC-001 and GC-011 call sites are present. The map gave
+  a wrong line number for the GC-001 registration here; it now reads 178.
+- Lane 3 stays `CURRENT` only as a finding about the source repository. A
+  reader cannot run or confirm the chain here, because its two runners are not
+  distributed.
+- Lane 4 is lowered from `CURRENT` to `PARTIAL`. Of the twelve counted
+  citations, four hold here. Three name a successor file that is present (the
+  legacy spec absorption registry twice, the Qwen3 proof prerequisites once)
+  and one is correctly marked missing. The other eight name records that have
+  never been part of this repository: line 56 of the Governance Control Matrix,
+  and lines 24, 25, 27, 40, 43, 48 and 49 of the Operational Reference Index.
+  For any of those paths, `git log -- <path>` returns nothing. The two citing
+  documents are not edited by this review.
+- Lane 5 stays `PARTIAL`. The hook chain, the release gate bundle, the five Web
+  job types and the governance route are present. The doctor and
+  automation-assist tools are not distributed, the autorun gate is a
+  placeholder, and the release gate bundle here does not read a doctor
+  capability snapshot.
+
+The July 2026 receipts behind the `PROVEN` entries in the live-proof ledger,
+and most dated audit, review and roadmap records named in this folder, are not
+part of this repository. Not reviewed or corrected here: the gap ledger
+statuses, and the module-status labels in the doctrine route map, which differ
+from the current module inventory.
 
 ## No-Auto-Semantics Guarantee
 
@@ -366,10 +428,11 @@ review is due, not deciding what the review should conclude.
 ## Claim Boundary
 
 This reference presents the five lane verdicts reviewer-accepted by
-MSEA-R90 Audit A at material commit `645df8b83`. It does not certify
+MSEA-R90 Audit A at material commit `645df8b83`, except lane 4, which the
+2026-12-24 review lowered for this repository. It does not certify
 semantic correctness of every governed artifact in the repository, does not
 prove all fifty Governance Control Matrix rows are runtime-connected, does
-not claim a unified Web inventory exists for all 186 `governance/compat`
+not claim a unified Web inventory exists for all 209 `governance/compat`
 checkers, does not reopen or re-decide the R72F lifecycle disposition for
 the nine cross-family checkers, and does not authorize a Web dashboard,
 runtime/provider/live behavior, public export, or session-state mutation.
@@ -379,7 +442,7 @@ runtime/provider/live behavior, public export, or session-state mutation.
 | Field | Disposition |
 |---|---|
 | claimScope | repo-local reference summarizing reviewer-accepted MSEA-R90 Audit A findings |
-| claimDisposition | BOUNDED_CLAIM_WITH_EVIDENCE: five lane postures with source citations; no new semantic finding beyond R90 acceptance |
+| claimDisposition | BOUNDED_CLAIM_WITH_EVIDENCE: five lane postures with source citations; no new semantic finding beyond R90 acceptance except the 2026-12-24 lane 4 lowering |
 | receiptEvidence | N/A with reason: this reference has no runtime execution receipt of its own; its evidence is the cited R90 audit and reviewer completion artifacts |
 | actionEvidence | ACTION_EVIDENCE_PRESENT: source fingerprints recomputed and verified against current repository content at authoring time |
 | invocationBoundary | manually authored governed reference plus a companion machine-checkable freshness checker |

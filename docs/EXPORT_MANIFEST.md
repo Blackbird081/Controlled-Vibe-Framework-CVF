@@ -38,16 +38,16 @@ production readiness or a successful QBS benchmark claim.
 
 ## Public Change Evidence
 
-Change summary: New project instructions explain how to find and read a skill in a verified Core. The frontend package adds four Web checks and a local focus restoration example. Web search and suggestions use the same description. The Web lockfile updates the HTML parser to parse5 8.1.1.
+Change summary: The system chain map is reviewed against the public tree. The lane for evidence citations is lowered from current to partial: four of its twelve counted citations can be confirmed in this repository, not twelve. The map and its README now say which runners, tools and receipts are not distributed here. This corrects an overstatement and adds no new evidence.
 
-Changed owners: Frontend guidance, example and MIT licence, registry description, generated ASSF index, downstream template, Web skill index, suggestion roster and dependency lockfile.
+Changed owners: System chain map, live-proof coverage ledger and system chain README.
 
-Structural review: PUBLIC_PROJECTION_STRUCTURE_REVIEWED; The skill ID, triggers and source integrity checks are unchanged. Regenerating the Web catalog drops a reference to an absent source note. The parser update is confined to the dependency lockfile.
+Structural review: PUBLIC_PROJECTION_STRUCTURE_REVIEWED; Documentation and map records only. No code, rule, gate, registry, source fingerprint hash or version change.
 
-Validation: The ASSF index and instruction carrier checks passed. Offline bootstrap produced the updated instructions. The inventory check still reports the same missing audit package as the base. All 35 targeted Web tests passed offline on Node 22. The Web dependency audit returned zero findings. No claim of live governance or autonomous skill use.
+Validation: The public freshness check reports the map current with no drift. Both JSON files parse. The citation recount used the files and history of the public base. No runtime, provider or live behavior was tested.
 
 ```public-change-evidence-json
-{"schemaVersion":"cvf.publicChangeEvidence.v1","publicBase":"ab5e933695cce625e472343810c4b0e62c140a61","sourceCommit":"129aaf579968add3f7c5be92ba6f556e53e97de5","changedPaths":["EXTENSIONS/CVF_v1.6_AGENT_PLATFORM/cvf-web/package-lock.json","EXTENSIONS/CVF_v1.6_AGENT_PLATFORM/cvf-web/public/data/skills-index.json","EXTENSIONS/CVF_v1.6_AGENT_PLATFORM/cvf-web/src/lib/server/jev-web-assf-roster.json","docs/reference/agent_system_skills/generated/skill-index.json","docs/reference/agent_system_skills/packages/cvf-engineering-frontend-ui/SKILL.md","docs/reference/agent_system_skills/packages/cvf-engineering-frontend-ui/examples/empty-state/LICENSE.upstream","docs/reference/agent_system_skills/packages/cvf-engineering-frontend-ui/examples/empty-state/index.html","docs/reference/agent_system_skills/registry/entries/cvf-engineering-frontend-ui.json","governance/toolkit/05_OPERATION/CVF_DOWNSTREAM_AGENTS_TEMPLATE.md"],"claimBoundary":"PUBLIC_CHANGE_TRACEABILITY_NOT_PRIVATE_CLOSURE"}
+{"schemaVersion":"cvf.publicChangeEvidence.v1","publicBase":"f96b21d5807028ac90a5e48541dfbb860e3fe772","sourceCommit":"f96b21d5807028ac90a5e48541dfbb860e3fe772","changedPaths":["docs/reference/system_chain/CVF_SYSTEM_CHAIN_LIVE_PROOF_COVERAGE.json","docs/reference/system_chain/CVF_SYSTEM_CHAIN_MAP.json","docs/reference/system_chain/README.md"],"claimBoundary":"PUBLIC_CHANGE_TRACEABILITY_NOT_PRIVATE_CLOSURE"}
 ```
 
 ## Historical Export Binding

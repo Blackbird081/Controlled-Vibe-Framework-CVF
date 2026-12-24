@@ -122,7 +122,7 @@
     {
       "id": "cvf-engineering-frontend-ui",
       "title": "CVF Engineering Frontend UI",
-      "purpose": "Guide production-quality frontend UI work while binding output to CVF DESIGN.md, responsive layout, accessibility, and runtime verification requirements.",
+      "purpose": "Guide web UI work with checks for responsive layout, keyboard focus, touch targets, empty search results and page titles.",
       "triggers": [
         "frontend ui",
         "component design",

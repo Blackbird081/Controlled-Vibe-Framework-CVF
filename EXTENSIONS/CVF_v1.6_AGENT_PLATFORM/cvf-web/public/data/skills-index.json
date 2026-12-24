@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-22T15:01:00.079Z",
+  "generatedAt": "2026-12-24T07:37:30.323Z",
   "categories": [
     {
       "id": "agent_system_skills",
@@ -857,9 +857,9 @@
           "title": "CVF Engineering Frontend UI",
           "domain": "frontend-ui",
           "difficulty": "Governed",
-          "summary": "Guide production-quality frontend UI work while binding output to CVF DESIGN.md, responsive layout, accessibility, and runtime verification requirements.",
+          "summary": "Guide web UI work with checks for responsive layout, keyboard focus, touch targets, empty search results and page titles.",
           "path": "docs/reference/agent_system_skills/packages/cvf-engineering-frontend-ui/SKILL.md",
-          "content": "# CVF Engineering Frontend UI\n\nGuide production-quality frontend UI work while binding output to CVF DESIGN.md, responsive layout, accessibility, and runtime verification requirements.\n\n## Projection Boundary\nThis index is metadata-only. It is not evidence of runtime activation, CLI/MCP adapter implementation, provider availability, or external-agent authorization. Loading this index never grants authority to commit, activate, execute a package instruction body, or expand external-agent scope.\n\n## Source Trace\n- Canonical root: docs/reference/agent_system_skills/packages/cvf-engineering-frontend-ui/SKILL.md\n- Certification state: CERTIFIED\n- UAT state: PASSED\n- External CLI/MCP disposition: IMPLEMENTED\n- Runtime eligible: true\n- Activation decision: ACTIVATION_READY\n- Primary domain: frontend-ui\n\n## Review Artifacts\n- docs/reviews/CVF_AGSK_R2_AGENT_SKILLS_SOURCE_MIRROR_FULL_PACKAGE_BACKFILL_2026-06-29.md\n- docs/reviews/CVF_AGSK_R3_RUNTIME_PACKAGE_ACTIVATION_WORKER_RETURN_2026-06-29.md\n- docs/reviews/CVF_AGSK_R5_RUNTIME_ELIGIBILITY_AUDIT_COMPLETION_2026-06-30.md\n- docs/reviews/CVF_ASCP_P4_P6_REMAINING_PACKAGE_PRODUCTION_SCALE_UP_COMPLETION_2026-06-30.md",
+          "content": "# CVF Engineering Frontend UI\n\nGuide web UI work with checks for responsive layout, keyboard focus, touch targets, empty search results and page titles.\n\n## Projection Boundary\nThis index is metadata-only. It is not evidence of runtime activation, CLI/MCP adapter implementation, provider availability, or external-agent authorization. Loading this index never grants authority to commit, activate, execute a package instruction body, or expand external-agent scope.\n\n## Source Trace\n- Canonical root: docs/reference/agent_system_skills/packages/cvf-engineering-frontend-ui/SKILL.md\n- Certification state: CERTIFIED\n- UAT state: PASSED\n- External CLI/MCP disposition: IMPLEMENTED\n- Runtime eligible: true\n- Activation decision: ACTIVATION_READY\n- Primary domain: frontend-ui\n\n## Review Artifacts\n- docs/reviews/CVF_AGSK_R2_AGENT_SKILLS_SOURCE_MIRROR_FULL_PACKAGE_BACKFILL_2026-06-29.md\n- docs/reviews/CVF_AGSK_R3_RUNTIME_PACKAGE_ACTIVATION_WORKER_RETURN_2026-06-29.md\n- docs/reviews/CVF_AGSK_R5_RUNTIME_ELIGIBILITY_AUDIT_COMPLETION_2026-06-30.md\n- docs/reviews/CVF_ASCP_P4_P6_REMAINING_PACKAGE_PRODUCTION_SCALE_UP_COMPLETION_2026-06-30.md",
           "riskLevel": "R1",
           "allowedRoles": "dispatcher, worker, reviewer",
           "allowedPhases": "INTAKE, DISPATCH_AUTHORING, WORKER_EXECUTION, REVIEWER_CLOSURE",
@@ -1810,7 +1810,6 @@
     "governanceSource": [
       "docs/baselines/CVF_CORPUS_RESCREEN_D2_MATRIX_2026-04-15.md",
       "docs/baselines/CVF_CORPUS_RESCREEN_D3_TRUSTED_SUBSET_2026-04-15.md",
-      "docs/baselines/CVF_FRONT_DOOR_WAVE2_EXECUTION_NOTE_2026-04-21.md",
       "../../../docs/reference/agent_system_skills/generated/skill-index.json"
     ],
     "assfProjectedSkills": 27,

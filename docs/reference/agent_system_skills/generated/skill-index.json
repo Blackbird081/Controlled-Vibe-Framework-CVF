@@ -2163,7 +2163,7 @@
         "REVIEWER_CLOSURE"
       ],
       "platformCompatibility": "cross-platform metadata; upstream skill content may contain tool-specific assumptions that require future normalization before activation",
-      "purpose": "Guide production-quality frontend UI work while binding output to CVF DESIGN.md, responsive layout, accessibility, and runtime verification requirements.",
+      "purpose": "Guide web UI work with checks for responsive layout, keyboard focus, touch targets, empty search results and page titles.",
       "resolverBehavior": "metadata-only until explicitly selected; resolver may return identity, trigger, risk, source, and activation-readiness fields only, and must not treat ACTIVE package metadata as automatic invocation or action authority",
       "retirement": "none",
       "reviewArtifacts": [

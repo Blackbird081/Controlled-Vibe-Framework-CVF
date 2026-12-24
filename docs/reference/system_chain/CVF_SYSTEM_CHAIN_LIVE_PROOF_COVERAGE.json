@@ -3,7 +3,7 @@
   "ledgerId": "cvf-system-chain-live-proof-coverage-2026-07-14",
   "standard": "docs/reference/system_chain/CVF_SYSTEM_CHAIN_LIVE_PROOF_AND_LEARNING_LOOP_STANDARD.md",
   "sourceMap": "docs/reference/system_chain/CVF_SYSTEM_CHAIN_MAP.json",
-  "lastReviewedDate": "2026-10-26",
+  "lastReviewedDate": "2026-12-24",
   "claimBoundary": "This ledger classifies live-proof applicability and current evidence for five generic CVF system-chain lanes. It preserves each source map verdict and does not treat SOT3 UC-01 as proof of any other lane. SCLP-T5 (2026-07-15) reconciled all four use cases and five lanes, retained their bounded evidence states, and retired the stale UC-03 next-use-case pointer after UC-03 closure.",
   "useCases": [
     {
@@ -100,15 +100,15 @@
     },
     {
       "laneId": "ENFORCEMENT_TO_EVIDENCE",
-      "semanticPosture": "CURRENT",
-      "semanticVerdict": "TWELVE_OF_TWELVE_DISPOSITIONED",
+      "semanticPosture": "PARTIAL",
+      "semanticVerdict": "FOUR_OF_TWELVE_DISPOSITIONED",
       "liveApplicability": "STATIC_RECOMPUTE_REQUIRED",
       "requiredProofClass": "STATIC_SOURCE_VERIFIED",
       "observedProofClass": "STATIC_SOURCE_VERIFIED",
       "operationalProofStatus": "NOT_APPLICABLE_STATIC_WITH_REASON",
-      "reason": "citation/path integrity is a repository property and is proved by fresh deterministic recomputation, not a provider or runtime call",
+      "reason": "citation/path integrity is a repository property and is proved by fresh deterministic recomputation, not a provider or runtime call; the 2026-12-24 recount in this repository found 4 of 12 dispositions holding, because 8 recorded successors are not distributed here",
       "nextUseCase": "NONE",
-      "nextAction": "recompute citation and path dispositions when either evidence-owner document changes",
+      "nextAction": "mark or repoint the citations of undistributed records in both evidence-owner documents and recount; also recompute when either document changes",
       "publicProofDisposition": "STATIC_SOURCE_REVIEW_NOT_RUNTIME_PROOF"
     },
     {
@@ -126,8 +126,8 @@
     }
   ],
   "staticReviewBoundary": {
-    "reviewDate": "2026-10-26",
-    "scope": "Source identity and two markup/workflow deltas only; retained original lane verdicts, gaps and bounded receipts.",
+    "reviewDate": "2026-12-24",
+    "scope": "Static read of the five lanes in this repository. ENFORCEMENT_TO_EVIDENCE lowered to PARTIAL; other lane postures and verdicts retained and not re-executed. The PROVEN entries for lanes 2, 3 and 5, and the use cases UC-01 to UC-04, rest on July 2026 receipts that this repository does not contain; they are not public proof and do not claim a current invocation. In this repository the lane 3 runners and the lane 5 doctor and automation-assist tools are not distributed, and the autorun gate is a placeholder.",
     "liveProofReexecuted": false,
     "runtimeOrProviderProofPromoted": false
   },

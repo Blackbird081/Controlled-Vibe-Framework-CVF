@@ -5,7 +5,7 @@
   "sourceAuditEvidence": "docs/audits/CVF_MSEA_R90_SYSTEM_CHAIN_AUDIT_A_EVIDENCE_2026-07-10.json",
   "reviewerCompletion": "docs/reviews/CVF_MSEA_R90_SYSTEM_CHAIN_AUDIT_A_COMPLETION_2026-07-10.md",
   "reviewerCompletionMaterialCommit": "645df8b83",
-  "lastVerifiedDate": "2026-11-26",
+  "lastVerifiedDate": "2026-12-24",
   "maxAgeDays": 30,
   "reminderPolicy": "This machine map and its human companion record reviewer-accepted MSEA-R90 Audit A findings. Source-file drift and review age are detected automatically by governance/compat/check_system_chain_map_freshness.py. Detecting drift or age expiry never rewrites a lane's currentPosture or verdict automatically; only a fresh governed review may change those fields.",
   "lanes": [
@@ -20,7 +20,7 @@
       "testedBy": "HISTORICAL: no machine test enforces doctrine-to-folder mapping",
       "evidenceOwner": "docs/reference/CVF_MODULE_INVENTORY.md; docs/reference/CVF_GOVERNANCE_CONTROL_MATRIX.md",
       "operatorSurface": "ARCHITECTURE.md front door; ECOSYSTEM/README.md",
-      "knownGaps": "R99 closes the L1 active-owner gap with a pointer while retaining /system path and authority boundaries. R96 retains L4 as SOURCE_OWNER_UNRESOLVED_WITH_SEARCH_EVIDENCE and L6 as PARTIAL_OWNER_WITH_GAP. R98 resolves L2 with explicit non-equivalence boundaries.",
+      "knownGaps": "R99 closes the L1 active-owner gap with a pointer while retaining /system path and authority boundaries. R96 retains L4 as SOURCE_OWNER_UNRESOLVED_WITH_SEARCH_EVIDENCE and L6 as PARTIAL_OWNER_WITH_GAP. R98 resolves L2 with explicit non-equivalence boundaries. Public tree (2026-12-24): the R98 L2 owner decision was made on the source repository's AGENTS.md. The AGENTS.md here is a shorter public carrier that does not set out the source-verification, implementation, autorun and closure controls that decision relied on, so L2 responsibility coverage is not confirmed here. The legacy-reference mirror is not part of this repository.",
       "nextReviewAction": "Use docs/reference/system_chain/CVF_SYSTEM_DEFINITION.md and the doctrine route map as active L1 routes. Any L4 promotion, L6 consolidation/root-path change, or exact path/text/freeze equivalence claim requires a fresh governed packet.",
       "sourceFingerprints": [
         {
@@ -75,7 +75,7 @@
       "currentPosture": "PARTIAL",
       "verdict": "PARTIAL_RUNTIME_CONNECTION_FULL_INVENTORY",
       "implementedBy": "EXTENSIONS/CVF_GUARD_CONTRACT/src/guards/phase-gate.guard.ts (GC-001); EXTENSIONS/CVF_GUARD_CONTRACT/src/runtime/mandatory-gateway.ts (GC-009); EXTENSIONS/CVF_v1.1.1_PHASE_GOVERNANCE_PROTOCOL/governance/guard_runtime/pipeline.orchestrator.ts (GC-011)",
-      "invokedBy": "GC-001 invoked at EXTENSIONS/CVF_GUARD_CONTRACT/src/index.ts:387; GC-009 invoked by the cvf-web execute route through route-guard-gateway.ts and MandatoryGateway.checkContext with accepted bounded local T2 proof; GC-010 has no accepted production caller or package export; GC-011 invoked at EXTENSIONS/CVF_v1.1.1_PHASE_GOVERNANCE_PROTOCOL/governance/guard_runtime/sdk/cvf.sdk.ts:132",
+      "invokedBy": "GC-001 invoked at EXTENSIONS/CVF_GUARD_CONTRACT/src/index.ts:178; GC-009 invoked by the cvf-web execute route through route-guard-gateway.ts and MandatoryGateway.checkContext with accepted bounded local T2 proof; GC-010 has no accepted production caller or package export; GC-011 invoked at EXTENSIONS/CVF_v1.1.1_PHASE_GOVERNANCE_PROTOCOL/governance/guard_runtime/sdk/cvf.sdk.ts:132",
       "testedBy": "MSEA-R94-T0 inventoried all 50 rows. GC-009 T1 adds 15 mandatory-gateway tests plus cvf-web singleton, adapter, audit-projection, fail-closed, and existing route coverage; T2 adds 2/2 actual-POST invocation cases, with 33/33 combined route and 20/20 T1 regression results. RFR-R2 hardens GC-001 with defensive registered-guard-reference immutability (F2) and GC-009 with a defensively frozen immutable bootstrap configuration plus exact canonical whole-value bypass matching (F3-F4); bounded reviewer repair makes malformed actions BLOCK without engine execution. Focused proof is 62/62 (src/index.test.ts plus src/runtime/mandatory-gateway.test.ts); final full-package proof is recorded by the RFR-R2 completion review. Twelve other invoked rows remain bounded without standalone tests.",
       "evidenceOwner": "docs/reference/CVF_GOVERNANCE_CONTROL_MATRIX.md",
       "operatorSurface": "EXTENSIONS/CVF_v1.6_AGENT_PLATFORM/cvf-web/src/app/(dashboard)/governance (Web governance dashboard route, confirmed present)",
@@ -154,18 +154,18 @@
       "planeRange": "9 deep-chain cross-family checkers (CF-076 through CF-084) plus their registry-driven invocation chain",
       "currentPosture": "CURRENT",
       "verdict": "PROVEN_CONNECTED_VIA_DATA_DRIVEN_REGISTRY",
-      "implementedBy": "governance/compat/check_cross_family_approval_artifact_external_revocation_issuer_proof_authority_*.py (9 files)",
-      "invokedBy": ".github/workflows/documentation-testing.yml conformance-artifact-consistency job -> scripts/run_cvf_cross_extension_conformance.py (reads docs/reference/CVF_CONFORMANCE_SCENARIOS.json) -> CF-076..CF-084 command arrays -> scripts/run_cvf_packet_posture_gate_conformance.py --gate -> checker",
-      "testedBy": "governance/compat/check_conformance_artifact_consistency.py enforces registry/report/summary mutual consistency; 9/9 per-checker historical PASS rows recomputed in MSEA-R90 Audit A",
+      "implementedBy": "governance/compat/check_cross_family_approval_artifact_external_revocation_issuer_proof_authority_*.py (the 9 used by CF-076..CF-084, of 12 matching files)",
+      "invokedBy": "Source repository only (PRIVATE_INVOCATION_NOT_PUBLIC_PROOF): conformance-artifact-consistency job -> scripts/run_cvf_cross_extension_conformance.py (reads docs/reference/CVF_CONFORMANCE_SCENARIOS.json) -> CF-076..CF-084 command arrays -> scripts/run_cvf_packet_posture_gate_conformance.py --gate -> checker. In this repository the two runners are not distributed and the .github/workflows/documentation-testing.yml job of that name checks the scenario registry only; it does not run CF-076..CF-084",
+      "testedBy": "Source repository: governance/compat/check_conformance_artifact_consistency.py enforces registry/report/summary mutual consistency, and 9/9 per-checker historical PASS rows were recomputed in MSEA-R90 Audit A (record not distributed). In this repository the public profile of that checker validates the registry schema only",
       "evidenceOwner": "docs/reference/CVF_CONFORMANCE_SCENARIOS.json",
-      "operatorSurface": "GitHub Actions job log for Conformance Artifact Consistency (CI-only)",
-      "knownGaps": "The R72F RETIREMENT_HOLD_SOURCE_GAP lifecycle disposition for these nine checkers is unchanged; execution-edge existence and retirement-safety are separate questions and this map does not reopen that disposition.",
+      "operatorSurface": "GitHub Actions job log for Conformance Artifact Consistency (CI-only); in this repository it shows the registry schema check, not a run of the nine checkers",
+      "knownGaps": "The R72F RETIREMENT_HOLD_SOURCE_GAP lifecycle disposition for these nine checkers is unchanged; execution-edge existence and retirement-safety are separate questions and this map does not reopen that disposition. Public tree (2026-12-24): the execution edge cannot be run or confirmed here because scripts/run_cvf_cross_extension_conformance.py and scripts/run_cvf_packet_posture_gate_conformance.py are not distributed. The CURRENT posture and the verdict token record the source-repository finding, not a proof available from this repository.",
       "nextReviewAction": "No action required by this map; the R72F lifecycle decision remains the controlling authority and is out of R91 scope.",
       "sourceFingerprints": [
         {
           "path": ".github/workflows/documentation-testing.yml",
           "sha256": "0cc543ed650c3a5f2bb63cb03c78fca2b68c865cdc907738789bd3d7358ee148",
-          "evidenceRole": "CI job invoking the conformance runner",
+          "evidenceRole": "CI workflow; its conformance job here checks the scenario registry and does not invoke the conformance runner",
           "provenanceSha256": "d3e851fb5dbdbb5f69041bb16cf4d31eba19c1220c1c4c432547b58e46024061",
           "publicDisposition": "PUBLIC_SOURCE_ONLY_NOT_INVOCATION_PROOF"
         },
@@ -212,15 +212,15 @@
       "laneId": "ENFORCEMENT_TO_EVIDENCE",
       "laneOrder": 4,
       "planeRange": "7-document evidence manifest citation integrity (Governance Control Matrix, Operational Reference Index, and related owners)",
-      "currentPosture": "CURRENT",
-      "verdict": "TWELVE_OF_TWELVE_DISPOSITIONED",
+      "currentPosture": "PARTIAL",
+      "verdict": "FOUR_OF_TWELVE_DISPOSITIONED",
       "implementedBy": "N/A: this lane audits citation integrity across the evidence-manifest documents, not a single implementing symbol",
       "invokedBy": "N/A_WITH_REASON: citation resolution is a static-document property, not an invoked runtime path",
-      "testedBy": "MSEA-R90 Audit A fresh recomputation: 11 STALE_ARCHIVE_MOVE dispositions (each with a confirmed archive successor) and 1 confirmed MISSING disposition, verified by full-repository basename search",
+      "testedBy": "MSEA-R90 Audit A recomputation in the source repository: 11 STALE_ARCHIVE_MOVE dispositions (each with a confirmed archive successor) and 1 confirmed MISSING disposition, verified by full-repository basename search. Public-tree recount on 2026-12-24: a citation counts as dispositioned only when this repository contains the recorded successor file (3 citations, 2 distinct files), or when the target is recorded MISSING, is absent and is marked missing in the citing document (1 citation), giving 4 of 12. The other 8 cite successors that are not in this repository's main branch or its history, so they are not counted.",
       "evidenceOwner": "docs/reference/CVF_GOVERNANCE_CONTROL_MATRIX.md; docs/reference/CVF_OPERATIONAL_REFERENCE_INDEX_2026-05-23.md",
       "operatorSurface": "the evidence-manifest documents themselves, as read by any future agent or operator",
-      "knownGaps": "The GC-019 stale roadmap citation and the ten distinct Operational Reference Index stale/missing citations are corrected by this R91 tranche in the same batch as this map (see Evidence Path Correction Rules in the paired work order); the H2 missing citation is marked explicitly missing, not replaced by an unproven equivalent.",
-      "nextReviewAction": "Re-verify basename and path existence after any future edit to either corrected owner document.",
+      "knownGaps": "The GC-019 stale roadmap citation and the ten distinct Operational Reference Index stale/missing citations are corrected by this R91 tranche in the same batch as this map (see Evidence Path Correction Rules in the paired work order); the H2 missing citation is marked explicitly missing, not replaced by an unproven equivalent. Public tree (2026-12-24): 8 of the 12 recorded successors are working records (audits, reviews, roadmaps, work orders) that this repository's main branch has never contained, so a reader cannot open them and those citations are not evidence here. The path corrections above are present in the text of both owner documents, but among the twelve they resolve here only for the 3 counted successor citations. Both documents also name other paths that are not in this repository; those are outside the twelve and are not counted.",
+      "nextReviewAction": "In both owner documents, mark the citations of records this repository does not contain as not distributed, or point them to a public record, then recount.",
       "sourceFingerprints": [
         {
           "path": "docs/reference/CVF_GOVERNANCE_CONTROL_MATRIX.md",
@@ -242,15 +242,15 @@
     {
       "laneId": "EVIDENCE_TO_OPERATOR_SURFACE",
       "laneOrder": 5,
-      "planeRange": "RUNTIME_GUARD class (GC-001..GC-014) and CI_REPO_GATE class (207 governance/compat/check_*.py checkers)",
+      "planeRange": "RUNTIME_GUARD class (GC-001..GC-014) and CI_REPO_GATE class (209 governance/compat/check_*.py checkers)",
       "currentPosture": "PARTIAL",
       "verdict": "PARTIAL_OPERATOR_VISIBILITY_BY_ENFORCEMENT_CLASS",
-      "implementedBy": "scripts/cvf_doctor.py; scripts/run_cvf_release_gate_bundle.py; governance/compat/run_agent_autorun_workflow_gate.py; governance/compat/agent_autorun_machine_verification.py; governance/compat/run_agent_automation_assist.py; governance/compat/agent_automation_machine_verification_readout.py; governance/compat/run_local_governance_hook_chain.py; EXTENSIONS/CVF_v1.6_AGENT_PLATFORM/cvf-web/src/lib/server/web-governance-jobs.ts",
-      "invokedBy": "operator runs scripts/cvf_doctor.py directly; the release bundle consumes its bounded capability snapshot before expensive checks; the autorun receipt owner imports the canonical machine-verification composition and integrity helper; AAF optionally consumes one repository-bounded receipt through the read-only composition helper; Web Operations dispatches jobs from web-governance-jobs.ts JOB_DEFINITIONS",
-      "testedBy": "146/146 focused autorun, hostile receipt, AAF, and readout tests; 77/77 dispatch-release and autorun regression tests; 42/42 hermetic snapshot and release short-circuit tests; 38/38 existing SOT3 release integration tests; direct secret-safe capability-snapshot CLI invocation; CLI aggregate/per-check human-readable PASS/FAIL output confirmed by direct source read for both the autorun gate and the hook chain; Web job registry confirmed to expose exactly 5 job types with exactly 1 named governance/compat checker wired directly (docs_governance_check -> check_docs_governance_compat.py)",
-      "evidenceOwner": "the receipt file itself; governance/compat/agent_autorun_machine_verification.py; governance/compat/agent_automation_machine_verification_readout.py; scripts/cvf_doctor.py source; scripts/test_cvf_doctor_snapshot.py; web-governance-jobs.ts JOB_DEFINITIONS",
+      "implementedBy": "Present here: scripts/run_cvf_release_gate_bundle.py; governance/compat/run_agent_autorun_workflow_gate.py (public placeholder that reports unsupported); governance/compat/agent_autorun_machine_verification.py; governance/compat/run_local_governance_hook_chain.py; EXTENSIONS/CVF_v1.6_AGENT_PLATFORM/cvf-web/src/lib/server/web-governance-jobs.ts. Source repository only, not distributed: scripts/cvf_doctor.py; governance/compat/run_agent_automation_assist.py; governance/compat/agent_automation_machine_verification_readout.py",
+      "invokedBy": "An operator can run governance/compat/run_local_governance_hook_chain.py and scripts/run_cvf_release_gate_bundle.py; Web Operations dispatches jobs from the job registry in web-governance-jobs.ts. Source repository only, not available here: running scripts/cvf_doctor.py, the release bundle consuming its capability snapshot, the autorun receipt composition and the optional automation-assist receipt consumption",
+      "testedBy": "Source-repository results, not re-run here and not public proof: 146/146 focused autorun, hostile receipt, AAF, and readout tests; 77/77 dispatch-release and autorun regression tests; 42/42 hermetic snapshot and release short-circuit tests; 38/38 existing SOT3 release integration tests; direct secret-safe capability-snapshot CLI invocation. Static read of this repository: the hook chain prints a PASS/FAIL line per step; the autorun gate here returns PUBLIC_CORE_AUTORUN_UNSUPPORTED and prints no per-check results; the Web job registry exposes exactly 5 job types with exactly 1 named governance/compat checker wired directly (docs_governance_check -> check_docs_governance_compat.py)",
+      "evidenceOwner": "governance/compat/agent_autorun_machine_verification.py; the job registry in web-governance-jobs.ts. Not distributed: autorun receipt files; governance/compat/agent_automation_machine_verification_readout.py; scripts/cvf_doctor.py; scripts/test_cvf_doctor_snapshot.py",
       "operatorSurface": "MIXED: CI_REPO_GATE class evidence surfaces via CI job logs, local terminal stdout, and raw JSON receipt files; RUNTIME_GUARD class evidence surfaces via the confirmed Web governance dashboard route",
-      "knownGaps": "No unified Web inventory/readout exists for all 207 governance/compat checker scripts; only a bounded 5-job-type subset is exposed, with exactly one checker wired directly into a job definition.",
+      "knownGaps": "No unified Web inventory/readout exists for all 209 governance/compat checker scripts; only a bounded 5-job-type subset is exposed, with exactly one checker wired directly into a job definition. Public tree (2026-12-24): the doctor and automation-assist tools are not distributed, the autorun gate is a placeholder, and the Web cvf_doctor job type points to scripts/cvf_doctor.py, which is not in this repository.",
       "nextReviewAction": "Any unified readout belongs in a fresh Deliverable B or maintenance packet after separate operator authorization; not authorized by this map.",
       "sourceFingerprints": [
         {
@@ -263,7 +263,7 @@
         {
           "path": "governance/compat/run_agent_autorun_workflow_gate.py",
           "sha256": "fee326c44aad1a0c35169020d22684ec0ba85d531b856cab8e562cd3b303f760",
-          "evidenceRole": "per-checker PASS/FAIL CLI print, bound dispatch-release and package target-state feasibility admission, plus v3 JSON receipt owner",
+          "evidenceRole": "public placeholder entrypoint that reports PUBLIC_CORE_AUTORUN_UNSUPPORTED; the per-checker readout and receipt owner exist only in the source repository",
           "provenanceSha256": "8d28ac306eb2d7569571b53a833478b59708e89860ef11ff06115ba8a8ea6a1e",
           "publicDisposition": "PUBLIC_SOURCE_ONLY_NOT_INVOCATION_PROOF"
         },
@@ -327,6 +327,6 @@
     "provenanceSha256": "773a668127a163801d113cb3b7dd8f5697b1ce2b32a62c66e3b2bfb739533fc8",
     "publicDisposition": "PRIVATE_PROVENANCE_NOT_PUBLIC_PROOF"
   },
-  "claimBoundary": "This machine map records five lane verdicts accepted by MSEA-R90 Audit A reviewer closure at material commit 645df8b83. It does not certify semantic correctness beyond that acceptance, does not authorize a Web dashboard, runtime/provider/live behavior, public export, R72F lifecycle change, or session mutation, and does not authorize automatic rewriting of any lane's currentPosture or verdict from hash or age signals alone.",
+  "claimBoundary": "This machine map records five lane verdicts accepted by MSEA-R90 Audit A reviewer closure at material commit 645df8b83. It does not certify semantic correctness beyond that acceptance, does not authorize a Web dashboard, runtime/provider/live behavior, public export, R72F lifecycle change, or session mutation, and does not authorize automatic rewriting of any lane's currentPosture or verdict from hash or age signals alone. The 2026-12-24 public-tree review lowered ENFORCEMENT_TO_EVIDENCE below that accepted verdict; the lowering is a correction for this repository and is not part of the R90 acceptance.",
   "publicProofBoundary": "PRIVATE_INVOCATION_NOT_PUBLIC_PROOF"
 }

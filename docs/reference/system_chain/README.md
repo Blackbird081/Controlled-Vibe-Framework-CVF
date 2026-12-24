@@ -63,7 +63,8 @@ Each lane below distinguishes **current** (proven and unqualified),
 **partial** (proven for a bounded sample or with a documented gap),
 **historical** (a past state or trace, not a live receipt), and **future**
 (explicitly deferred, not yet authorized) surfaces. Do not read a `PARTIAL`
-row as `CURRENT` coverage of the full named scope.
+row as `CURRENT` coverage of the full named scope. Exception: Lane 3's
+`CURRENT` describes the source repository only and is not confirmed here.
 
 ### Lane 1 - Doctrine to Contract
 
@@ -127,6 +128,9 @@ coverage for this representative route is `PROVEN`; the lane's semantic
 posture remains `PARTIAL`, GC-009/010 remain invocation-unproven, and the
 receipt's lost per-case display names are retained as a bounded evidence
 limitation rather than grounds for another proof call.
+
+Later update: GC-009 is now called by the Web execute route, with bounded
+local proof only. GC-010 still has no production caller.
 
 ### Lane 3 - Runtime to Enforcement
 
@@ -205,7 +209,7 @@ that reports `PUBLIC_CORE_AUTORUN_UNSUPPORTED`; its per-checker output exists
 only in the source repository. The `scripts/cvf_doctor.py` and
 automation-assist tools are not distributed. The UC-04 results described below
 were obtained in the source repository in July 2026, and their receipts are
-not in this repository. Web
+not in this repository.
 
 UC-04A is now proven bounded for the CLI surface. The retained
 `negative_pre_closure` case exposed the expected non-empty range and dirty
@@ -400,11 +404,12 @@ The next review is due by 2027-01-23.
 - Lane 4 is lowered from `CURRENT` to `PARTIAL`. Of the twelve counted
   citations, four hold here. Three name a successor file that is present (the
   legacy spec absorption registry twice, the Qwen3 proof prerequisites once)
-  and one is correctly marked missing. The other eight name records that have
-  never been part of this repository: line 56 of the Governance Control Matrix,
-  and lines 24, 25, 27, 40, 43, 48 and 49 of the Operational Reference Index.
-  For any of those paths, `git log -- <path>` returns nothing. The two citing
-  documents are not edited by this review.
+  and one is correctly marked missing. The other eight name records that are
+  not in this repository's main branch or its history: line 56 of the
+  Governance Control Matrix, and lines 24, 25, 27, 40, 43, 48 and 49 of the
+  Operational Reference Index. On the main branch, `git log -- <path>` returns
+  nothing for each path. The two citing documents are not edited by this
+  review.
 - Lane 5 stays `PARTIAL`. The hook chain, the release gate bundle, the five Web
   job types and the governance route are present. The doctor and
   automation-assist tools are not distributed, the autorun gate is a
@@ -413,9 +418,10 @@ The next review is due by 2027-01-23.
 
 The July 2026 receipts behind the `PROVEN` entries in the live-proof ledger,
 and most dated audit, review and roadmap records named in this folder, are not
-part of this repository. Not reviewed or corrected here: the gap ledger
-statuses, and the module-status labels in the doctrine route map, which differ
-from the current module inventory.
+part of this repository. Not reviewed or corrected here: the July 2026
+exhaustive-proof files in this folder, which still record the old lane 4
+verdict; the gap ledger statuses; and the module-status labels in the doctrine
+route map, which differ from the current module inventory.
 
 ## No-Auto-Semantics Guarantee
 

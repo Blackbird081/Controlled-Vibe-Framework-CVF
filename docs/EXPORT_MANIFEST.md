@@ -44,7 +44,7 @@ Changed owners: System chain map, live-proof coverage ledger and system chain RE
 
 Structural review: PUBLIC_PROJECTION_STRUCTURE_REVIEWED; Documentation and map records only. No code, rule, gate, registry, source fingerprint hash or version change.
 
-Validation: The public freshness check reports the map current with no drift. Both JSON files parse. The citation recount used the files and history of the public base. No runtime, provider or live behavior was tested.
+Validation: The public freshness check reports the map current with no drift. Both JSON files parse. The citation recount used the files and main-branch history of the public base. No runtime, provider or live behavior was tested. The change was written directly on the public base, so both commits are the same.
 
 ```public-change-evidence-json
 {"schemaVersion":"cvf.publicChangeEvidence.v1","publicBase":"f96b21d5807028ac90a5e48541dfbb860e3fe772","sourceCommit":"f96b21d5807028ac90a5e48541dfbb860e3fe772","changedPaths":["docs/reference/system_chain/CVF_SYSTEM_CHAIN_LIVE_PROOF_COVERAGE.json","docs/reference/system_chain/CVF_SYSTEM_CHAIN_MAP.json","docs/reference/system_chain/README.md"],"claimBoundary":"PUBLIC_CHANGE_TRACEABILITY_NOT_PRIVATE_CLOSURE"}

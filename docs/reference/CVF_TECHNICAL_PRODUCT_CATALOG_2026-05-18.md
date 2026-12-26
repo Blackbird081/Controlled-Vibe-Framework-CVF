@@ -48,6 +48,16 @@ result is a notice, not permission to update. An installed wrapper or hidden Cor
 change does not perform the check. The test suites for this behaviour are not
 distributed in this repository.
 
+## Workspace Core updates preserve project files
+
+With owner approval, the [workspace updater](../../scripts/update_cvf_workspace_public_core.ps1)
+can replace the value of a single top-level `cvfCoreCommit` string. Other bytes,
+including line endings, a byte order mark and project-specific fields, stay intact.
+An ambiguous pin stops the update before the Core moves. The workspace doctor
+warns when the local Core is behind and fails if its history has diverged.
+Report either result to the project owner. See the
+[workspace guide](../guides/CVF_WORKSPACE_CLASSIFICATION_AND_USAGE_GUIDE.md).
+
 ## Python SDK adapters: official destinations and complete answers
 
 In the [toolkit](../../EXTENSIONS/CVF_v1.3_IMPLEMENTATION_TOOLKIT/README.md),

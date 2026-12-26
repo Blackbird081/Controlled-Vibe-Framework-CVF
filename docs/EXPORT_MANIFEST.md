@@ -38,16 +38,16 @@ production readiness or a successful QBS benchmark claim.
 
 ## Public Change Evidence
 
-Change summary: The Python SDK OpenAI and Claude adapters send requests only to the official provider address over a direct connection, require a key, refuse redirects and custom headers supplied by the environment, and report success only for a complete text answer.
+Change summary: The workspace updater replaces only the root cvfCoreCommit value and preserves all other manifest bytes. The project instructions distinguish a warning for an older Core from a failure for divergent history and reserve updates for the owner to approve.
 
-Changed owners: Python SDK adapters, their offline tests, the toolkit guides and one example, the unit test CI job, the technical catalog and one system chain map fingerprint.
+Changed owners: Workspace updater and its shared rules library, downstream project template, overlay pipeline standard, workspace guide and technical product catalog.
 
-Structural review: PUBLIC_PROJECTION_STRUCTURE_REVIEWED; One new adapter transport module and one new test file. Only the unit test job changed in the workflow, and its fingerprint in the system chain map follows the new file. No runtime gate, profile, registry or version change.
+Structural review: PUBLIC_PROJECTION_STRUCTURE_REVIEWED; Two existing PowerShell files and four documentation files change alongside this manifest. The public template and overlay keep their public-specific content. No new command, workflow, permission or package.
 
-Validation: Offline unit tests on one Windows machine without the anthropic package: 87 passed, 12 skipped for that reason. Suites on the minimum and latest vendor packages and one owner-approved request per provider were run on the private source, not on this projection. The changed workflow has not run before this pull request.
+Validation: Four offline regression cases ran against the projected scripts in disposable Windows workspaces. They covered byte preservation, duplicate pins, a concurrent edit and rollback after the installer created a previously absent rules file. Public CI and real workspace updates are outside this check.
 
 ```public-change-evidence-json
-{"schemaVersion":"cvf.publicChangeEvidence.v1","publicBase":"7d97eafd10cc4877130f8f5134e7c81aefd0623a","sourceCommit":"831af9e0f9c3a9e5bc11dbbbb2950952032f3a76","changedPaths":[".github/workflows/documentation-testing.yml","EXTENSIONS/CVF_v1.3_IMPLEMENTATION_TOOLKIT/README.md","EXTENSIONS/CVF_v1.3_IMPLEMENTATION_TOOLKIT/community-registry/README.md","EXTENSIONS/CVF_v1.3_IMPLEMENTATION_TOOLKIT/examples/adapter_usage/claude_example.py","EXTENSIONS/CVF_v1.3_IMPLEMENTATION_TOOLKIT/examples/complete_lifecycle/README.md","EXTENSIONS/CVF_v1.3_IMPLEMENTATION_TOOLKIT/sdk/adapters/_provider_transport.py","EXTENSIONS/CVF_v1.3_IMPLEMENTATION_TOOLKIT/sdk/adapters/claude_adapter.py","EXTENSIONS/CVF_v1.3_IMPLEMENTATION_TOOLKIT/sdk/adapters/openai_adapter.py","EXTENSIONS/CVF_v1.3_IMPLEMENTATION_TOOLKIT/sdk/tests/unit/test_provider_destinations.py","docs/reference/CVF_TECHNICAL_PRODUCT_CATALOG_2026-05-18.md","docs/reference/system_chain/CVF_SYSTEM_CHAIN_MAP.json"],"claimBoundary":"PUBLIC_CHANGE_TRACEABILITY_NOT_PRIVATE_CLOSURE"}
+{"schemaVersion":"cvf.publicChangeEvidence.v1","publicBase":"40abd873f350cfd12b32da134535de0925c1ba89","sourceCommit":"b1c671015c128a3961960f434e420aea6dae2dd6","changedPaths":["docs/guides/CVF_WORKSPACE_CLASSIFICATION_AND_USAGE_GUIDE.md","docs/reference/CVF_TECHNICAL_PRODUCT_CATALOG_2026-05-18.md","docs/reference/CVF_WORKSPACE_OVERLAY_PIPELINE_STANDARD_2026-07-07.md","governance/toolkit/05_OPERATION/CVF_DOWNSTREAM_AGENTS_TEMPLATE.md","scripts/lib/CvfWorkspaceRules.ps1","scripts/update_cvf_workspace_public_core.ps1"],"claimBoundary":"PUBLIC_CHANGE_TRACEABILITY_NOT_PRIVATE_CLOSURE"}
 ```
 
 ## Historical Export Binding

@@ -118,7 +118,12 @@ The downstream doctor still expects the hidden core to:
 
 - point at the public `origin`
 - contain the public workspace kit
-- match `origin/main` by commit
+- follow the public history of `origin/main`
+
+After a successful fetch, a Core that is only behind receives a warning
+(`BEHIND_PUBLIC_REMOTE`). A local commit outside that history fails the check
+(`DIVERGED_OR_UNRELATED_HISTORY`) and blocks dependent work. Report either
+result to the project owner. Never update the shared Core on your own.
 
 Project activation also requires the hidden core's worktree to be clean and its
 commit to equal the project's pin. A dirty hidden core is a failure, not a note.

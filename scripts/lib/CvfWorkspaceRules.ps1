@@ -389,6 +389,59 @@ function Get-CvfPinProblem($Manifest, [string]$ManifestPath, [string]$PublicRemo
     }
 }
 
+# ConvertFrom-Json validates the document but discards duplicate keys and layout.
+# Walk the original UTF-8 text (including any BOM) to locate just the root value.
+function Get-CvfPinSpan([byte[]]$Bytes) {
+    $utf8 = [Text.UTF8Encoding]::new($false, $true)
+    $text = $utf8.GetString($Bytes)
+    if ($text -notmatch '\A\uFEFF?[ \t\r\n]*\{') { throw "Expected a JSON manifest object" }
+    # Consume complete quoted strings before looking at delimiters. Never skip
+    # comments, single-quoted keys or other non-JSON input accepted by some hosts.
+    $token = [regex]'\G(?:"(?:[^"\\\x00-\x1f]|\\(?:["\\/bfnrt]|u[0-9a-fA-F]{4}))*"(?<key>[ \t\r\n]*:)?|[{}\[\],]|[ \t\r\n]+|true|false|null|-?[0-9]+(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?)'
+    $pos = [int]($text[0] -eq [char]0xFEFF)
+    $depth = 0
+    $span = $null
+    $wantValue = $false
+    while ($pos -lt $text.Length) {
+        $part = $token.Match($text, $pos)
+        if (-not $part.Success) { throw "Unsupported JSON syntax in manifest" }
+        $pos += $part.Length
+        $value = $part.Value
+        if ($value -match '\A[ \t\r\n]') { continue }
+        if ($wantValue) {
+            if ($value[0] -ne '"' -or $part.Groups['key'].Success) { throw "Expected a string cvfCoreCommit in manifest" }
+            $span = @{ Start = $utf8.GetByteCount($text, 0, $part.Index + 1)
+                       Length = $utf8.GetByteCount($value) - 2 }
+            $wantValue = $false
+        }
+        if ($value -eq '{' -or $value -eq '[') { $depth++; continue }
+        if ($value -eq '}' -or $value -eq ']') { $depth--; continue }
+        if ($depth -ne 1 -or -not $part.Groups['key'].Success) { continue }
+        $raw = $value.Substring(0, $part.Groups['key'].Index - $part.Index)
+        $name = $raw.Substring(1, $raw.Length - 2)
+        if ($name.Contains('\')) { $name = (ConvertFrom-Json -InputObject ('{"k":' + $raw + '}')).k }
+        if ($name -ieq 'cvfCoreCommit') {
+            if ($span -or $name -cne 'cvfCoreCommit') { throw "Ambiguous cvfCoreCommit in manifest" }
+            $wantValue = $true
+        }
+    }
+    if (-not $span) { throw "Manifest has no cvfCoreCommit field" }
+    return $span
+}
+
+function Get-CvfRepinnedBytes($Pin, [string]$Commit) {
+    $span = $Pin.Span
+    $suffix = $span.Start + $span.Length
+    $buffer = [IO.MemoryStream]::new()
+    try {
+        $buffer.Write($Pin.Bytes, 0, $span.Start)
+        $buffer.Write([Text.Encoding]::ASCII.GetBytes($Commit), 0, $Commit.Length)
+        $buffer.Write($Pin.Bytes, $suffix, $Pin.Bytes.Length - $suffix)
+        return ,$buffer.ToArray()
+    }
+    finally { $buffer.Dispose() }
+}
+
 # True when a folder's entries can be read; only the first one is asked for.
 function Test-CvfListable([string]$Path) {
     try { $null = [IO.Directory]::EnumerateFileSystemEntries($Path).GetEnumerator().MoveNext(); return $true }
@@ -515,6 +568,8 @@ function Get-CvfProjectState($Folder, [string]$Head, [string]$CorePath, [string]
         if ($coreMatch -eq "conflict") { $state.Reason = "cvfCorePath and cvfCoreRelativePath disagree"; return $state }
         if ($coreMatch -ne "match") { $state.Reason = "manifest has no usable core path"; return $state }
         if (@($manifest.PSObject.Properties.Name) -cnotcontains "cvfCoreCommit") { $state.Reason = "manifest has no cvfCoreCommit field"; return $state }
+        # An ambiguous pin cannot establish that an unlisted project is dormant.
+        $null = Get-CvfPinSpan $bytes
         $pin = $manifest.cvfCoreCommit
         if ($pin -isnot [string] -or $pin -notmatch '\A[0-9a-f]{7,}\z') { $state.Reason = "cvfCoreCommit is not 7 or more hex characters"; return $state }
         if (-not $Head) { $state.Reason = "the current Core commit cannot be read"; return $state }

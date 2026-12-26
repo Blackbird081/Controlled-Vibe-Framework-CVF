@@ -136,8 +136,8 @@ Public distribution status tra ve mot trong bon verdict:
 | Verdict | Y nghia | Hanh dong |
 |---|---|---|
 | `CURRENT` | Core, root artifacts va active public profile dong bo | Tiep tuc lam viec |
-| `UPDATE_AVAILABLE` | Public `main` co revision moi | Chay update, sau do test lai |
-| `DRIFTED` | Profile version, source commit hoac artifact hash khong khop | Update neu core cu; repair neu root/profile bi drift |
+| `UPDATE_AVAILABLE` | Public `main` co revision moi | Bao chu du an; chi cap nhat khi chu du an dong y, theo muc 7 |
+| `DRIFTED` | Profile version, source commit hoac artifact hash khong khop | Repair neu root/profile bi drift; neu core cu thi bao chu du an va lam theo muc 7 |
 | `REPAIR_REQUIRED` | Thieu core, sai remote, thieu artifact hoac manifest hong | Dung project work va chay repair/diagnostic |
 
 Kiem tra local, khong goi remote:

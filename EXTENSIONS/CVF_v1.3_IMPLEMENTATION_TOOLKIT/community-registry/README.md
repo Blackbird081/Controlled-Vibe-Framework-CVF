@@ -81,7 +81,8 @@ python scripts/search.py --risk R1
 ### Use a Contract
 
 ```python
-from cvf_sdk import SkillContract, SkillRegistry
+# Run from the toolkit directory.
+from sdk import SkillContract, SkillRegistry
 
 # Load from community registry
 contract = SkillContract.from_yaml(
@@ -144,16 +145,12 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines.
 ### With CVF SDK
 
 ```python
-from cvf_sdk import CommunityRegistry
-
-# Initialize with registry path
-community = CommunityRegistry("path/to/community-registry")
-
-# Search
-results = community.search(domain="development", risk="R1")
-
-# Load contract
-contract = community.get("CODE_REVIEW_v1")
+# Continue with the registry populated in "Use a Contract".
+results = [
+    item.contract for item in registry.list_capabilities(domain="development")
+    if item.contract.risk_level.value == "R1"
+]
+print([contract.capability_id for contract in results])
 ```
 
 ### With CI/CD

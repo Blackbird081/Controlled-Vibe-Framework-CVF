@@ -7,6 +7,7 @@ Adapter for Anthropic Claude models.
 import os
 from typing import Dict, Any, Optional
 
+from ._provider_transport import provider_options
 from .base_adapter import BaseAdapter
 from ..models.skill_contract import SkillContract
 
@@ -21,7 +22,7 @@ class ClaudeAdapter(BaseAdapter):
     def __init__(
         self,
         api_key: Optional[str] = None,
-        model: str = "claude-sonnet-4-20250514",
+        model: str = "claude-haiku-5-5",
         actor: str = "claude_adapter",
     ):
         """
@@ -33,7 +34,7 @@ class ClaudeAdapter(BaseAdapter):
             actor: Actor name for audit traces
         """
         super().__init__(adapter_id=f"claude_{model}", actor=actor)
-        self.api_key = api_key or os.environ.get("ANTHROPIC_API_KEY")
+        self.api_key = (api_key if api_key is not None else os.getenv("ANTHROPIC_API_KEY", "")).strip()
         self.model = model
         self._client = None
     
@@ -43,14 +44,19 @@ class ClaudeAdapter(BaseAdapter):
     
     def _get_client(self):
         """Get or create Anthropic client"""
+        if not self.api_key:
+            raise ValueError("Claude requires api_key or ANTHROPIC_API_KEY")
         if self._client is None:
             try:
-                from anthropic import Anthropic
-                self._client = Anthropic(api_key=self.api_key)
-            except ImportError:
+                from anthropic import Anthropic, DefaultHttpxClient
+            except ModuleNotFoundError as exc:
+                if exc.name != "anthropic":
+                    raise
                 raise ImportError(
                     "anthropic package required. Install with: pip install anthropic"
-                )
+                ) from exc
+            options = provider_options("anthropic", client_factory=DefaultHttpxClient)
+            self._client = Anthropic(api_key=self.api_key, **options)
         return self._client
     
     def _build_prompt(self, contract: SkillContract, inputs: Dict[str, Any]) -> str:
@@ -126,7 +132,14 @@ class ClaudeAdapter(BaseAdapter):
             ],
         )
         
-        response_text = response.content[0].text
+        # A message can start with non-text blocks and split the answer across blocks.
+        response_text = "".join(block.text for block in response.content if block.type == "text")
+        if response.stop_reason not in ("end_turn", "stop_sequence"):
+            known = ("max_tokens", "refusal", "tool_use", "pause_turn", "model_context_window_exceeded")
+            reason = response.stop_reason if response.stop_reason in known else "unknown"
+            raise ValueError(f"Claude returned no complete text answer (stop_reason={reason})")
+        if not response_text.strip():
+            raise ValueError("Claude returned an empty text answer")
         
         return self._parse_response(response_text, contract)
     

@@ -164,7 +164,7 @@
       "sourceFingerprints": [
         {
           "path": ".github/workflows/documentation-testing.yml",
-          "sha256": "0cc543ed650c3a5f2bb63cb03c78fca2b68c865cdc907738789bd3d7358ee148",
+          "sha256": "1a05a4f0b2c90b9d9c21ef8c1e6fc91fc7628992b022934051c734daae8bf7dd",
           "evidenceRole": "CI workflow; its conformance job here checks the scenario registry and does not invoke the conformance runner",
           "provenanceSha256": "d3e851fb5dbdbb5f69041bb16cf4d31eba19c1220c1c4c432547b58e46024061",
           "publicDisposition": "PUBLIC_SOURCE_ONLY_NOT_INVOCATION_PROOF"

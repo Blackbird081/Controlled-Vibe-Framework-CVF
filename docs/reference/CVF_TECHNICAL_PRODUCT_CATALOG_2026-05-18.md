@@ -48,6 +48,29 @@ result is a notice, not permission to update. An installed wrapper or hidden Cor
 change does not perform the check. The test suites for this behaviour are not
 distributed in this repository.
 
+## Python SDK adapters: official destinations and complete answers
+
+In the [toolkit](../../EXTENSIONS/CVF_v1.3_IMPLEMENTATION_TOOLKIT/README.md),
+`OpenAIAdapter` and `ClaudeAdapter` send provider requests only by POST to the
+official OpenAI or Anthropic address. They connect directly, ignoring proxy and
+certificate settings from the environment, refuse redirects, and stop when the
+environment supplies custom headers or another base URL. A key is required.
+Success is returned only for a complete, non-empty text answer. The default
+models are `gpt-6.1-terra` and `claude-haiku-5-5`; an explicit model choice is
+kept. The connection rules are in
+[_provider_transport.py](../../EXTENSIONS/CVF_v1.3_IMPLEMENTATION_TOOLKIT/sdk/adapters/_provider_transport.py)
+and the offline tests in
+[test_provider_destinations.py](../../EXTENSIONS/CVF_v1.3_IMPLEMENTATION_TOOLKIT/sdk/tests/unit/test_provider_destinations.py).
+
+Verified: offline suites on the minimum (`openai` 1.57.2, `anthropic` 1.17.0)
+and the then latest vendor packages, and one owner-approved request per provider
+through the adapter. The OpenAI request was made before the final connection and
+completion checks were added.
+
+Bounds: other models, the Web product and the TypeScript gateway are not covered
+by this entry. A network that needs a proxy or custom certificates will fail.
+This entry makes no release claim.
+
 ## Scope
 
 Audience:

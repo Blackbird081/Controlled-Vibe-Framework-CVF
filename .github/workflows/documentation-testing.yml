@@ -763,7 +763,7 @@ jobs:
         continue-on-error: false
 
   test:
-    name: Unit Tests
+    name: Unit Tests (${{ matrix.python-version }}${{ matrix.label }})
     runs-on: ubuntu-24.04
     env:
       PYTHONPATH: ${{ github.workspace }}/EXTENSIONS/CVF_v1.3_IMPLEMENTATION_TOOLKIT
@@ -771,7 +771,15 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        python-version: ['3.9', '3.10', '3.11']
+        include:
+          - python-version: '3.9'
+          - python-version: '3.10'
+          - python-version: '3.11'
+            label: ' minimum SDKs'
+            providers: 'openai==1.57.2 anthropic==1.17.0'
+          - python-version: '3.11'
+            label: ' latest SDKs'
+            providers: 'openai anthropic'
 
     steps:
       - uses: actions/checkout@v3
@@ -786,13 +794,31 @@ jobs:
           python -m pip install --upgrade pip
           pip install pytest pytest-cov PyYAML
 
+      - name: Install provider SDKs for offline adapter tests
+        if: matrix.providers
+        run: python -m pip install ${{ matrix.providers }}
+
       - name: Run unit tests
         run: |
           pytest EXTENSIONS/CVF_v1.3_IMPLEMENTATION_TOOLKIT/sdk/tests/unit \
             -v \
+            --junitxml=unit-results.xml \
             --cov=EXTENSIONS/CVF_v1.3_IMPLEMENTATION_TOOLKIT/sdk \
             --cov-report=xml \
             --cov-report=html
+
+      - name: Require provider tests to run without skips
+        if: matrix.providers
+        run: |
+          python - <<'PY'
+          import xml.etree.ElementTree as ET
+          cases = [case for case in ET.parse("unit-results.xml").iter("testcase")
+                   if case.get("classname", "").endswith("test_provider_destinations")]
+          skipped = [case.get("name") for case in cases if case.find("skipped") is not None]
+          if not cases or skipped:
+              raise SystemExit(f"Provider tests collected={len(cases)}, skipped={skipped}")
+          print(f"Ran {len(cases)} provider tests without skips")
+          PY
 
       - name: Upload coverage to Codecov
         uses: codecov/codecov-action@v3

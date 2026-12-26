@@ -27,7 +27,6 @@ def main():
     # Create adapter
     # Note: Set ANTHROPIC_API_KEY environment variable
     adapter = ClaudeAdapter(
-        model="claude-sonnet-4-20250514",
         actor="example_script"
     )
     

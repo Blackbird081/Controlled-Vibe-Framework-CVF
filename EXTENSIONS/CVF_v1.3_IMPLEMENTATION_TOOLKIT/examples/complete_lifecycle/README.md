@@ -105,6 +105,7 @@ capability = registry.register(
 print(f"State: {capability.state}")  # PROPOSED
 
 # Approve after review
+capability.record_audit(auditor="reviewer@example.com")
 capability.approve(
     actor="reviewer@example.com",
     reason="Contract meets all requirements"
@@ -135,11 +136,8 @@ print(f"Can execute: {capability.can_execute}")  # True
 ```python
 from sdk.adapters import ClaudeAdapter
 
-# Create adapter
-adapter = ClaudeAdapter(
-    api_key="your-api-key",
-    model="claude-sonnet-4-20250514"
-)
+# Use ANTHROPIC_API_KEY only for an authorized call.
+adapter = ClaudeAdapter()
 
 # Resolve capability from registry
 capability = registry.resolve(

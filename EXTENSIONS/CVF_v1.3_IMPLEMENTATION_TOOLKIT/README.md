@@ -31,11 +31,34 @@ while maintaining CVF's governance-first principles.
 ### Python SDK
 
 ```bash
-# Install from local path
-pip install -e ./sdk
+# Run from the toolkit directory or copy sdk/ into your project first.
+python -m pip install PyYAML
 
-# Or copy sdk/ folder to your project
+# Optional OpenAI adapter
+python -m pip install "openai>=1.57.2"
+python -c "from sdk import OpenAIAdapter; print(OpenAIAdapter().model)"
 ```
+
+For Claude, install PyYAML as above and use the following commands from
+the same directory. The OpenAI package is optional.
+
+```bash
+python -m pip install "anthropic>=1.17.0"
+python -c "from sdk import ClaudeAdapter; print(ClaudeAdapter().model)"
+```
+
+Both model checks run locally without a key. Each provider package supplies
+its own HTTP client. Pass the matching API key to the adapter only for an
+authorized run. An explicit model selection is preserved on failure.
+
+| Adapter | Default model | Example override | Completion limit |
+|---|---|---|---|
+| OpenAI | `gpt-6.1-terra` | `OpenAIAdapter(model="gpt-6.2-sol")` | `max_completion_tokens=4096` |
+| Claude | `claude-haiku-5-5` | `ClaudeAdapter(model="claude-sonnet-5-6")` | `max_tokens=4096` |
+
+Terra uses `reasoning_effort="none"`. For Claude, use
+`ClaudeAdapter(api_key=key)` with an application-provided key. Keep keys out
+of source files and logs.
 
 ### TypeScript SDK
 
@@ -67,32 +90,68 @@ python cli/cvf_validate.py validate path/to/contract.yaml
 
 ### 2. Use the SDK
 
-```python
-from cvf_sdk import SkillRegistry, SkillContract
+Run from the toolkit directory. This local example models a completed
+contract review. In a real project, record the actual review and approval
+before activation. These steps grant no permission to spend API credits.
 
-# Load registry
+```python
+from sdk import SkillRegistry, SkillContract
+
 registry = SkillRegistry()
-
-# Load and validate contract
-contract = SkillContract.from_yaml("my_skill.contract.yaml")
-registry.register(contract)
-
-# Check if capability can be executed
-if registry.can_execute("MY_CAPABILITY_ID", archetype="Execution", phase="C"):
-    result = registry.get_adapter("claude").execute(contract, inputs={...})
+contract = SkillContract.from_yaml(
+    "community-registry/contracts/development/code_review.contract.yaml"
+)
+capability = registry.register(contract)
+capability.record_audit(auditor="demo-reviewer")
+capability.approve(actor="demo-reviewer")
+capability.activate(actor="demo-owner")
+allowed, reason = registry.can_execute(
+    contract.capability_id, archetype="Execution", phase="C"
+)
+print(allowed, reason)  # True OK
 ```
 
-### 3. Use Agent Adapter
+### 3. Use the OpenAI adapter
+
+Continue in the same session with the sample contract above. Run this
+block only after authorization for the provider call and its cost.
 
 ```python
-from cvf_sdk.adapters import ClaudeAdapter
+from sdk import OpenAIAdapter
 
-adapter = ClaudeAdapter(api_key="...")
-result = adapter.execute(contract, inputs={"query": "..."})
-
-# Result includes audit trace
-print(result.trace)
+if allowed:
+    result = OpenAIAdapter().execute(contract, inputs={"code": "def add(a, b): return a + b"})
+    print(result.success, result.trace.error)
 ```
+
+#### Python adapter connection settings
+
+Leave the base URL variables unset for normal use. If set, each must match
+the value below, with an optional trailing slash. A different value causes
+`Provider destination denied` before the request is sent.
+
+| Adapter | Environment variable | Allowed base URL | Only permitted POST path |
+|---|---|---|---|
+| `OpenAIAdapter` | `OPENAI_BASE_URL` | `https://api.openai.com/v1` | `/v1/chat/completions` |
+| `ClaudeAdapter` | `ANTHROPIC_BASE_URL` | `https://api.anthropic.com` | `/v1/messages` |
+
+Both [adapters](sdk/adapters/_provider_transport.py) require a nonblank
+`api_key` or, when omitted, `OPENAI_API_KEY` or `ANTHROPIC_API_KEY` as
+appropriate. They stop before client creation if the key is missing.
+Unset `OPENAI_CUSTOM_HEADERS` and `ANTHROPIC_CUSTOM_HEADERS` for the
+corresponding adapter. It rejects custom headers from the environment.
+
+Both adapters refuse redirects and explicitly select direct connections
+even with `HTTPS_PROXY` or `ALL_PROXY` set. They disable environment-based
+HTTP configuration with `trust_env=False`. A network requiring a proxy or
+a custom certificate bundle may report a connection error.
+`health_check()` only checks whether the client can be constructed. It sends
+no request and cannot confirm network access.
+
+For a compatible server that needs no provider key, use
+[`GenericAdapter`](sdk/adapters/generic_adapter.py) with an explicitly chosen
+`base_url` and `api_type="openai_compatible"`. The caller is responsible for
+the destination and the data sent to it.
 
 ### 4. TypeScript SDK Example (Registry + Audit)
 

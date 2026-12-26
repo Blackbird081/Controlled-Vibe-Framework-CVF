@@ -297,6 +297,11 @@ Extension/version mới **bắt buộc** phải tôn trọng:
 10. **KB auto-update mandatory** — Sau mỗi lần nâng cấp/bổ sung version mới, **phải cập nhật file này** (Section II, III, X) để nó luôn là base chính xác cho lần bổ sung sau
 11. **Depth audit mandatory before deeper layering** — Không tiếp tục đào sâu roadmap nếu chưa chứng minh được `risk reduction`, `decision value`, và `machine-enforceable closure`
 
+Shared workspace Core: it moves only on the owner's decision, with every
+dependent project named and the expected commit given; what the scan cannot
+observe stops the run, and an overlay is not written into it. See
+[ADR-062](CVF_ARCHITECTURE_DECISIONS.md#adr-062-a-shared-core-moves-only-on-the-owners-named-decision).
+
 ---
 
 ## XII. CHECKLIST ĐỊNH VỊ EXTENSION MỚI

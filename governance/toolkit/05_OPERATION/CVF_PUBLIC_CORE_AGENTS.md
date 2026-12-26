@@ -4,9 +4,11 @@ Memory class: POINTER_RECORD
 
 Status: PUBLIC_CORE_ACTIVE
 
+**Human and agent collaboration.** Users can be domain experts without coding experience. Learn how they work. Suggestions alone grant no permission. Act on clear decisions without asking again. Users set goals, scope, permissions, spending limits and stop conditions, decide business trade-offs and accept results. Agents challenge assumptions with evidence, choose methods within scope, check each other's work and test the full workflow before handoff. At a boundary, pause only affected work. Distinguish business constraints from preferences. Keep preferences local and turn recurring defects into regression tests.
+
 ## Purpose
 
-Provide public-safe startup instructions for agents using the public CVF core.
+Follow [Before acting](docs/reference/CVF_WORKSPACE_RULES.md#before-acting) when using the public CVF core.
 
 ## Scope / Target / Owner Boundary
 
@@ -52,7 +54,8 @@ CVF-Workspace/
   WORKSPACE_RULES.md
 ```
 
-Bootstrap or reconcile a workspace with:
+Bootstrap a project with the command below. It clones the core only when the
+workspace has none; an existing core is not moved to another commit.
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File scripts\new-cvf-workspace.ps1 `
@@ -60,16 +63,18 @@ powershell -ExecutionPolicy Bypass -File scripts\new-cvf-workspace.ps1 `
   -ProjectName "<project-name>"
 ```
 
-If an existing hidden core clone is stale or has unrelated history, run:
-
-```powershell
-powershell -ExecutionPolicy Bypass -File scripts\update_cvf_workspace_public_core.ps1 `
-  -WorkspaceRoot "<workspace-root>"
-```
+An existing hidden core is shared by every project in the workspace. A stale
+core, unrelated history or a report that it is behind the remote is not
+permission to update it: tell the workspace owner. Updating it stops every
+project pinned to its current commit until that project's pin is changed. The
+owner decides per project; dormant projects are left on their pin. The updater
+needs each dependent project named in the repin list or the staying list, plus
+the expected commit; a list records the owner's decision and does not grant it.
+Full procedure: [Update Flow](docs/reference/CVF_WORKSPACE_RULES.md#update-flow).
 
 ## Live Governance Proof
 
-Any release-quality claim that CVF controls AI or agent behavior must run:
+Proof requirements never grant permission. Every agent needs explicit operator permission for that run, including free calls and key checks. Without it, record the proof as absent. For an authorized release-quality claim that CVF controls AI or agent behavior, run the following command.
 
 ```bash
 python scripts/run_cvf_release_gate_bundle.py --json

@@ -46,7 +46,7 @@ workspace.
 
 The short version is:
 
-1. refresh the workspace public core and wrapper set;
+1. confirm the workspace has the public core and wrapper set, without updating a shared core;
 2. select the `paid-user-safe` rule-pack profile;
 3. verify the active manifest;
 4. create or refresh the downstream project;

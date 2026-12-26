@@ -28,10 +28,12 @@ $corePath = Resolve-FromProject $projectResolved $manifest.cvfCoreRelativePath
 $workspaceRulesPath = Resolve-FromProject $projectResolved $manifest.workspaceRulesRelativePath
 $workspaceRoot = Split-Path -Parent $workspaceRulesPath
 
+$clonedHere = $false
 if (-not (Test-Path -LiteralPath $corePath -PathType Container)) {
     New-Item -ItemType Directory -Path $workspaceRoot -Force | Out-Null
     git -c core.longpaths=true clone $manifest.cvfCoreRepository $corePath
     if ($LASTEXITCODE -ne 0) { throw "CVF core clone failed" }
+    $clonedHere = $true
 }
 
 git -C $corePath config core.longpaths true
@@ -57,6 +59,11 @@ if ($LASTEXITCODE -ne 0) {
 
 $head = (git -C $corePath rev-parse HEAD | Out-String).Trim()
 if (-not $head.StartsWith($pin, [System.StringComparison]::OrdinalIgnoreCase)) {
+    # The Core is shared by every project in the workspace: only a clone made by this
+    # run may be moved for one project.
+    if (-not $clonedHere) {
+        throw "The hidden CVF core is shared by every project in this workspace and is not moved for one of them. It is at $head; this project pins $pin. Ask the workspace owner. The Core moves only through scripts\update_cvf_workspace_public_core.ps1 with the project lists (-UpdateProjectManifests -ProjectListPath, -StayingProjectListPath) and -ExpectedCoreCommit."
+    }
     git -C $corePath merge-base --is-ancestor $head $pin 2>$null
     if ($LASTEXITCODE -ne 0) {
         throw "Hidden core cannot fast-forward safely to pinned commit. Local=$head Pin=$pin"
@@ -79,7 +86,21 @@ $binding | ConvertTo-Json -Depth 4 | Set-Content -LiteralPath $bindingPath -Enco
 
 if (-not (Test-Path -LiteralPath $workspaceRulesPath -PathType Leaf)) {
     $sourceRules = Join-Path $corePath "docs\reference\CVF_WORKSPACE_RULES.md"
-    Copy-Item -LiteralPath $sourceRules -Destination $workspaceRulesPath
+    $rulesLibrary = Join-Path $corePath "scripts\lib\CvfWorkspaceRules.ps1"
+    if (Test-Path -LiteralPath $rulesLibrary -PathType Leaf) {
+        . $rulesLibrary
+        $section = Get-CvfBeforeActingSection -CorePath $corePath
+        $source = [IO.File]::ReadAllText($sourceRules)
+        $offset = $source.IndexOf($section, [StringComparison]::Ordinal)
+        $markedSection = (Merge-CvfBeforeActingSection -Content "" -Section $section).TrimEnd()
+        $rules = $source.Remove($offset, $section.Length).Insert($offset, $markedSection)
+        # A pinned Core older than the shared Core warning has no such function.
+        if (Get-Command Merge-CvfSharedCoreSection -ErrorAction SilentlyContinue) { $rules = Merge-CvfSharedCoreSection -Content $rules }
+        Set-Content -LiteralPath $workspaceRulesPath -Value $rules -Encoding utf8 -NoNewline
+    }
+    else {
+        Copy-Item -LiteralPath $sourceRules -Destination $workspaceRulesPath
+    }
 }
 
 $doctor = Join-Path $corePath "scripts\check_cvf_workspace_agent_enforcement.ps1"

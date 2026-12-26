@@ -38,18 +38,24 @@ ingest, evidence bridge, hooks, and hidden-core reconciliation scripts.
 
 ## Workspace Continuation
 
-For an existing workspace with a stale or unrelated hidden-core history, run:
+First installation: when the workspace has no hidden core,
+`scripts/new-cvf-workspace.ps1` clones it. Nothing depends on it yet.
 
-```powershell
-powershell -ExecutionPolicy Bypass -File scripts\update_cvf_workspace_public_core.ps1 `
-  -WorkspaceRoot "<workspace-root>" `
-  -UpdateProjectManifests
-```
+Routine update: an existing hidden core is shared by every project in the
+workspace. A stale core, unrelated history or a report that it is behind the
+remote is not permission to update it: tell the workspace owner. Updating it
+stops every project pinned to its current commit until that project's pin is
+changed. The owner decides per project; dormant projects are left on their pin.
+The updater needs each dependent project named in the repin list or the staying
+list, plus the expected commit; a list records the owner's decision and does not
+grant it. Full procedure: `docs/reference/CVF_WORKSPACE_RULES.md`, section
+"Update Flow".
 
 ## Protocol / Contract / Requirements
 
 Derive the current public tip from git, keep downstream projects as siblings,
-and reconcile stale hidden cores through backup plus fresh clone.
+and replace a stale hidden core only on the owner's decision, through the
+updater's backup plus fresh clone.
 
 ## Enforcement / Verification
 

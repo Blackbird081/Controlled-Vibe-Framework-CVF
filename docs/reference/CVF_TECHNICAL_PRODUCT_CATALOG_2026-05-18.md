@@ -26,6 +26,28 @@ asking the owner a business question. The [workspace rules](CVF_WORKSPACE_RULES.
 describe the same route. Missing optional files do not block work. The project
 retains decision authority. Existing customized instructions require a merge.
 
+## Shared Core updates in a workspace
+
+Every project in a workspace shares `.Controlled-Vibe-Framework-CVF/`, and a
+project pinned to the previous commit stops at its activation gate
+(`ACT_CORE_INTEGRITY`) when that folder moves. The
+[updater](../../scripts/update_cvf_workspace_public_core.ps1) plans before it
+writes and stops while a dependent project is named in neither the repin list
+nor the staying list. A list records the owner's decision and does not grant it.
+Only listed pins change, the old Core is backed up, and a run that fails late
+restores what it changed and names what it could not restore. The generated root
+wrappers no longer pull the Core in place, and `-OverlaySourcePath` is refused.
+The shared functions are in
+[CvfWorkspaceRules.ps1](../../scripts/lib/CvfWorkspaceRules.ps1); the procedure
+is in [Update Flow](CVF_WORKSPACE_RULES.md#update-flow).
+
+Bounds: the project scan reaches three folder levels below the workspace and does
+not enter links, `.git` or `node_modules`. The workspace doctor warns when the
+Core is only behind `origin/main` and fails when the history has diverged; either
+result is a notice, not permission to update. An installed wrapper or hidden Core older than this
+change does not perform the check. The test suites for this behaviour are not
+distributed in this repository.
+
 ## Scope
 
 Audience:

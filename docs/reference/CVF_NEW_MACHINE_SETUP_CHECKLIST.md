@@ -68,14 +68,18 @@ powershell -ExecutionPolicy Bypass -File scripts\new-cvf-workspace.ps1 `
   -ProjectName "<project-name>"
 ```
 
-If the workspace already has an old hidden core clone, reconcile it without
-merging unrelated histories:
+On a first installation (the workspace has no hidden core yet) this command
+clones the core, and nothing depends on it yet. It does not move a core that
+already exists to another commit.
 
-```powershell
-powershell -ExecutionPolicy Bypass -File scripts\update_cvf_workspace_public_core.ps1 `
-  -WorkspaceRoot "<workspace-root>" `
-  -UpdateProjectManifests
-```
+A workspace that already has a hidden core shares it among all its projects. An
+old core, or a report that it is behind the remote, is not permission to update
+it: tell the workspace owner. Updating it stops every project pinned to its
+current commit until that project's pin is changed. The owner decides per
+project; dormant projects are left on their pin. The updater needs each
+dependent project named in the repin list or the staying list, plus the expected
+commit; a list records the owner's decision and does not grant it. Full
+procedure: [Update Flow](CVF_WORKSPACE_RULES.md#update-flow).
 
 Install decision rule:
 

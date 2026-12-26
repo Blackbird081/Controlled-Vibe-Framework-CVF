@@ -62,8 +62,14 @@ The standard hidden core is a clone of:
 The workspace doctor must verify that the hidden core has the public-safe
 workspace kit, tracks the public remote, and matches `origin/main`. If an old
 hidden clone has unrelated history, do not merge it into the current public
-history. Run `scripts/update_cvf_workspace_public_core.ps1` so the old clone is
-backed up and replaced by a fresh public clone.
+history.
+
+The core is shared by every project in the workspace, so a stale core or a
+failed freshness check is not permission to update it: tell the workspace
+owner. On the owner's decision, `scripts/update_cvf_workspace_public_core.ps1`
+backs up the old clone and replaces it with a fresh public clone, with each
+dependent project named in the repin list or the staying list plus the expected
+commit. Full procedure: `docs/reference/CVF_WORKSPACE_RULES.md`, "Update Flow".
 
 ## Enforcement Surface
 

@@ -73,15 +73,19 @@ Kiểm tra riêng catalog (Artifact Registry / Module Registry / generated views
 powershell -ExecutionPolicy Bypass -File "D:\CVF-Workspace\Trading-Tools\scripts\manage_cvf_downstream_catalog.ps1" -Check
 ```
 
-Nếu `.Controlled-Vibe-Framework-CVF` đã tồn tại từ lịch sử cũ hoặc lệch với
-public `origin/main`, không merge hai history. Reconcile bằng backup + fresh
-public clone:
+**Cài lần đầu** (workspace chưa có `.Controlled-Vibe-Framework-CVF`): lệnh
+bootstrap ở trên clone public repo vào đó; lúc này chưa dự án nào phụ thuộc.
+Nếu thư mục đã có, lệnh bootstrap dùng Core đang có và không chuyển nó sang
+commit khác.
 
-```powershell
-powershell -ExecutionPolicy Bypass -File .\scripts\update_cvf_workspace_public_core.ps1 `
-  -WorkspaceRoot "D:\CVF-Workspace" `
-  -UpdateProjectManifests
-```
+**Cập nhật Core dùng chung:** Core này dùng chung cho mọi dự án trong
+workspace. Core cũ, lệch history hay bị báo là chậm hơn remote đều không phải
+là quyền cập nhật: hãy báo chủ workspace. Cập nhật làm dừng mọi dự án đang ghim
+commit hiện tại cho tới khi ghim của dự án đó được đổi; chủ dự án quyết định
+cho từng dự án, dự án đang ngủ giữ nguyên ghim. Lệnh cập nhật đòi mỗi dự án
+phụ thuộc phải có tên trong danh sách đổi ghim hoặc danh sách ở lại, kèm commit
+đích mong đợi; danh sách chỉ ghi lại quyết định, không cấp quyền. Quy trình đầy
+đủ: [Update Flow](reference/CVF_WORKSPACE_RULES.md#update-flow).
 
 Doctor kiểm tra enforcement artifacts, public bootstrap kit, đúng public
 remote và freshness so với `origin/main`. Live governance proof vẫn là gate

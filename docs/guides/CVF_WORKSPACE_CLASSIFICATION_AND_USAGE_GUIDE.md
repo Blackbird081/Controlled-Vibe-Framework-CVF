@@ -251,25 +251,47 @@ hoac acceptance evidence cua project.
 
 ### Cap nhat public core
 
+**Canh bao truoc moi lan cap nhat Core:** lenh cap nhat chuyen Core dung chung cua
+moi project trong workspace; project dang ghim commit cu se dung voi
+`ACT_CORE_INTEGRITY`. Khong cap nhat chi vi mot project, vi vua mo lai may, hay vi
+ban kiem tra bao Core da cu. Hay bao chu du an nhung project nao dang ghim commit
+hien tai va cho chu du an dong y. Danh sach chi ghi lai quyet dinh do, khong tu
+cap quyen. Bo tham so cua danh sach nao khong co ten.
+
+Moi danh sach la mot mang JSON UTF-8 gom ten thu muc project, vi du
+`["project-a", "project-b"]`.
+
 Voi `public-free` hoac `paid-user-safe`:
 
 ```powershell
-.\Manage-CVF-Workspace.ps1 -Action Update -RunGate
+.\Manage-CVF-Workspace.ps1 -Action Update -RunGate `
+  -ExpectedCoreCommit "<approved-commit>" `
+  -UpdateProjectManifests -ProjectListPath ".\projects-to-repin.json" `
+  -StayingProjectListPath ".\projects-staying.json"
 ```
 
 Hoac dung wrapper tuong duong:
 
 ```powershell
-.\Update-CVF-Workspace.ps1 -RunGate
+.\Update-CVF-Workspace.ps1 -RunGate `
+  -ExpectedCoreCommit "<approved-commit>" `
+  -UpdateProjectManifests -ProjectListPath ".\projects-to-repin.json" `
+  -StayingProjectListPath ".\projects-staying.json"
 ```
 
 Voi `operator-local`, khong giao private profile cho public manager. Cap nhat
-hidden public core bang fast-forward, sau do materialize lai operator rule pack
-tu provenance repository da duoc operator chap thuan:
+hidden public core bang updater cua workspace (khong dung lenh git de keo Core
+tai cho), sau do materialize lai operator rule pack tu provenance repository da
+duoc operator chap thuan:
 
 ```powershell
 git -C ".\.Controlled-Vibe-Framework-CVF" status --short
-git -C ".\.Controlled-Vibe-Framework-CVF" pull --ff-only
+powershell -ExecutionPolicy Bypass `
+  -File ".\.Controlled-Vibe-Framework-CVF\scripts\update_cvf_workspace_public_core.ps1" `
+  -WorkspaceRoot (Get-Location).Path `
+  -ExpectedCoreCommit "<approved-commit>" `
+  -UpdateProjectManifests -ProjectListPath ".\projects-to-repin.json" `
+  -StayingProjectListPath ".\projects-staying.json"
 
 powershell -ExecutionPolicy Bypass `
   -File "<provenance-root>\scripts\install_cvf_workspace_root_wrappers_public.ps1" `
@@ -282,7 +304,7 @@ powershell -ExecutionPolicy Bypass `
   -AllowProvenanceContinuity
 ```
 
-Dung lai neu hidden core dirty; khong pull de de len local edits.
+Dung lai neu hidden core dirty; khong ghi de len local edits.
 
 ### Sua root artifacts/public profile
 
@@ -341,9 +363,9 @@ project thay doi.
 
 | Dau hieu | Nguyen nhan thuong gap | Xu ly |
 |---|---|---|
-| Khong co `Manage-CVF-Workspace.ps1` | Root wrappers cu | Chay `Update-CVF-Workspace.ps1`; neu wrapper cung thieu, dung reconciler trong hidden core |
-| `UPDATE_AVAILABLE` | Public core chua theo remote | Update voi `-RunGate` |
-| `PROFILE_SOURCE_DRIFT` | Profile tao tu core commit cu | Update hoac materialize lai active profile |
+| Khong co `Manage-CVF-Workspace.ps1` | Root wrappers cu | Chay `Repair-CVF-Workspace.ps1` (khong doi Core); neu can cap nhat Core thi lam theo muc 7 |
+| `UPDATE_AVAILABLE` | Public core chua theo remote | Bao chu du an; chi cap nhat khi chu du an dong y, theo muc 7 |
+| `PROFILE_SOURCE_DRIFT` | Profile tao tu core commit cu | Materialize lai active profile; cap nhat Core chi theo muc 7 |
 | `PROFILE_ARTIFACT_DRIFT` | File trong rule pack bi sua tay | Repair/rematerialize; khong sua generated pack truc tiep |
 | `ROOT_ARTIFACT_MISSING` | Root wrapper/guide bi xoa | Repair public workspace hoac chay installer wrapper phu hop |
 | Repair tu choi `operator-local` | Public repair chi ho tro public profiles | Dung operator rule-pack wrapper tu provenance source |

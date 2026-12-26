@@ -130,7 +130,7 @@ python scripts/run_cvf_release_gate_bundle.py --json
 powershell -ExecutionPolicy Bypass -File .\scripts\check_cvf_workspace_agent_enforcement.ps1 -ProjectPath "<project>"
 
 # Existing hidden-core reconciliation (backup + fresh public clone)
-powershell -ExecutionPolicy Bypass -File .\scripts\update_cvf_workspace_public_core.ps1 -WorkspaceRoot "<workspace-root>" -UpdateProjectManifests
+powershell -ExecutionPolicy Bypass -File .\scripts\update_cvf_workspace_public_core.ps1 -WorkspaceRoot "<workspace-root>"
 
 # Multi-sample downstream proof (creates 3 temp samples automatically)
 powershell -ExecutionPolicy Bypass -File .\scripts\w114_cp7_multi_sample_downstream_proof.ps1

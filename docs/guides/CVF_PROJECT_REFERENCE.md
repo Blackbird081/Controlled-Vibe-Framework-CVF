@@ -82,11 +82,17 @@ against `origin/main`. It does not prove hosted CI, real adoption or runtime AI
 enforcement. [START_HERE.md](../../START_HERE.md) section 6 lists what is and is not
 enforced for an outside coding agent.
 
-To refresh an older workspace copy without merging histories:
+The workspace copy is shared by every project in the workspace. Updating it stops, at their activation gate (`ACT_CORE_INTEGRITY`), the projects pinned to the previous commit. Never update for one project's benefit, on a restart or because a check reports the copy is behind; tell the owner which projects pin the current commit and wait for the owner's yes. The project lists record that decision; they do not grant it.
+
+After the owner's yes, to replace an older workspace copy without merging histories, list folder names in UTF-8 JSON files, such as `["project-a", "project-b"]`: the projects to repin, and the projects that stay on the old pin and stop until repinned. Leave out a list that would be empty.
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File .\scripts\update_cvf_workspace_public_core.ps1 `
-  -WorkspaceRoot "C:\CVF-Workspace" -UpdateProjectManifests
+cd "C:\CVF-Workspace"
+powershell -ExecutionPolicy Bypass -File .\.Controlled-Vibe-Framework-CVF\scripts\update_cvf_workspace_public_core.ps1 `
+  -WorkspaceRoot "C:\CVF-Workspace" `
+  -ExpectedCoreCommit "<approved-commit>" `
+  -UpdateProjectManifests -ProjectListPath ".\projects-to-repin.json" `
+  -StayingProjectListPath ".\projects-staying.json"
 ```
 
 See [Workspace Rules](../../docs/reference/CVF_WORKSPACE_RULES.md), the

@@ -14,6 +14,7 @@ $ErrorActionPreference = "Stop"
 
 . (Join-Path $PSScriptRoot "lib\downstream_catalog\CvfDownstreamCatalogLib.ps1")
 . (Join-Path $PSScriptRoot "lib\downstream_catalog\CvfDownstreamBootstrapContent.ps1")
+. (Join-Path $PSScriptRoot "lib\CvfWorkspaceRules.ps1")
 . (Join-Path $PSScriptRoot "lib\downstream_governance\CvfDownstreamGateProfile.ps1")
 
 function Write-Info([string]$Message) {
@@ -93,6 +94,7 @@ $requiredPublicCoreFiles = @(
     "scripts\initialize_cvf_repository_clone.ps1",
     "scripts\update_cvf_workspace_public_core.ps1",
     "scripts\write_cvf_workspace_web_evidence_bridge.ps1",
+    "scripts\lib\CvfWorkspaceRules.ps1",
     "scripts\lib\downstream_catalog\CvfDownstreamCatalogLib.ps1",
     "scripts\lib\downstream_catalog\CvfDownstreamBootstrapContent.ps1",
     "scripts\lib\downstream_catalog\CvfWorkspaceDoctorLiveReadiness.ps1",
@@ -118,7 +120,7 @@ $missingCoreFiles = @($requiredPublicCoreFiles | Where-Object {
     -not (Test-Path -LiteralPath (Join-Path $cvfCorePath $_) -PathType Leaf)
 })
 if ($missingCoreFiles.Count -gt 0) {
-    throw "CVF public core workspace kit is incomplete. Missing: $($missingCoreFiles -join ', '). Reconcile the hidden core with scripts/update_cvf_workspace_public_core.ps1 before bootstrapping a project."
+    throw "CVF public core workspace kit is incomplete. Missing: $($missingCoreFiles -join ', '). Report this to the workspace owner before bootstrapping a project: the hidden core is shared by every project here, so it is updated only on the owner's decision, with scripts/update_cvf_workspace_public_core.ps1 and the project lists."
 }
 
 # The caller supplies the functions above while the selected hidden Core supplies
@@ -130,6 +132,7 @@ $preflightFiles = @($Script:CvfGateProfileCoreFiles) + @(
     "scripts\new-cvf-workspace.ps1",
     "scripts\check_cvf_workspace_agent_enforcement.ps1",
     "scripts\install_cvf_workspace_root_wrappers.ps1",
+    "scripts\lib\CvfWorkspaceRules.ps1",
     "scripts\lib\downstream_catalog\CvfDownstreamCatalogLib.ps1",
     "scripts\lib\downstream_catalog\CvfDownstreamBootstrapContent.ps1",
     "scripts\lib\downstream_catalog\CvfWorkspaceDoctorLiveReadiness.ps1",
@@ -196,57 +199,56 @@ if ((Test-Path -LiteralPath $existingManifestPath) -or (Test-Path -LiteralPath $
     catch { throw "BLOCKED_EXISTING_PROJECT_IDENTITY: $_ No project or workspace wrapper was written; retain the existing pin and use a reviewed migration." }
 }
 
+# Preserve continuity before any rerun writes. Never replace a broken pointer with V1.
+$existingHandoff = $null
+$stateFile = Join-Path $projectPath "CVF_SESSION/ACTIVE_SESSION_STATE.json"
+$memoryFile = Join-Path $projectPath "CVF_SESSION_MEMORY.md"
+$hasState = Test-Path -LiteralPath $stateFile -PathType Leaf
+$hasMemory = Test-Path -LiteralPath $memoryFile -PathType Leaf
+if ($hasState -ne $hasMemory) {
+    $missing = if ($hasState) { $memoryFile } else { $stateFile }
+    throw "BLOCKED_EXISTING_HANDOFF: restore missing continuity file before bootstrap: $missing"
+}
+if ($hasState) {
+    $existingHandoff = (Get-Content -LiteralPath $stateFile -Raw -Encoding utf8 | ConvertFrom-Json).activeHandoff
+    $memory = Get-Content -LiteralPath $memoryFile -Raw -Encoding utf8
+    $labels = [regex]::Matches($memory, '(?m)^- Active handoff:[ \t]*([^\r\n]+)')
+    if ($existingHandoff -isnot [string] -or $existingHandoff -cnotmatch '\ACVF_SESSION/handoffs/[-a-zA-Z0-9_.]+\.md\z' -or
+        $labels.Count -ne 1 -or $labels[0].Groups[1].Value.Trim() -cne $existingHandoff -or
+        -not (Test-Path -LiteralPath (Join-Path $projectPath $existingHandoff) -PathType Leaf)) {
+        throw "BLOCKED_EXISTING_HANDOFF: repair the active handoff and memory pointer before rerunning bootstrap."
+    }
+}
+$reuseBootstrap = Test-Path -LiteralPath $existingManifestPath -PathType Leaf
+if ($reuseBootstrap) {
+    try {
+        $originalDate = [datetime]::ParseExact($manifest.bootstrapDate, 'yyyy-MM-dd', [Globalization.CultureInfo]::InvariantCulture)
+    } catch {
+        throw 'BLOCKED_EXISTING_BOOTSTRAP: restore bootstrapDate (yyyy-MM-dd) from the original manifest before rerunning.'
+    }
+    $originalLog = 'docs/CVF_BOOTSTRAP_LOG_' + $originalDate.ToString('yyyyMMdd') + '.md'
+    # Only a pre-continuity v1 manifest with no continuity traces may initialize V1.
+    # The existing identity checks still apply, including the full Core pin.
+    $legacyFirstSession = $manifest.enforcementVersion -ceq '1.0' -and
+        -not ($manifest.requiredDocs -match '^CVF_SESSION') -and
+        -not $manifest.downstreamGateProfile -and -not $manifest.catalogKitVersion -and
+        -not (Test-Path -LiteralPath $existingLockPath) -and
+        -not (Test-Path -LiteralPath (Join-Path $projectPath "CVF_SESSION")) -and
+        -not (Test-Path -LiteralPath $memoryFile) -and
+        -not (Test-Path -LiteralPath (Join-Path $projectPath "docs/catalog/ARTIFACT_REGISTRY.json"))
+    if ((-not $existingHandoff -and -not $legacyFirstSession) -or $manifest.requiredDocs -cnotcontains $originalLog -or
+        -not (Test-Path -LiteralPath (Join-Path $projectPath $originalLog) -PathType Leaf)) {
+        throw "BLOCKED_EXISTING_BOOTSTRAP: restore the manifest-bound bootstrap record and continuity first."
+    }
+}
+
 $workspaceWrapperInstallerPath = Join-Path $cvfCorePath "scripts\install_cvf_workspace_root_wrappers.ps1"
 & powershell -ExecutionPolicy Bypass -File $workspaceWrapperInstallerPath -WorkspaceRoot $workspaceRootResolved
 if ($LASTEXITCODE -ne 0) {
     throw "Workspace wrapper installer failed with exit code $LASTEXITCODE : $workspaceWrapperInstallerPath"
 }
 
-if (-not (Test-Path -LiteralPath $workspaceRulesPath -PathType Leaf)) {
-    $workspaceRulesContent = @'
-# CVF Workspace Rules
-
-This folder is a CVF workspace container. It is not a git repository.
-
-## Required layout
-
-````text
-CVF-Workspace/
-  .Controlled-Vibe-Framework-CVF/
-  <Application-Project-1>/
-  <Application-Project-2>/
-  WORKSPACE_RULES.md
-````
-
-## Rules
-
-- `.Controlled-Vibe-Framework-CVF/` is the CVF governance repository.
-- Application projects must be sibling folders, not children of the CVF governance repository.
-- Do not add downstream application code inside `.Controlled-Vibe-Framework-CVF/`.
-- Run CVF core update commands from `.Controlled-Vibe-Framework-CVF/`.
-- Reconcile stale or diverged hidden cores with `scripts/update_cvf_workspace_public_core.ps1`.
-- Run application work from the application project root.
-- Before project work, read the workspace-root `AGENTS.md` and `CVF_WORKSPACE_MEMORY.md` when present. `AGENTS.md` is the workspace-local entrypoint and index; `CVF_WORKSPACE_MEMORY.md` is the workspace-local memory front door. Both survive Core and rule-pack updates. Check them before asking the owner a business question. Their absence blocks nothing. They grant no authority; project policy and the project `AGENTS.md` still control.
-- Keep provider keys and secrets out of this file, `.cvf/`, generated `AGENTS.md`, and bootstrap logs.
-
-## Development Responsibility And Feedback
-
-Apply `docs/reference/CVF_PRODUCT_MILESTONE_COVERAGE_CONTRACT_2026-10-23.md`,
-section "Development-Owned Internal Readiness Before User Feedback", in the CVF core.
-The development team proves usable product delivery before requesting feedback;
-noncoders supply business decisions, not technical QA. Follow its acceptance layers,
-five evidence questions and authority/claim limits in the existing project records.
-
-## Reference
-
-Canonical source: `.Controlled-Vibe-Framework-CVF/docs/reference/CVF_WORKSPACE_RULES.md`
-'@
-    Set-Content -Path $workspaceRulesPath -Value $workspaceRulesContent -Encoding utf8
-    Write-Ok "Created: $workspaceRulesPath"
-}
-else {
-    Write-Info "Workspace rules already exist: $workspaceRulesPath"
-}
+Initialize-CvfWorkspaceRules -RulesPath $workspaceRulesPath -CorePath $cvfCorePath
 
 if (-not (Test-Path -LiteralPath $projectPath -PathType Container)) {
     if ([string]::IsNullOrWhiteSpace($ProjectRepo)) {
@@ -263,35 +265,17 @@ else {
     Write-Info "Project folder already exists: $projectPath"
 }
 
-$vscodeDir = Join-Path $projectPath ".vscode"
-Ensure-Directory $vscodeDir
-
-$settings = @{
-    "terminal.integrated.cwd" = '${workspaceFolder}'
-    "terminal.integrated.defaultProfile.windows" = "PowerShell"
-}
-$settingsJson = $settings | ConvertTo-Json -Depth 5
-Set-Content -Path (Join-Path $vscodeDir "settings.json") -Value $settingsJson -Encoding utf8
-Write-Ok "Updated: $vscodeDir\\settings.json"
-
-$workspaceDef = @{
-    folders = @(
-        @{ path = $ProjectName }
-    )
-    settings = @{
-        "terminal.integrated.cwd" = '${workspaceFolder}'
-        "terminal.integrated.defaultProfile.windows" = "PowerShell"
-    }
-}
-$workspaceJson = $workspaceDef | ConvertTo-Json -Depth 5
-Set-Content -Path $workspaceFilePath -Value $workspaceJson -Encoding utf8
-Write-Ok "Updated: $workspaceFilePath"
+Write-CvfDownstreamEditorFiles -ProjectPath $projectPath -ProjectName $ProjectName -WorkspaceFilePath $workspaceFilePath
 
 $docsDir = Join-Path $projectPath "docs"
 Ensure-Directory $docsDir
 
 $dateStamp = Get-Date -Format "yyyy-MM-dd"
 $recordIdDate = Get-Date -Format "yyyyMMdd"
+if ($reuseBootstrap) {
+    $dateStamp = [string]$manifest.bootstrapDate
+    $recordIdDate = $originalDate.ToString('yyyyMMdd')
+}
 $bootstrapLogPath = Join-Path $docsDir "CVF_BOOTSTRAP_LOG_$recordIdDate.md"
 $cvfHead = (git -C $cvfCorePath rev-parse HEAD | Out-String).Trim()
 
@@ -531,6 +515,7 @@ foreach ($directory in @(
 }
 
 $initialHandoffRelative = "CVF_SESSION/handoffs/AGENT_HANDOFF_V1_$dateStamp.md"
+if ($existingHandoff) { $initialHandoffRelative = $existingHandoff }
 $initialHandoffPath = Join-Path $projectPath ($initialHandoffRelative -replace '/', '\')
 
 Write-ProjectFileIfMissing -FilePath (Join-Path $projectPath "CVF_SESSION_MEMORY.md") -Content (Get-CvfSessionMemoryContent -InitialHandoffRelative $initialHandoffRelative)
@@ -538,14 +523,14 @@ Write-ProjectFileIfMissing -FilePath (Join-Path $projectPath "CVF_SESSION_MEMORY
 $activeState = Get-CvfActiveStateObject -ProjectName $ProjectName -InitialHandoffRelative $initialHandoffRelative -DateStamp $dateStamp
 Write-ProjectFileIfMissing -FilePath (Join-Path $sessionDir "ACTIVE_SESSION_STATE.json") -Content ($activeState | ConvertTo-Json -Depth 6)
 
-Write-ProjectFileIfMissing -FilePath $initialHandoffPath -Content (Get-CvfInitialHandoffContent -ProjectName $ProjectName)
+if (-not $existingHandoff) { Write-ProjectFileIfMissing -FilePath $initialHandoffPath -Content (Get-CvfInitialHandoffContent -ProjectName $ProjectName) }
 
 $implementationStatus = Get-CvfImplementationStatusObject -ProjectName $ProjectName -DateStamp $dateStamp
 Write-ProjectFileIfMissing -FilePath (Join-Path $projectPath "IMPLEMENTATION_STATUS.json") -Content ($implementationStatus | ConvertTo-Json -Depth 6)
 
 foreach ($family in @("decisions", "roadmaps", "specs", "work_orders", "reviews")) {
     $familyTitle = (Get-Culture).TextInfo.ToTitleCase($family.Replace('_', ' '))
-    $familyContent = "# $familyTitle`r`n`r`nStore project-governed $family artifacts here. Link active artifacts from docs/INDEX.md.`r`n"
+    $familyContent = "# $familyTitle`r`n`r`nStore project-governed $family artifacts here. Do not hand-edit a generated docs/INDEX.md; it already lists this folder as one family.`r`n"
     Write-ProjectFileIfMissing -FilePath (Join-Path $docsDir "$family\README.md") -Content $familyContent
 }
 
@@ -561,19 +546,18 @@ $catalogKitStatus = Install-CvfDownstreamCatalogKit -ProjectPath $projectPath -C
 # Bootstrap Log
 $logContent = Get-CvfBootstrapLogContent -RecordIdDate $recordIdDate -ProjectName $ProjectName -DateStamp $dateStamp `
     -CvfHead $cvfHead -AgentInstructionsStatus $agentInstructionsStatus -CatalogKitStatus $catalogKitStatus -GateProfileStatus $gateProfileStatus
-Set-Content -Path $bootstrapLogPath -Value $logContent -Encoding utf8
-Write-Ok "Created: $bootstrapLogPath"
+Write-ProjectFileIfMissing -FilePath $bootstrapLogPath -Content $logContent
 
 # BSL-R8: a fresh or already-governed bootstrap must not claim success when
-# the catalog installation itself failed. The log above is still written so
-# the failure is on record, but the script must stop here with a non-zero
+# the catalog installation itself failed. Preserve an existing log on reruns.
+# Report current failures to the caller and stop here with a non-zero
 # exit and must never reach the "Workspace bootstrap complete." line below.
 if ($catalogKitStatus -eq "DAMAGED_GOVERNED_SKIPPED") {
-    throw "Bootstrap did NOT complete successfully: governed downstream catalog installation failed (status: DAMAGED_GOVERNED_SKIPPED). The catalog manager rejected the registries, or the governed source is structurally invalid. Run scripts/manage_cvf_downstream_catalog.ps1 -Check in the project, repair docs/catalog/ARTIFACT_REGISTRY.json, then re-run bootstrap. See $bootstrapLogPath for detail."
+    throw "Bootstrap did NOT complete successfully: governed downstream catalog installation failed (status: DAMAGED_GOVERNED_SKIPPED). The catalog manager rejected the registries, or the governed source is structurally invalid. Run scripts/manage_cvf_downstream_catalog.ps1 -Check in the project, repair docs/catalog/ARTIFACT_REGISTRY.json, then re-run bootstrap. See current command output for detail."
 }
 
 if ($gateProfileStatus -notin @("FRESH_INSTALLED", "ALREADY_INSTALLED", "UPGRADED", "MIGRATION_REQUIRED_SKIPPED")) {
-    throw "Bootstrap did NOT complete successfully: downstream gate profile status $gateProfileStatus (no silent overwrite of project-owned or drifted gate files). See $bootstrapLogPath."
+    throw "Bootstrap did NOT complete successfully: downstream gate profile status $gateProfileStatus (no silent overwrite of project-owned or drifted gate files). See current command output."
 }
 
 Write-Host ""

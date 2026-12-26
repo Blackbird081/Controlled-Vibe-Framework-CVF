@@ -4,6 +4,7 @@
 )
 
 $ErrorActionPreference = "Stop"
+. (Join-Path $PSScriptRoot "lib\CvfWorkspaceRules.ps1")
 
 function Write-Ok([string]$Message) {
     Write-Host "[OK]   $Message" -ForegroundColor Green
@@ -40,6 +41,31 @@ function Set-WorkspaceArtifactIfMissing {
     }
     Set-Content -LiteralPath $Path -Value $Content -Encoding utf8
     Write-Ok "Created workspace artifact: $Path"
+}
+
+# Both installers run standalone, including in a freshly projected core.
+function Install-WorkspaceGuide([string]$Path, [string]$Content) {
+    $text = $Content + [Environment]::NewLine
+    $target = $Path
+    $version = 0
+    $expected = $text.Replace("`r`n", "`n")
+    while ([IO.File]::Exists($target)) {
+        if ([IO.File]::GetAttributes($target) -band [IO.FileAttributes]::ReparsePoint) {
+            throw "Refusing a linked guide: $target"
+        }
+        if ([IO.File]::ReadAllText($target).Replace("`r`n", "`n").Equals($expected)) { break }
+        $version++
+        $target = if ($version -eq 1) { "$Path.new" } else { "$Path.new.$version" }
+    }
+    if (-not [IO.File]::Exists($target)) {
+        [byte[]]$bytes = [Text.UTF8Encoding]::new($true).GetPreamble() + [Text.Encoding]::UTF8.GetBytes($text)
+        $stream = [IO.File]::Open($target, 'CreateNew', 'Write', 'None')
+        try { $stream.Write($bytes, 0, $bytes.Length) } finally { $stream.Dispose() }
+        Write-Ok "Created workspace guide: $target"
+    }
+    if ($target -ne $Path) {
+        Write-Warning ('Local guide preserved. Compare before merging: git diff --no-index -- "{0}" "{1}"' -f $Path, $target)
+    }
 }
 
 $workspaceRootResolved = [System.IO.Path]::GetFullPath($WorkspaceRoot)
@@ -206,29 +232,26 @@ exit $LASTEXITCODE
 $workspaceUpdateWrapper = @'
 param(
     [switch]$RunGate,
-    [switch]$AllowOfflinePinnedCore
+    [switch]$AllowOfflinePinnedCore,
+    [switch]$UpdateProjectManifests,
+    [string]$ProjectListPath = "",
+    [string]$StayingProjectListPath = "",
+    [string]$ExpectedCoreCommit = "",
+    [switch]$AllowPendingCoreBackup
 )
 
+# The Core folder is shared by every project in this workspace. This wrapper never
+# changes it in place: the Core's updater plans first, stops while a project that
+# would stop is not named, and only then swaps the folder, with rollback.
 $ErrorActionPreference = "Stop"
-
-function Write-Info([string]$Message) {
-    Write-Host "[INFO] $Message" -ForegroundColor Cyan
-}
 
 function Write-Ok([string]$Message) {
     Write-Host "[OK]   $Message" -ForegroundColor Green
 }
 
-function Invoke-CheckedCommand([string]$Label, [scriptblock]$Command) {
-    & $Command
-    if ($LASTEXITCODE -ne 0) {
-        throw "$Label failed with exit code $LASTEXITCODE"
-    }
-}
-
 $workspaceRoot = Split-Path -Parent $MyInvocation.MyCommand.Path
 $corePath = Join-Path $workspaceRoot ".Controlled-Vibe-Framework-CVF"
-$installerPath = Join-Path $corePath "scripts\install_cvf_workspace_root_wrappers.ps1"
+$updaterPath = Join-Path $corePath "scripts\update_cvf_workspace_public_core.ps1"
 $gatePath = Join-Path $workspaceRoot "Run-CVF-NewProject-Enforcement.ps1"
 $allowedRemotes = @(
     "https://github.com/Blackbird081/Controlled-Vibe-Framework-CVF.git",
@@ -243,38 +266,40 @@ if (-not (Get-Command git -ErrorAction SilentlyContinue)) {
     throw "git is required but was not found in PATH."
 }
 
-$remote = (git -C $corePath remote get-url origin).Trim()
+# The stored URL, not "remote get-url", which applies the user's insteadOf rewrites.
+$remote = (git -C $corePath config --get remote.origin.url | Out-String).Trim()
 if ($allowedRemotes -notcontains $remote) {
     throw "Unexpected CVF public core remote: $remote"
 }
 
-$pending = git -C $corePath status --porcelain
-if ($pending) {
-    throw "CVF public core has pending changes; refusing update: $corePath"
+if (-not (Test-Path -LiteralPath $updaterPath -PathType Leaf)) {
+    throw "Workspace updater not found: $updaterPath"
 }
 
-Write-Info "Fetching public CVF core..."
-Invoke-CheckedCommand "git fetch" { git -C $corePath fetch origin --prune }
-
-Write-Info "Fast-forwarding public CVF core..."
-Invoke-CheckedCommand "git pull --ff-only" { git -C $corePath pull --ff-only origin main }
-
-if (-not (Test-Path -LiteralPath $installerPath -PathType Leaf)) {
-    throw "Workspace wrapper installer not found: $installerPath"
+# An updater from before the scope check would move the Core and name no project.
+$updater = Get-Command -Name $updaterPath -CommandType ExternalScript -ErrorAction SilentlyContinue
+if (-not $updater -or -not $updater.Parameters.ContainsKey("StayingProjectListPath")) {
+    throw "The hidden CVF core is older than the shared-Core scope check, so nothing was changed. Run the first update with scripts\update_cvf_workspace_public_core.ps1 from a reviewed copy of the new Core, with the project lists (-UpdateProjectManifests -ProjectListPath, -StayingProjectListPath) and -ExpectedCoreCommit; never by pulling in place."
 }
 
-Write-Info "Refreshing workspace-root wrappers and guides..."
-& powershell -ExecutionPolicy Bypass -File $installerPath -WorkspaceRoot $workspaceRoot
+$updateArgs = @("-NoProfile", "-ExecutionPolicy", "Bypass", "-File", $updaterPath, "-WorkspaceRoot", $workspaceRoot)
+if ($UpdateProjectManifests) { $updateArgs += "-UpdateProjectManifests" }
+# List paths are resolved against the caller's current folder.
+if ($ProjectListPath) {
+    $updateArgs += "-ProjectListPath", $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($ProjectListPath)
+}
+if ($StayingProjectListPath) {
+    $updateArgs += "-StayingProjectListPath", $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($StayingProjectListPath)
+}
+if ($ExpectedCoreCommit) { $updateArgs += "-ExpectedCoreCommit", $ExpectedCoreCommit }
+if ($AllowPendingCoreBackup) { $updateArgs += "-AllowPendingCoreBackup" }
+
+& powershell @updateArgs
 if ($LASTEXITCODE -ne 0) {
-    throw "Workspace wrapper installer failed with exit code $LASTEXITCODE"
+    exit $LASTEXITCODE
 }
 
 $head = (git -C $corePath rev-parse --short HEAD).Trim()
-$originHead = (git -C $corePath rev-parse --short origin/main).Trim()
-if ($head -ne $originHead) {
-    throw "CVF public core is not current after update: HEAD=$head origin/main=$originHead"
-}
-
 Write-Ok "CVF workspace updated to public core commit $head."
 
 if ($RunGate) {
@@ -351,7 +376,12 @@ param(
     [string]$Action = "Status",
     [switch]$CheckRemote,
     [switch]$RunGate,
-    [switch]$Json
+    [switch]$Json,
+    [switch]$UpdateProjectManifests,
+    [string]$ProjectListPath = "",
+    [string]$StayingProjectListPath = "",
+    [string]$ExpectedCoreCommit = "",
+    [switch]$AllowPendingCoreBackup
 )
 
 $ErrorActionPreference = "Stop"
@@ -360,10 +390,23 @@ $target = Join-Path $workspaceRoot ".Controlled-Vibe-Framework-CVF\scripts\manag
 if (-not (Test-Path -LiteralPath $target -PathType Leaf)) {
     throw "Workspace management source not found: $target"
 }
+# Checked here too: a manager from before the scope check forwards Update unchecked.
+if ($Action -eq "Update") {
+    $updaterPath = Join-Path $workspaceRoot ".Controlled-Vibe-Framework-CVF\scripts\update_cvf_workspace_public_core.ps1"
+    $updater = Get-Command -Name $updaterPath -CommandType ExternalScript -ErrorAction SilentlyContinue
+    if (-not $updater -or -not $updater.Parameters.ContainsKey("StayingProjectListPath")) {
+        throw "The hidden CVF core is older than the shared-Core scope check, so nothing was changed. Run the first update with scripts\update_cvf_workspace_public_core.ps1 from a reviewed copy of the new Core, with the project lists (-UpdateProjectManifests -ProjectListPath, -StayingProjectListPath) and -ExpectedCoreCommit; never by pulling in place."
+    }
+}
 $arguments = @("-NoProfile", "-ExecutionPolicy", "Bypass", "-File", $target, "-WorkspaceRoot", $workspaceRoot, "-Action", $Action)
 if ($CheckRemote) { $arguments += "-CheckRemote" }
 if ($RunGate) { $arguments += "-RunGate" }
 if ($Json) { $arguments += "-Json" }
+if ($UpdateProjectManifests) { $arguments += "-UpdateProjectManifests" }
+if ($ProjectListPath) { $arguments += "-ProjectListPath", $ProjectListPath }
+if ($StayingProjectListPath) { $arguments += "-StayingProjectListPath", $StayingProjectListPath }
+if ($ExpectedCoreCommit) { $arguments += "-ExpectedCoreCommit", $ExpectedCoreCommit }
+if ($AllowPendingCoreBackup) { $arguments += "-AllowPendingCoreBackup" }
 & powershell @arguments
 exit $LASTEXITCODE
 '@
@@ -419,17 +462,30 @@ workspaces.
 
 ## Refresh The Workspace Core
 
-Run this when the hidden public core or root wrapper files may be stale:
+A stale Core or wrapper is not by itself a reason to run this.
+
+**Before any Core update:** it moves the Core shared by every project in this
+workspace, and a project pinned to the previous commit then stops at
+`ACT_CORE_INTEGRITY`. Never update for one project's benefit, on a restart or
+because a check says the Core is behind. Tell the owner which projects pin the
+current commit and wait for the owner's yes. The lists below record that
+decision; they do not grant it. Leave out a list that would be empty.
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File ".\Update-CVF-Workspace.ps1" -RunGate
+powershell -ExecutionPolicy Bypass -File ".\Update-CVF-Workspace.ps1" -RunGate `
+  -ExpectedCoreCommit "<approved-commit>" `
+  -UpdateProjectManifests -ProjectListPath ".\projects-to-repin.json" `
+  -StayingProjectListPath ".\projects-staying.json"
 ```
 
 If the root update wrapper is missing, use the hidden-core reconciler:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File ".Controlled-Vibe-Framework-CVF\scripts\update_cvf_workspace_public_core.ps1" `
-  -WorkspaceRoot "D:\UNG DUNG AI\TOOL AI 2026\CVF-Workspace"
+  -WorkspaceRoot "D:\UNG DUNG AI\TOOL AI 2026\CVF-Workspace" `
+  -ExpectedCoreCommit "<approved-commit>" `
+  -UpdateProjectManifests -ProjectListPath ".\projects-to-repin.json" `
+  -StayingProjectListPath ".\projects-staying.json"
 ```
 
 ## Create A New Governed Project
@@ -568,13 +624,26 @@ powershell -ExecutionPolicy Bypass -File ".\Run-CVF-NewProject-Enforcement.ps1"
 This verifies the workspace layout and public-core relationship. It does not
 replace project-local tests.
 
-## Step 4: Refresh First When Core Is Stale
+## Step 4: Report A Stale Core
 
-If `.Controlled-Vibe-Framework-CVF/` looks stale or wrapper files are missing,
-refresh before committing project changes:
+If `.Controlled-Vibe-Framework-CVF/` looks stale, report it to the project owner;
+do not update it just to commit project changes. Missing wrapper files are
+restored with `.\Repair-CVF-Workspace.ps1`, which does not move the Core.
+
+**Before any Core update:** it moves the Core shared by every project in this
+workspace, and a project pinned to the previous commit then stops at
+`ACT_CORE_INTEGRITY`. Never update for one project's benefit, on a restart or
+because a check says the Core is behind. Tell the owner which projects pin the
+current commit and wait for the owner's yes. The lists below record that
+decision; they do not grant it. Leave out a list that would be empty.
+
+After the owner's yes:
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File ".\Update-CVF-Workspace.ps1" -RunGate
+powershell -ExecutionPolicy Bypass -File ".\Update-CVF-Workspace.ps1" -RunGate `
+  -ExpectedCoreCommit "<approved-commit>" `
+  -UpdateProjectManifests -ProjectListPath ".\projects-to-repin.json" `
+  -StayingProjectListPath ".\projects-staying.json"
 ```
 
 If optional rule packs are needed, use the refresh command recorded in:
@@ -700,8 +769,18 @@ powershell -ExecutionPolicy Bypass -File ".\Manage-CVF-Workspace.ps1" -Action Re
 
 Update with the existing backup and rollback flow:
 
+**Before any Core update:** it moves the Core shared by every project in this
+workspace, and a project pinned to the previous commit then stops at
+`ACT_CORE_INTEGRITY`. Never update for one project's benefit, on a restart or
+because a check says the Core is behind. Tell the owner which projects pin the
+current commit and wait for the owner's yes. The lists below record that
+decision; they do not grant it. Leave out a list that would be empty.
+
 ```powershell
-powershell -ExecutionPolicy Bypass -File ".\Manage-CVF-Workspace.ps1" -Action Update -RunGate
+powershell -ExecutionPolicy Bypass -File ".\Manage-CVF-Workspace.ps1" -Action Update -RunGate `
+  -ExpectedCoreCommit "<approved-commit>" `
+  -UpdateProjectManifests -ProjectListPath ".\projects-to-repin.json" `
+  -StayingProjectListPath ".\projects-staying.json"
 ```
 
 Create a new governed project:
@@ -738,8 +817,18 @@ when the project should remain grandfathered after refresh.
 
 Update the hidden public CVF core and refresh workspace-root wrappers:
 
+**Before any Core update:** it moves the Core shared by every project in this
+workspace, and a project pinned to the previous commit then stops at
+`ACT_CORE_INTEGRITY`. Never update for one project's benefit, on a restart or
+because a check says the Core is behind. Tell the owner which projects pin the
+current commit and wait for the owner's yes. The lists below record that
+decision; they do not grant it. Leave out a list that would be empty.
+
 ```powershell
-powershell -ExecutionPolicy Bypass -File ".\Update-CVF-Workspace.ps1" -RunGate
+powershell -ExecutionPolicy Bypass -File ".\Update-CVF-Workspace.ps1" -RunGate `
+  -ExpectedCoreCommit "<approved-commit>" `
+  -UpdateProjectManifests -ProjectListPath ".\projects-to-repin.json" `
+  -StayingProjectListPath ".\projects-staying.json"
 ```
 
 ## Agent Workflows
@@ -877,8 +966,18 @@ powershell -ExecutionPolicy Bypass -File ".\Manage-CVF-Workspace.ps1" -Action Re
 
 Update bằng flow backup và rollback hiện có:
 
+**Trước mọi lần cập nhật Core:** lệnh này chuyển Core dùng chung của mọi project
+trong workspace; project đang ghim commit cũ sẽ dừng với `ACT_CORE_INTEGRITY`.
+Không cập nhật chỉ vì một project, vì vừa mở lại máy, hay vì bản kiểm tra báo Core
+đã cũ. Hãy báo chủ dự án những project nào đang ghim commit hiện tại và chờ chủ dự
+án đồng ý. Danh sách bên dưới chỉ ghi lại quyết định đó, không tự cấp quyền. Bỏ
+tham số của danh sách nào không có tên.
+
 ```powershell
-powershell -ExecutionPolicy Bypass -File ".\Manage-CVF-Workspace.ps1" -Action Update -RunGate
+powershell -ExecutionPolicy Bypass -File ".\Manage-CVF-Workspace.ps1" -Action Update -RunGate `
+  -ExpectedCoreCommit "<approved-commit>" `
+  -UpdateProjectManifests -ProjectListPath ".\projects-to-repin.json" `
+  -StayingProjectListPath ".\projects-staying.json"
 ```
 
 Tạo project governed mới:
@@ -915,8 +1014,18 @@ khi project cần tiếp tục được grandfather sau refresh.
 
 Cập nhật hidden public CVF core và làm mới wrapper ở workspace root:
 
+**Trước mọi lần cập nhật Core:** lệnh này chuyển Core dùng chung của mọi project
+trong workspace; project đang ghim commit cũ sẽ dừng với `ACT_CORE_INTEGRITY`.
+Không cập nhật chỉ vì một project, vì vừa mở lại máy, hay vì bản kiểm tra báo Core
+đã cũ. Hãy báo chủ dự án những project nào đang ghim commit hiện tại và chờ chủ dự
+án đồng ý. Danh sách bên dưới chỉ ghi lại quyết định đó, không tự cấp quyền. Bỏ
+tham số của danh sách nào không có tên.
+
 ```powershell
-powershell -ExecutionPolicy Bypass -File ".\Update-CVF-Workspace.ps1" -RunGate
+powershell -ExecutionPolicy Bypass -File ".\Update-CVF-Workspace.ps1" -RunGate `
+  -ExpectedCoreCommit "<approved-commit>" `
+  -UpdateProjectManifests -ProjectListPath ".\projects-to-repin.json" `
+  -StayingProjectListPath ".\projects-staying.json"
 ```
 
 Với workspace paid hoặc team downstream, profile an toàn mặc định là
@@ -1020,6 +1129,32 @@ Dùng file này khi cần:
 - `CVF_WORKSPACE_CLASSIFICATION_GUIDE.md`
 '@
 
+# Announce the entire public-only cleanup before touching workspace files.
+$overlayFiles = @(
+    foreach ($name in 'Get-CVF-Workspace-OverlayProfiles.ps1', 'Update-CVF-Workspace-Overlay.ps1', 'CVF_WORKSPACE_OVERLAY_STATUS.json') {
+        $path = Join-Path $workspaceRootResolved $name
+        if (Test-Path -LiteralPath $path) {
+            $item = Get-Item -Force -LiteralPath $path
+            if ($item.PSIsContainer -or ($item.Attributes -band [IO.FileAttributes]::ReparsePoint)) {
+                throw "Expected a regular overlay file: $path"
+            }
+            $item
+        }
+    }
+)
+if ($overlayFiles.Count) {
+    $backupRoot = Join-Path $workspaceRootResolved '_cvf-core-backups'
+    $backup = Join-Path $backupRoot ("overlay-" + [guid]::NewGuid().ToString('N'))
+    Write-Warning "Public setup will move these overlay files to $backup"
+    foreach ($item in $overlayFiles) { Write-Warning $item.FullName }
+    Write-Warning "Older local guides may still mention overlay commands. Review the public guide before use."
+    $folder = [IO.Directory]::CreateDirectory($backupRoot)
+    if ($folder.Attributes -band [IO.FileAttributes]::ReparsePoint) {
+        throw "Refusing a linked backup directory: $backupRoot"
+    }
+    New-Item -ItemType Directory -Path $backup | Out-Null
+}
+
 Set-WorkspaceArtifact -Path (Join-Path $workspaceRootResolved "New-CVF-Governed-Project.ps1") -Content $governedProjectWrapper
 Set-WorkspaceArtifact -Path (Join-Path $workspaceRootResolved "Run-CVF-NewProject-Enforcement.ps1") -Content $workspaceGateWrapper
 Set-WorkspaceArtifact -Path (Join-Path $workspaceRootResolved "Update-CVF-Workspace.ps1") -Content $workspaceUpdateWrapper
@@ -1029,25 +1164,24 @@ Set-WorkspaceArtifact -Path (Join-Path $workspaceRootResolved "Repair-CVF-Worksp
 Set-WorkspaceArtifact -Path (Join-Path $workspaceRootResolved "Manage-CVF-Workspace.ps1") -Content $workspaceManageWrapper
 Set-WorkspaceArtifact -Path (Join-Path $workspaceRootResolved ".agents\workflows\cvf-onboard.md") -Content $agentOnboardWorkflow
 Set-WorkspaceArtifact -Path (Join-Path $workspaceRootResolved ".agents\workflows\pre-commit-check.md") -Content $agentPreCommitWorkflow
-Set-WorkspaceArtifactIfMissing -Path (Join-Path $workspaceRootResolved "WORKSPACE_RULES.md") -Content $workspaceRules
+$workspaceRulesPath = Join-Path $workspaceRootResolved "WORKSPACE_RULES.md"
+if (-not (Test-Path -LiteralPath $workspaceRulesPath -PathType Leaf)) {
+    $beforeActing = Get-CvfBeforeActingSection -CorePath $coreRoot
+    $workspaceRules = Merge-CvfBeforeActingSection -Content $workspaceRules -Section $beforeActing
+    $workspaceRules = Merge-CvfSharedCoreSection -Content $workspaceRules
+    Set-WorkspaceArtifactIfMissing -Path $workspaceRulesPath -Content $workspaceRules
+}
+else {
+    # Also reached when an older updater or wrapper brings in this Core.
+    try { Update-CvfRulesFile -RulesPath $workspaceRulesPath }
+    catch { Write-Warning "Shared Core warning not added to ${workspaceRulesPath}: $($_.Exception.Message)" }
+}
 Set-WorkspaceArtifactIfMissing -Path (Join-Path $workspaceRootResolved "WORKSPACE_PROJECT_ENFORCEMENT_BASELINE.json") -Content $workspaceProjectBaseline
-Set-WorkspaceArtifact -Path (Join-Path $workspaceRootResolved "CVF_WORKSPACE_USER_GUIDE.md") -Content $userGuide
-Set-WorkspaceArtifact -Path (Join-Path $workspaceRootResolved "CVF_WORKSPACE_HUONG_DAN_SU_DUNG.md") -Content $vietnameseGuide
-Set-WorkspaceArtifact -Path (Join-Path $workspaceRootResolved "CVF_WORKSPACE_CLASSIFICATION_GUIDE.md") -Content $classificationGuide
+Install-WorkspaceGuide -Path (Join-Path $workspaceRootResolved "CVF_WORKSPACE_USER_GUIDE.md") -Content $userGuide
+Install-WorkspaceGuide -Path (Join-Path $workspaceRootResolved "CVF_WORKSPACE_HUONG_DAN_SU_DUNG.md") -Content $vietnameseGuide
+Install-WorkspaceGuide -Path (Join-Path $workspaceRootResolved "CVF_WORKSPACE_CLASSIFICATION_GUIDE.md") -Content $classificationGuide
 
-# This installer is the public-safe flow and never writes overlay tooling.
-# Remove any overlay artifacts a prior full/provenance installer run left
-# behind, so the workspace root does not end up documenting or exposing
-# commands this flow does not support.
-$orphanedOverlayArtifacts = @(
-    "Get-CVF-Workspace-OverlayProfiles.ps1",
-    "Update-CVF-Workspace-Overlay.ps1",
-    "CVF_WORKSPACE_OVERLAY_STATUS.json"
-)
-foreach ($orphan in $orphanedOverlayArtifacts) {
-    $orphanPath = Join-Path $workspaceRootResolved $orphan
-    if (Test-Path -LiteralPath $orphanPath -PathType Leaf) {
-        Remove-Item -LiteralPath $orphanPath -Force
-        Write-Ok "Removed orphaned overlay artifact (not part of the public-safe flow): $orphanPath"
-    }
+foreach ($item in $overlayFiles) {
+    [IO.File]::Move($item.FullName, (Join-Path $backup $item.Name))
+    Write-Ok "Backed up overlay artifact: $($item.Name)"
 }

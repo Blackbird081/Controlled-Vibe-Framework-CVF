@@ -283,8 +283,11 @@ if ($coreReachable) {
         }
         else {
             git -C $cvfCorePath merge-base --is-ancestor $localHead $remoteHead 2>$null
-            $freshnessClass = if ($LASTEXITCODE -eq 0) { "BEHIND_PUBLIC_REMOTE" } else { "DIVERGED_OR_UNRELATED_HISTORY" }
-            Add-Check "CVF public core matches origin/main" $false "$freshnessClass. Local: $localHead / origin/main: $remoteHead. Run scripts/update_cvf_workspace_public_core.ps1."
+            $notice = "Local: $localHead / origin/main: $remoteHead. This is a freshness notice and no permission to update: the Core is shared by every project in the workspace. Report it to the project owner before anyone changes the Core."
+            # A Core that is only behind is still the public history the project pinned:
+            # a warning, so a public release does not stop every project in the workspace.
+            if ($LASTEXITCODE -eq 0) { Add-Warn "CVF public core matches origin/main" "BEHIND_PUBLIC_REMOTE. $notice" }
+            else { Add-Check "CVF public core matches origin/main" $false "DIVERGED_OR_UNRELATED_HISTORY. $notice" }
         }
     }
     elseif ($AllowOfflinePinnedCore) {
@@ -476,6 +479,16 @@ if ($anyGovernedSignal) {
         $catalogOk = ($LASTEXITCODE -eq 0)
         $catalogDetail = if ($catalogOk) { "manage_cvf_downstream_catalog.ps1 -Check passed" } else { ($catalogOutput | Out-String).Trim() }
         Add-Check "Governed downstream catalog validates (--check)" $catalogOk $catalogDetail
+        # The project runs its own copy of the kit, and a bootstrap rerun never replaces it.
+        $kitPattern = 'CvfCatalogKitVersion\s*=\s*"(\d+\.\d+)"'
+        $kitLibrary = "lib\downstream_catalog\CvfDownstreamCatalogLib.ps1"
+        $projectKitPath = Join-Path $projectResolved "scripts\$kitLibrary"
+        $coreKitPath = Join-Path $PSScriptRoot $kitLibrary
+        $projectKit = if (Test-Path -LiteralPath $projectKitPath) { [regex]::Match((Get-Content -LiteralPath $projectKitPath -Raw), $kitPattern).Groups[1].Value } else { "" }
+        $coreKit = if (Test-Path -LiteralPath $coreKitPath) { [regex]::Match((Get-Content -LiteralPath $coreKitPath -Raw), $kitPattern).Groups[1].Value } else { "" }
+        if ($projectKit -and $coreKit -and ([version]$projectKit -lt [version]$coreKit)) {
+            Add-Warn "Governed downstream catalog kit is older than Core" "CATALOG_KIT_OUTDATED: project kit $projectKit, Core kit $coreKit. Upgrade steps: governance/toolkit/05_OPERATION/downstream_catalog/CVF_DOWNSTREAM_CATALOG_GUARD.md in CVF Core."
+        }
     }
 }
 else {
@@ -489,6 +502,21 @@ $gateDoctor = Get-CvfGateProfileDoctorChecks -ProjectPath $projectResolved -Core
 foreach ($gateCheck in $gateDoctor.Checks) {
     if ($gateCheck.Kind -eq "WARN") { Add-Warn $gateCheck.Name $gateCheck.Detail }
     else { Add-Check $gateCheck.Name $gateCheck.Passed $gateCheck.Detail }
+}
+
+$codeGraphDoctor = Join-Path $PSScriptRoot "lib\codegraph\cvf_codegraph.py"
+if ((Test-Path -LiteralPath $codeGraphDoctor -PathType Leaf) -and (Get-Command python -ErrorAction SilentlyContinue)) {
+    $codeGraphPreviousEncoding = [Console]::OutputEncoding
+    try {
+        [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
+        $codeGraphHint = & python -B -X utf8 $codeGraphDoctor workspace-suggest --project $projectResolved 2>$null
+        if ($LASTEXITCODE -eq 0 -and $codeGraphHint) {
+            $codeGraphHint | ForEach-Object { Write-Host $_ -ForegroundColor Cyan }
+        }
+    }
+    finally {
+        [Console]::OutputEncoding = $codeGraphPreviousEncoding
+    }
 }
 
 # Print results table

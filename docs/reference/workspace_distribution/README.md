@@ -47,12 +47,21 @@ From the workspace root:
 ```powershell
 .\Manage-CVF-Workspace.ps1 -Action Status -CheckRemote
 .\Manage-CVF-Workspace.ps1 -Action Repair
-.\Manage-CVF-Workspace.ps1 -Action Update -RunGate
 ```
 
 Status returns one of `CURRENT`, `UPDATE_AVAILABLE`, `DRIFTED`, or
 `REPAIR_REQUIRED`. Status is read-only. Repair does not fetch or replace the
 hidden public core and does not select a different profile.
+
+A first installation is done by `scripts/install_cvf_workspace.ps1`, which stops
+when a core already exists. After that the core is shared by every project in
+the workspace, and `UPDATE_AVAILABLE` is not permission to update it. Updating
+it stops every project pinned to its current commit until that project's pin is
+changed. The owner decides per project; dormant projects are left on their pin.
+The updater needs each dependent project named in the repin list or the staying
+list, plus the expected commit; a list records the owner's decision and does not
+grant it. Full procedure: `docs/reference/CVF_WORKSPACE_RULES.md` in the core,
+section "Update Flow".
 
 ## Boundary
 

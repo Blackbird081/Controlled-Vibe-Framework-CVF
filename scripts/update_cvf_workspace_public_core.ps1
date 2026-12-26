@@ -184,9 +184,11 @@ function Get-PlannedPins([string[]]$Names, [string]$Workspace, [string]$CorePath
             continue
         }
         $problem = Get-CvfPinProblem $manifest $manifestPath $publicRemote; if ($problem) { $Problems.Add($problem); continue }
+        try { $span = Get-CvfPinSpan $bytes }
+        catch { $Problems.Add("Cannot locate a unique pin in manifest ${manifestPath}: $($_.Exception.Message)"); continue }
         try {
             [IO.File]::Open($manifestPath, 'Open', 'ReadWrite', 'ReadWrite').Dispose()
-            [PSCustomObject]@{ Name = $folder[0].Name; Path = $manifestPath; Manifest = $manifest; Bytes = $bytes }
+            [PSCustomObject]@{ Name = $folder[0].Name; Path = $manifestPath; Manifest = $manifest; Bytes = $bytes; Span = $span }
         }
         catch { $Problems.Add("Manifest is not writable: $manifestPath") }
     }
@@ -474,11 +476,7 @@ try {
         $linkProblem = Get-CvfHardLinkProblem $pin.Path
         if ($linkProblem) { throw $linkProblem }
         $writtenPins += $pin.Path
-        $manifest = $pin.Manifest
-        $manifest.cvfCoreCommit = $coreCommit
-        $manifest | Add-Member -NotePropertyName cvfPublicRemote -NotePropertyValue $publicRemote -Force
-        $manifest | Add-Member -NotePropertyName publicCoreFreshnessRequired -NotePropertyValue $true -Force
-        $manifest | ConvertTo-Json -Depth 10 | Set-Content -LiteralPath $pin.Path -Encoding utf8
+        [IO.File]::WriteAllBytes($pin.Path, (Get-CvfRepinnedBytes $pin $coreCommit))
         Write-Ok "Updated manifest pin: $($pin.Path)"
     }
 }

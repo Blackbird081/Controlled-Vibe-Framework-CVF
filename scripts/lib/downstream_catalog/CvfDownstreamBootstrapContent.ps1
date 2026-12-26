@@ -19,8 +19,8 @@ function Get-CvfSessionMemoryContent {
 
 Memory class: POINTER_RECORD
 
-This is the project continuity front door. It is CVF-governed project state,
-not provider-specific memory and not a chat transcript.
+Read [project instructions](AGENTS.md) first. Follow their skill lookup
+guidance for the task before choosing tools. This file records project state.
 
 ## Current Truth
 
@@ -356,4 +356,30 @@ function Install-CvfDownstreamCatalogKit {
     Write-Host "[OK]   Governed downstream catalog kit installed and generated views rendered." -ForegroundColor Green
     if ($catalogState -eq "FRESH") { return "FRESH_INSTALLED" }
     return "ALREADY_GOVERNED_REGENERATED"
+}
+
+function Write-CvfDownstreamEditorFiles([string]$ProjectPath, [string]$ProjectName, [string]$WorkspaceFilePath) {
+    $vscodeDir = Join-Path $projectPath ".vscode"
+    Ensure-Directory $vscodeDir
+
+    $settings = @{
+        "terminal.integrated.cwd" = '${workspaceFolder}'
+        "terminal.integrated.defaultProfile.windows" = "PowerShell"
+    }
+    $settingsJson = $settings | ConvertTo-Json -Depth 5
+    Set-Content -Path (Join-Path $vscodeDir "settings.json") -Value $settingsJson -Encoding utf8
+    Write-Ok "Updated: $vscodeDir\\settings.json"
+
+    $workspaceDef = @{
+        folders = @(
+            @{ path = $ProjectName }
+        )
+        settings = @{
+            "terminal.integrated.cwd" = '${workspaceFolder}'
+            "terminal.integrated.defaultProfile.windows" = "PowerShell"
+        }
+    }
+    $workspaceJson = $workspaceDef | ConvertTo-Json -Depth 5
+    Set-Content -Path $workspaceFilePath -Value $workspaceJson -Encoding utf8
+    Write-Ok "Updated: $workspaceFilePath"
 }

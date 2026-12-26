@@ -120,9 +120,12 @@ The downstream doctor still expects the hidden core to:
 - contain the public workspace kit
 - match `origin/main` by commit
 
-An applied overlay may leave the hidden core worktree dirty. That is acceptable
-as a bounded note because the doctor reports pending overlay state as a warning,
-not a hard failure.
+Project activation also requires the hidden core's worktree to be clean and its
+commit to equal the project's pin. A dirty hidden core is a failure, not a note.
+
+Applying an overlay into a workspace hidden core is therefore blocked since
+2026-12-26: the Core updater's `-OverlaySourcePath` is refused with
+`CVF_OVERLAY_INTO_CORE_BLOCKED` and writes nothing.
 
 ## Boundary
 

@@ -1279,3 +1279,61 @@ any authorization.
 - `governance/toolkit/05_OPERATION/CVF_CORE_GUARD_SELF_PROTECTION_GUARD.md`
 - `.githooks/pre-commit`, `.githooks/pre-merge-commit`, `.githooks/pre-push`
 - `.github/workflows/cvf-static-ci.yml`
+
+---
+
+## ADR-062: A shared Core moves only on the owner's named decision
+
+### Status
+
+ACCEPTED - 2026-12-26. The number follows the source record; numbers between
+ADR-055 and this one are not part of this distribution.
+
+### Context
+
+A workspace keeps one hidden Core clone that all its projects share, and
+project activation fails with `ACT_CORE_INTEGRITY` when that clone's commit
+differs from the project's pin or its worktree is not clean. A documented
+workspace command could pull the shared Core in place and stop projects that
+pinned it. Applying an overlay left the Core modified, so every repinned project
+failed activation.
+
+### Decision
+
+1. A stale Core, unrelated history or a failed freshness check is not
+   permission to update a shared Core. Agents report it to the workspace owner.
+2. The Core updater plans before it writes. Every project pinned to the current
+   commit is named in the repin list or the staying list, with the expected
+   commit. A list records the owner's decision and does not grant it. Dormant
+   projects are not touched.
+3. What the scan could not observe (an unlistable folder, a link that is not
+   entered, an unreadable nested manifest) is an unknown state that stops the
+   run. It is never counted as "no dependent project".
+4. Writing an overlay into the shared Core is refused with
+   `CVF_OVERLAY_INTO_CORE_BLOCKED`. An overlay outside the Core is not designed
+   yet.
+5. Guides separate first installation from the update of a Core in shared use,
+   and no generated wrapper pulls in place.
+
+### Consequences
+
+- A project with a junction that leads outside the scanned folders must have
+  its top-level folder in the staying list, also when it is repinned.
+- Commands already installed by an older Core keep their old behaviour until
+  that workspace receives the new Core. The first delivery runs the new updater
+  from a separate clean clone of the approved public commit.
+
+### Owners
+
+- `scripts/update_cvf_workspace_public_core.ps1`
+- `scripts/lib/CvfWorkspaceRules.ps1`
+- `scripts/install_cvf_workspace_root_wrappers.ps1`
+- `governance/toolkit/05_OPERATION/CVF_WORKSPACE_ISOLATION_GUARD.md`
+- `docs/reference/CVF_WORKSPACE_RULES.md`, section "Update Flow"
+
+### Claim boundary
+
+- The behaviour was tested on synthetic workspaces with local repositories. No
+  real workspace, real public commit or network path was exercised, and those
+  test suites are not distributed in this repository.
+- This record does not authorize a shared Core update or a project pin change.

@@ -27,12 +27,24 @@ state or the full CVF provenance repository.
 
 | Step | Command or action | Expected result |
 |---|---|---|
-| 1 | Run `Update-CVF-Workspace.ps1 -RunGate` from the workspace root. | Hidden public core is current and root wrappers are refreshed. |
+| 1 | Confirm the workspace has the hidden public core and root wrappers. Do not update a shared core for this setup (see below). | Both are present and the core commit is unchanged. |
 | 2 | Run `Update-CVF-Workspace-RulePack.ps1 -ProfileName "paid-user-safe"` when the rule-pack wrapper exists. | `CVF_RULE_PACKS/ACTIVE_RULE_PACK.json` records `paid-user-safe`. |
 | 3 | Read `WORKSPACE_RULES.md`, `CVF_WORKSPACE_USER_GUIDE.md`, `CVF_WORKSPACE_RULE_PACKS.md`, and the active manifest. | Operator and agent know the workspace boundary and active rule pack. |
 | 4 | Create or refresh the downstream project with `New-CVF-Governed-Project.ps1`. | Project-local `AGENTS.md`, `.cvf/manifest.json`, and `.cvf/policy.json` exist. |
 | 5 | Run `Run-CVF-NewProject-Enforcement.ps1`. | Workspace layout and project isolation pass. |
 | 6 | Run the target project's own test, lint, doctor, or validation command. | Project-local behavior is verified separately from the workspace gate. |
+
+A workspace with no hidden core yet is a first installation
+(`scripts/install_cvf_workspace.ps1`, which stops when a core already exists).
+
+An existing core is shared by every project in the workspace, and a report that
+it is behind the remote is not permission to update it. Updating it stops every
+project pinned to its current commit until that project's pin is changed. The
+owner decides per project; dormant projects are left on their pin. The updater
+needs each dependent project named in the repin list or the staying list, plus
+the expected commit; a list records the owner's decision and does not grant it.
+Full procedure: `docs/reference/CVF_WORKSPACE_RULES.md` in the core, section
+"Update Flow".
 
 ## Agent Startup Checklist
 

@@ -102,6 +102,8 @@ function New-CvfHermeticCoreClone {
 
     $overlayRelativePaths = @(
         "scripts\new-cvf-workspace.ps1",
+        "scripts\lib\CvfWorkspaceRules.ps1",
+        "scripts\install_cvf_workspace_root_wrappers.ps1",
         "scripts\check_cvf_workspace_agent_enforcement.ps1",
         "scripts\initialize_cvf_project_clone.ps1",
         "scripts\update_cvf_workspace_public_core.ps1",

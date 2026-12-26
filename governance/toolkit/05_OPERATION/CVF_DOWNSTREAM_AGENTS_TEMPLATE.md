@@ -20,7 +20,7 @@ Before performing ANY action on this project, you MUST:
 2. Resolve/verify the core path. On a fresh clone, run
    `powershell -ExecutionPolicy Bypass -File scripts/initialize_cvf_clone.ps1` to clone/pin the core and generate
    git-ignored local binding. Run the workspace doctor before material work; it must confirm the hidden core tracks
-   the public CVF remote, carries the public-safe workspace kit, and matches `origin/main`. On stale/unrelated    history, stop and reconcile with `scripts/update_cvf_workspace_public_core.ps1`.
+   the public CVF remote, carries the public-safe workspace kit, and matches `origin/main`. On stale/unrelated history, stop and tell the project owner; never update the Core yourself: all workspace projects share it.
 3. Read `.cvf/policy.json`; `liveGovernanceEvidenceRequired` and `mockAllowedOnlyForUi` must both be `true`. Treat
    `requiredDocs` and state history as targeted authority inputs, not an unconditional full read.
 4. Resolve project continuity progressively. If `CVF_SESSION/ACTIVE_SESSION_BOOTSTRAP_READ_MODEL.json` exists, read it

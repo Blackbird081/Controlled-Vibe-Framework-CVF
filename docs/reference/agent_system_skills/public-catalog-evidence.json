@@ -1,0 +1,288 @@
+{
+  "packages": {
+    "cvf-engineering-api-interface-design": {
+      "loaderReceipt": "sha256:5f5ad366f69abb3d0eeacaa3dc0eb92f3deb61e8e7918bc6cdbf0fbaad12554d",
+      "publicMetadataHash": "sha256:b3653343a484bab44677cd962dbffdfb8f79a4ffb5ea2833c9e557bf206c06a6",
+      "search": "api design",
+      "unverifiedHistoricalReferences": [
+        "EV-ASCP-P4-P6-COMPLETION",
+        "EV-R3-WORKER",
+        "EV-R5-AUDIT",
+        "EV-SCPL-T2"
+      ]
+    },
+    "cvf-engineering-browser-runtime-verification": {
+      "loaderReceipt": "sha256:71581bf8eddaaa6db193308c329be294e3025a991a0407bef58211504359e49d",
+      "publicMetadataHash": "sha256:cadc4ee58f12256c896496a69718efaa009821da0ce40c70f71799e811116453",
+      "search": "browser test",
+      "unverifiedHistoricalReferences": [
+        "EV-ASCP-P4-P6-COMPLETION",
+        "EV-R3-WORKER",
+        "EV-R5-AUDIT",
+        "EV-SCPL-T2"
+      ]
+    },
+    "cvf-engineering-ci-cd-quality-gates": {
+      "loaderReceipt": "sha256:c2c7a4b76c2f624c6bf640c6b4b98d1e53c37ef38597bda6cdcab424ae39a2ca",
+      "publicMetadataHash": "sha256:56b8fa8c8c7d6d6c6be012d085c6ed6e506a305424a45941c9bf01b0cf9e6e99",
+      "search": "ci pipeline",
+      "unverifiedHistoricalReferences": [
+        "EV-ASCP-P4-P6-COMPLETION",
+        "EV-R3-WORKER",
+        "EV-R5-AUDIT",
+        "EV-SCPL-T2"
+      ]
+    },
+    "cvf-engineering-code-review-quality": {
+      "loaderReceipt": "sha256:4d330d373118e7644a2a0a6492f99037abdbcda291bd511f3d61aac6cb24f15e",
+      "publicMetadataHash": "sha256:e965caba811f0478a9bb611d462bb126639d1223909d255db7e7af46e7658ef2",
+      "search": "code review",
+      "unverifiedHistoricalReferences": [
+        "EV-ASCP-P1-P3-COMPLETION",
+        "EV-R3-WORKER",
+        "EV-R5-AUDIT",
+        "EV-R7-PROMOTION"
+      ]
+    },
+    "cvf-engineering-code-simplification": {
+      "loaderReceipt": "sha256:eeb3a88b09e17140677fed3811824e00f3c1fe9fd6bda34fb680291358a2b869",
+      "publicMetadataHash": "sha256:e72f90fcab760cea80746accd62b453545782a4005f0ec6b5f0b0f0079e0a0c7",
+      "search": "simplify code",
+      "unverifiedHistoricalReferences": [
+        "EV-ASCP-P4-P6-COMPLETION",
+        "EV-R3-WORKER",
+        "EV-R5-AUDIT",
+        "EV-SCPL-T2"
+      ]
+    },
+    "cvf-engineering-debugging-error-recovery": {
+      "loaderReceipt": "sha256:b5e205cf39028617c9e28b0384a85f051ece1c98cf4262621adfd4a14267eb22",
+      "publicMetadataHash": "sha256:2bcebc2fda4a63f95d32d4831dbc7320759921f9135f354a8adeebfcf779fe1d",
+      "search": "debug failure",
+      "unverifiedHistoricalReferences": [
+        "EV-ASCP-P1-P3-COMPLETION",
+        "EV-R3-WORKER",
+        "EV-R5-AUDIT",
+        "EV-R7-PROMOTION"
+      ]
+    },
+    "cvf-engineering-deprecation-migration": {
+      "loaderReceipt": "sha256:a9701aab9961c30adeef57ab9b87a8d58f31a9a04506f636659bc15cac7e3857",
+      "publicMetadataHash": "sha256:1a61780ef6f7da3e437d40051274078e1103236b2540ad94627100c9c5ed6b18",
+      "search": "deprecation",
+      "unverifiedHistoricalReferences": [
+        "EV-ASCP-P4-P6-COMPLETION",
+        "EV-R3-WORKER",
+        "EV-R5-AUDIT",
+        "EV-SCPL-T2"
+      ]
+    },
+    "cvf-engineering-frontend-ui": {
+      "loaderReceipt": "sha256:4e448fbadf0693939fb0a0c2fd408a912447c2ac4f3d33bc1c15d093d5928036",
+      "publicMetadataHash": "sha256:c970fb4f59760b93a6760bc0abf20e39ceaad98ec72e94c5d73c8f89accb757e",
+      "search": "frontend ui",
+      "unverifiedHistoricalReferences": [
+        "EV-ASCP-P4-P6-COMPLETION",
+        "EV-R3-WORKER",
+        "EV-R5-AUDIT",
+        "EV-SCPL-T2"
+      ]
+    },
+    "cvf-engineering-incremental-implementation": {
+      "loaderReceipt": "sha256:d45ab3693ec37ed5c77814f9b17d717ea56ecb05d633e248b71dc12c39eca170",
+      "publicMetadataHash": "sha256:822ba22f6f5d03cb5ea2fd1dd3a65626650832f12da14b64353788452f9a7885",
+      "search": "incremental implementation",
+      "unverifiedHistoricalReferences": [
+        "EV-ASCP-P4-P6-COMPLETION",
+        "EV-R3-WORKER",
+        "EV-R5-AUDIT",
+        "EV-SCPL-T2"
+      ]
+    },
+    "cvf-engineering-observability-instrumentation": {
+      "loaderReceipt": "sha256:020d15213b997f1b035b745f3375b75d08969ad4041963c0d1eeef8a7f70d60c",
+      "publicMetadataHash": "sha256:2e3353258a460165c86a5fef535a69ccbc266441b409eb34e16a2e7d10ec8b8e",
+      "search": "observability",
+      "unverifiedHistoricalReferences": [
+        "EV-ASCP-P4-P6-COMPLETION",
+        "EV-R3-WORKER",
+        "EV-R5-AUDIT",
+        "EV-SCPL-T2"
+      ]
+    },
+    "cvf-engineering-performance-optimization": {
+      "loaderReceipt": "sha256:ba87ed5d32e0b7f65deee67462707b2465e8b20b7980de3a9775b970af5d4e16",
+      "publicMetadataHash": "sha256:4e1e15317b8af305abae962b9b90c96cbfee0a6d6a277d525711445bfa23fcdc",
+      "search": "performance optimization",
+      "unverifiedHistoricalReferences": [
+        "EV-ASCP-P4-P6-COMPLETION",
+        "EV-R3-WORKER",
+        "EV-R5-AUDIT",
+        "EV-SCPL-T2"
+      ]
+    },
+    "cvf-engineering-planning-task-breakdown": {
+      "loaderReceipt": "sha256:4b754bef51c3796d942c9b1a39e68aa09dee44a538cafc788425d3c6dd381e4b",
+      "publicMetadataHash": "sha256:0beadcce6068cc6bd816e47076694c0d0c81755e5c0eeb155dc8e1030cc41c04",
+      "search": "task breakdown",
+      "unverifiedHistoricalReferences": [
+        "EV-ASCP-P1-P3-COMPLETION",
+        "EV-R3-WORKER",
+        "EV-R5-AUDIT",
+        "EV-R7-PROMOTION"
+      ]
+    },
+    "cvf-engineering-security-hardening": {
+      "loaderReceipt": "sha256:2986fef96c9896176742850ff6a55a1d2a53cd3091d4a1418165615303cfc9b5",
+      "publicMetadataHash": "sha256:5803f881c64033ec2bf8bf723408c99d5816c3783fa8ba9d2ada2bae55baabf4",
+      "search": "security hardening",
+      "unverifiedHistoricalReferences": [
+        "EV-ASCP-P1-P3-COMPLETION",
+        "EV-R3-WORKER",
+        "EV-R5-AUDIT",
+        "EV-R7-PROMOTION"
+      ]
+    },
+    "cvf-engineering-shipping-launch": {
+      "loaderReceipt": "sha256:bbe34495f16b7e81e69f32cca3157d0da279cc4a6953b085229eff61bd83cf15",
+      "publicMetadataHash": "sha256:3cff266b992f2ee92c803c66624f86d4a8e2cba6782464772cb8dce93cf48f3c",
+      "search": "shipping",
+      "unverifiedHistoricalReferences": [
+        "EV-ASCP-P4-P6-COMPLETION",
+        "EV-R3-WORKER",
+        "EV-R5-AUDIT",
+        "EV-SCPL-T2"
+      ]
+    },
+    "cvf-engineering-source-driven-development": {
+      "loaderReceipt": "sha256:05879c168ce2a902bda733001c1da6f83b642469c089a2ca059340491af1ec11",
+      "publicMetadataHash": "sha256:965512a22945eada799379e4aadbe82f0bf6dcf82015bb8069b6ba88464541b0",
+      "search": "source driven development",
+      "unverifiedHistoricalReferences": [
+        "EV-ASCP-P4-P6-COMPLETION",
+        "EV-R3-WORKER",
+        "EV-R5-AUDIT",
+        "EV-SCPL-T2"
+      ]
+    },
+    "cvf-engineering-spec-driven-development": {
+      "loaderReceipt": "sha256:53c151a5d6a30f23b5ba6884e075c178e2ad1516309ba026ba4f076fcbb12e5e",
+      "publicMetadataHash": "sha256:a363c55625b2a61a4c99c26262bf43669cf8c14066b2ec2a4634a40d029b393e",
+      "search": "spec driven development",
+      "unverifiedHistoricalReferences": [
+        "EV-ASCP-P1-P3-COMPLETION",
+        "EV-R3-WORKER",
+        "EV-R5-AUDIT",
+        "EV-R7-PROMOTION"
+      ]
+    },
+    "cvf-engineering-test-driven-development": {
+      "loaderReceipt": "sha256:6e89626ab7204345399cfe228667f16bec1f943729727ab5274248348e305b99",
+      "publicMetadataHash": "sha256:36d25aac09e7c673b122a519d0402a4f265b7a60efc0ad5f28ccb05434bdf669",
+      "search": "test driven development",
+      "unverifiedHistoricalReferences": [
+        "EV-ASCP-P1-P3-COMPLETION",
+        "EV-R3-WORKER",
+        "EV-R5-AUDIT",
+        "EV-R7-PROMOTION"
+      ]
+    },
+    "cvf-governance-context-engineering": {
+      "loaderReceipt": "sha256:aaf6ea69b9f9e2e467af112aae6e624c17f565e1f0e35c56e37a5ed7884068ae",
+      "publicMetadataHash": "sha256:ecc557fb187f09e21ffc519ab26aebbb777f3e27154bb21ad02fe9b9d7df498a",
+      "search": "context setup",
+      "unverifiedHistoricalReferences": [
+        "EV-ASCP-P4-P6-COMPLETION",
+        "EV-R3-WORKER",
+        "EV-R5-AUDIT",
+        "EV-SCPL-T2"
+      ]
+    },
+    "cvf-governance-documentation-adrs": {
+      "loaderReceipt": "sha256:3352e6fb01f9f5a47f6e6721662d60760e1ea9c89650097c3109facc73e46482",
+      "publicMetadataHash": "sha256:e4408520cce6808eec02543752d8171c7c236c0ee15cbc67222b20ab79d7f64d",
+      "search": "architecture decision",
+      "unverifiedHistoricalReferences": [
+        "EV-ASCP-P4-P6-COMPLETION",
+        "EV-R3-WORKER",
+        "EV-R5-AUDIT",
+        "EV-SCPL-T2"
+      ]
+    },
+    "cvf-governance-doubt-driven-development": {
+      "loaderReceipt": "sha256:141d0a6ef02f022a289ddbe15de2a85880671767a060e8c4f15b701522a4e323",
+      "publicMetadataHash": "sha256:2a426e9ac804ae70f4b9d7ebb57b306e3710685836621a902c38abb4740ba312",
+      "search": "doubt-driven",
+      "unverifiedHistoricalReferences": [
+        "EV-ASCP-P4-P6-COMPLETION",
+        "EV-R3-WORKER",
+        "EV-R5-AUDIT",
+        "EV-SCPL-T2"
+      ]
+    },
+    "cvf-governance-git-workflow-versioning": {
+      "loaderReceipt": "sha256:a82ed5d1a771fa5392c51c2ee6038d260f7609972d914afb0644489be6ecedc1",
+      "publicMetadataHash": "sha256:5ba39ba7027c9a273c48c681abdf8a590a15d94ed87418de0d6dc13532d1fe12",
+      "search": "git workflow",
+      "unverifiedHistoricalReferences": [
+        "EV-ASCP-P4-P6-COMPLETION",
+        "EV-R3-WORKER",
+        "EV-R5-AUDIT",
+        "EV-SCPL-T2"
+      ]
+    },
+    "cvf-governance-idea-refinement": {
+      "loaderReceipt": "sha256:9a8120c3642ca8b04c30bd8ddc72de13995bbfc3ffb7448212940307ec0b517e",
+      "publicMetadataHash": "sha256:be7ba4dc80a240c4f8c3342d355b9da9a92dfb5f33422f241f2c9a8e3f3d6d9e",
+      "search": "refine idea",
+      "unverifiedHistoricalReferences": [
+        "EV-ASCP-P4-P6-COMPLETION",
+        "EV-R3-WORKER",
+        "EV-R5-AUDIT",
+        "EV-SCPL-T2"
+      ]
+    },
+    "cvf-governance-operator-interview": {
+      "loaderReceipt": "sha256:458037801d88dd116902412b1eeba4de2575d0946df66b170eb3e8959a12d342",
+      "publicMetadataHash": "sha256:f8e1cc028ffa8e30bd363972f15a5b0a01acfe4d3c54b8e9b717be57ab3aa789",
+      "search": "interview me",
+      "unverifiedHistoricalReferences": [
+        "EV-ASCP-P4-P6-COMPLETION",
+        "EV-R3-WORKER",
+        "EV-R5-AUDIT",
+        "EV-SCPL-T2"
+      ]
+    },
+    "cvf-governance-skill-discovery-invocation": {
+      "loaderReceipt": "sha256:ad4b2ce49ab6133f231cf128d4170c0b1a122b5bbc62381d905bdfdf388ef480",
+      "publicMetadataHash": "sha256:e28428448171a7f1a3d1970eeb454690fcf541480c90d2b56fc61978c55b212b",
+      "search": "using agent skills",
+      "unverifiedHistoricalReferences": [
+        "EV-ASCP-P4-P6-COMPLETION",
+        "EV-R3-WORKER",
+        "EV-R5-AUDIT",
+        "EV-SCPL-T2"
+      ]
+    },
+    "cvf-governance-worker-return-review": {
+      "loaderReceipt": "sha256:1d3294ee47f230c09259e5cdb4a8e6f1e0d3034d477b8fc8df853d2a53af0a73",
+      "publicMetadataHash": "sha256:8a06d4c7b75e3dbb3d8db4e7a812ac6d7e8abd70dbfba689bf43cae79b1d8d54",
+      "search": "review worker return",
+      "unverifiedHistoricalReferences": [
+        "EV-COMPLETION",
+        "EV-UAT"
+      ]
+    }
+  },
+  "scope": "Public package reads, search and Web metadata only. Historical evidence remains unavailable.",
+  "unverifiedSources": {
+    "EV-ASCP-P1-P3-COMPLETION": "docs/reviews/CVF_ASCP_P1_P3_RUNTIME_PACKAGE_SKILLS_PRODUCTIONIZATION_COMPLETION_2026-06-30.md",
+    "EV-ASCP-P4-P6-COMPLETION": "docs/reviews/CVF_ASCP_P4_P6_REMAINING_PACKAGE_PRODUCTION_SCALE_UP_COMPLETION_2026-06-30.md",
+    "EV-COMPLETION": "docs/reviews/CVF_NCR_SRA1_WORKER_RETURN_REVIEW_SKILL_ACTIVE_COMPLETION_2026-09-27.md",
+    "EV-R3-WORKER": "docs/reviews/CVF_AGSK_R3_RUNTIME_PACKAGE_ACTIVATION_WORKER_RETURN_2026-06-29.md",
+    "EV-R5-AUDIT": "docs/reviews/CVF_AGSK_R5_RUNTIME_ELIGIBILITY_AUDIT_COMPLETION_2026-06-30.md",
+    "EV-R7-PROMOTION": "docs/reviews/CVF_AGSK_R7_RUNTIME_PACKAGE_BATCH_PROMOTION_COMPLETION_2026-06-30.md",
+    "EV-SCPL-T2": "docs/reviews/CVF_SCPL_T2_SKILL_SELECTION_GUIDANCE_COMPLETION_2026-06-30.md",
+    "EV-UAT": "docs/reviews/CVF_NCR_SRA1_WORKER_RETURN_REVIEW_SKILL_UAT_2026-09-27.md"
+  }
+}

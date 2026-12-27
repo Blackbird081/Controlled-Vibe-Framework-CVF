@@ -109,6 +109,13 @@ def check_projection(
             + ", ".join(missing_projection)
         )
 
+    for record in runtime_records:
+        skill_id = record.get("skillId")
+        expected = record.get("truth", {}).get("localEvidenceIssues")
+        for surface, rows in (("control plane", projection_records), ("web index", web_skills)):
+            if rows.get(skill_id, {}).get("localEvidenceIssues") != expected:
+                violations.append(f"{surface} local evidence count mismatch for {skill_id}")
+
     missing_web = sorted(
         skill_id
         for skill_id in runtime_ids

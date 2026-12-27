@@ -95,6 +95,24 @@ class CvfWebSkillControlPlaneProjectionTests(unittest.TestCase):
 
             self.assertEqual(violations, [])
 
+    def test_web_cannot_drop_local_evidence_issues(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            inventory = _inventory("package-one")
+            inventory["records"][0]["truth"] = {"localEvidenceIssues": 4}
+            _write_json(root / "inventory.json", inventory)
+            _write_json(root / "projection.json", _projection("package-one"))
+            _write_json(root / "web.json", _web_index("package-one"))
+            violations = check_projection(
+                inventory_path=root / "inventory.json",
+                web_index_path=root / "web.json",
+                web_control_plane_path=root / "projection.json",
+            )
+            self.assertCountEqual(violations, [
+                "control plane local evidence count mismatch for package-one",
+                "web index local evidence count mismatch for package-one",
+            ])
+
     def test_runtime_package_missing_from_web_index_is_reported(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

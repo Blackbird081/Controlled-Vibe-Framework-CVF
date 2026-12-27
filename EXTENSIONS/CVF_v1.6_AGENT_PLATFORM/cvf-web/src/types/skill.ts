@@ -41,6 +41,7 @@ export interface Skill {
     runtimePackageProjection?: boolean;
     runtimeEligible?: boolean;
     activationDecision?: string;
+    localEvidenceIssues?: number | null;
     primaryDomain?: string;
     domainGroup?: string;
     selectionKeywords?: string[];

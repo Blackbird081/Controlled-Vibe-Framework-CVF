@@ -236,7 +236,7 @@ class SkillControlPlaneInventoryTests(unittest.TestCase):
         # approved STRICT runtime-eligible truth packet, so the activation
         # decision's own status gate (independent of the drift predicate) can
         # be exercised across the full lifecycle state matrix.
-        real_skill_id = "cvf-engineering-test-evidence-audit"
+        real_skill_id = "cvf-engineering-test-driven-development"
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             entries_dir = root / "entries"
@@ -311,7 +311,7 @@ class SkillControlPlaneInventoryTests(unittest.TestCase):
         # PACKAGE_ROOT_MISSING check. Only the registry entry and package
         # source fields below are read by build_inventory for this test; no
         # real registry/package-source file is read or mutated.
-        real_skill_id = "cvf-engineering-test-evidence-audit"
+        real_skill_id = "cvf-engineering-test-driven-development"
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             entries_dir = root / "entries"
@@ -434,10 +434,51 @@ class SkillControlPlaneInventoryTests(unittest.TestCase):
             self.assertEqual(recommendations[0]["primaryDomain"], "security-hardening")
 
 
+@unittest.skipIf((_HERE.parents[1] / "CVF_SESSION/ACTIVE_SESSION_BOOTSTRAP_READ_MODEL.json").is_file(),
+                 "Public catalog tests require the exported tree")
+class PublicCatalogTests(unittest.TestCase):
+    def test_public_selection_and_evidence(self) -> None:
+        from guard_binding_catalog import require_public_projection
+
+        require_public_projection(_HERE.parents[1])
+        from collections import Counter
+        from check_skill_truth_packets import check
+
+        issues = Counter(issue.path for issue in check())
+        queries = json.loads((_HERE / "public_skill_queries.json").read_bytes())
+        inventory = build_inventory()
+        records = {r["skillId"]: r for r in inventory["records"]}
+        active = {k for k, r in records.items() if r["registry"]["status"] == "ACTIVE"}
+        self.assertEqual(len(queries), 25)
+        self.assertEqual(active, set(queries.values()))
+        self.assertNotIn("cvf-engineering-test-evidence-audit", records)
+        for query, expected in queries.items():
+            with self.subTest(query=query):
+                hits = recommend_skills_for_spec(query, inventory, top=1, runtime_only=True)
+                self.assertEqual([hit["skillId"] for hit in hits], [expected])
+                record = records[expected]
+                self.assertTrue(record["packageRoot"]["exists"])
+                self.assertIsInstance(record["truth"]["localEvidenceIssues"], int)
+                packet = f"docs/reference/agent_system_skills/truth/packets/{expected}.json"
+                self.assertTrue((_HERE.parents[1] / packet).is_file())
+                self.assertEqual(record["truth"]["localEvidenceIssues"],
+                                 issues[packet] + issues["docs/reference/agent_system_skills/truth/generated/skill-truth-index.json"])
+                self.assertEqual(record["activation"]["decision"], "ACTIVATION_READY")
+
+    def test_public_unicode_boundaries(self) -> None:
+        self.assertEqual(_phrase_hits("THI\u1ebeT K\u1ebe GIAO DI\u1ec6N", ["giao di\u1ec7n"]), ["giao di\u1ec7n"])
+        self.assertEqual(_phrase_hits("giao ti\u1ebfp di\u1ec7n r\u1ed9ng", ["giao di\u1ec7n"]), [])
+
+
 class FrozenMatcherRegressionTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
         path = _HERE.parents[1] / "docs/reviews/evidence/ccp-r1-20261106/frozen-fixture.json"
+        if not path.exists():
+            from guard_binding_catalog import require_public_projection
+
+            require_public_projection(_HERE.parents[1])
+            raise unittest.SkipTest("Historical 26-profile corpus is outside the public distribution")
         raw = path.read_bytes()
         expected_hash = "78ad9b71378e8ff2d102b3f43cd3322fb34af78be953e0a6a976adbbfb431b7b"
         if hashlib.sha256(raw).hexdigest() != expected_hash:

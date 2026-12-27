@@ -23,6 +23,7 @@ HELPER_DIR = Path(__file__).resolve().parent
 if str(HELPER_DIR) not in sys.path:
     sys.path.insert(0, str(HELPER_DIR))
 
+from check_skill_truth_packets import local_issue_counts
 from generate_assf_skill_index import (  # noqa: E402
     ENTRIES_DIR,
     INDEX_PATH,
@@ -464,6 +465,8 @@ def build_inventory(
     package_sources = _load_package_sources(package_roots_dir)
     selection_profiles = _load_selection_profiles(selection_profiles_path)
     truth_by_skill = _load_truth_by_skill(truth_index_path)
+    # Custom inventories supply their own truth inputs. Never mix in repository packets.
+    issues = local_issue_counts(truth_by_skill) if truth_index_path == TRUTH_INDEX_PATH else {}
     web_items = _load_web_projection_items(web_skill_index_path)
     web_by_root = _web_by_registry_root(web_items)
 
@@ -545,6 +548,7 @@ def build_inventory(
             "selection": _selection_read_model(selection_profile),
             "truth": {
                 "exists": truth is not None,
+                "localEvidenceIssues": issues.get(skill_id),
                 "runtimeEligibility": truth.get("runtimeEligibility") if truth else None,
                 "truthStatus": truth.get("truthStatus") if truth else None,
                 "verificationMode": truth.get("verificationMode") if truth else None,

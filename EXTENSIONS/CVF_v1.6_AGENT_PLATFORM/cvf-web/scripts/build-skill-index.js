@@ -375,6 +375,7 @@ function buildControlPlaneProjectionRecord(record) {
         registryEntryPath: registry.canonicalRoot || null,
         certificationState: registry.certificationState || null,
         uatState: registry.uatState || null,
+        localEvidenceIssues: truth.localEvidenceIssues ?? null,
         truthStatus: truth.truthStatus || null,
         verificationMode: truth.verificationMode || null,
         runtimeEligibility: truth.runtimeEligibility || null,
@@ -431,6 +432,7 @@ function buildAssfContent(skill, claimBoundary, controlPlaneRecord) {
         lines.push(
             `- Runtime eligible: ${controlPlaneRecord.runtimeEligible ? 'true' : 'false'}`,
             `- Activation decision: ${controlPlaneRecord.activationDecision || 'UNKNOWN'}`,
+            `- Local evidence issues: ${controlPlaneRecord.localEvidenceIssues ?? 'unchecked'}`,
             `- Primary domain: ${controlPlaneRecord.primaryDomain || 'Agent System Skills'}`,
         );
     }
@@ -489,6 +491,7 @@ function buildAssfProjectedSkills(controlPlaneProjection, assfIndex) {
             adapterContract: skill.adapterContract,
             runtimePackageProjection: Boolean(controlPlaneRecord),
             runtimeEligible: controlPlaneRecord ? controlPlaneRecord.runtimeEligible : false,
+            localEvidenceIssues: controlPlaneRecord?.localEvidenceIssues,
             activationDecision: controlPlaneRecord ? controlPlaneRecord.activationDecision : undefined,
             primaryDomain: controlPlaneRecord ? controlPlaneRecord.primaryDomain : undefined,
             domainGroup: controlPlaneRecord ? controlPlaneRecord.domainGroup : undefined,

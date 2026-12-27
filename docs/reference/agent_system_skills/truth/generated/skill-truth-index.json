@@ -156,15 +156,6 @@
       "verificationMode": "STRICT"
     },
     {
-      "canonicalPacketPath": "docs/reference/agent_system_skills/truth/packets/cvf-engineering-test-evidence-audit.json",
-      "receiptHash": "sha256:e295aaf9b9b7faa97f9331347ae441b37b69c28463f08a4f7c00a0d1c213698f",
-      "runtimeEligibility": "RUNTIME_PACKAGE_ELIGIBLE",
-      "skillId": "cvf-engineering-test-evidence-audit",
-      "truthPacketId": "SKSOT-T1-cvf-engineering-test-evidence-audit",
-      "truthStatus": "approved",
-      "verificationMode": "STRICT"
-    },
-    {
       "canonicalPacketPath": "docs/reference/agent_system_skills/truth/packets/cvf-governance-context-engineering.json",
       "receiptHash": "sha256:a593c70fe237517f918187d6a646cb0532517d2cc32e07d4eef0f59add2d9934",
       "runtimeEligibility": "RUNTIME_PACKAGE_ELIGIBLE",

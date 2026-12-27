@@ -13,6 +13,8 @@ import json
 import re
 import subprocess
 import sys
+from collections import Counter
+from collections.abc import Iterable
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -373,6 +375,17 @@ def _expected_index(packets: list[dict[str, Any]]) -> dict[str, Any]:
         "generatedFrom": "docs/reference/agent_system_skills/truth/packets",
         "entries": entries,
     }
+
+
+def local_issue_counts(skill_ids: Iterable[str]) -> dict[str, int]:
+    """Report local packet and shared index issues without changing approval."""
+    issues = Counter(issue.path for issue in check())
+    shared = issues[_repo_rel(INDEX_PATH)]
+    counts = {}
+    for skill_id in skill_ids:
+        packet = PACKETS_DIR / f"{skill_id}.json"
+        counts[skill_id] = shared + issues[_repo_rel(packet)] + int(not packet.is_file())
+    return counts
 
 
 def check(

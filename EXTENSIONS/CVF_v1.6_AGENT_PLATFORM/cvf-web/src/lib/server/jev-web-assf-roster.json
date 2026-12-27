@@ -292,23 +292,6 @@
       }
     },
     {
-      "id": "cvf-engineering-test-evidence-audit",
-      "title": "CVF Engineering Test Evidence Audit",
-      "purpose": "Give an advisory KEEP/REPAIR/CONSOLIDATE/ADD/DEFER_WITH_REASON disposition for one asserted existing-proof claim tied to a named source file and a named test file, by reading the actual test assertions rather than trusting the claim sentence or a docstring.",
-      "triggers": [
-        "is this tested",
-        "existing test coverage claim",
-        "test evidence audit",
-        "verify existing proof claim",
-        "advisory test disposition"
-      ],
-      "source": {
-        "license": "CVF_PRIVATE_GOVERNED",
-        "upstreamCommit": null,
-        "sourceSha256": "5b31682416bccffa49ef81000a923cd44a7004eeb62bf6e8d3df01d028f1bafe"
-      }
-    },
-    {
       "id": "cvf-governance-context-engineering",
       "title": "CVF Governance Context Engineering",
       "purpose": "Guide session/context setup, rule discovery, and context-budget discipline for agents without promoting provider-local memory to CVF authority.",

@@ -59,6 +59,13 @@ export function SkillTechnicalDetails({ skill, metadata, vi, components }: {
                         <div>Runtime package</div>
                         <div>Runtime eligible: {skill.runtimeEligible ? 'YES' : 'NO'}</div>
                         <div>Activation: {skill.activationDecision}</div>
+                        {skill.localEvidenceIssues != null && skill.localEvidenceIssues > 0 && (
+                            <p className="font-medium">
+                                {vi
+                                    ? 'Bản này thiếu bằng chứng để xác minh độc lập trạng thái kích hoạt từ nguồn.'
+                                    : 'This copy lacks evidence to independently verify the recorded activation status.'}
+                            </p>
+                        )}
                         {skill.primaryDomain && <div>Domain: {skill.primaryDomain}</div>}
                     </>
                 )}

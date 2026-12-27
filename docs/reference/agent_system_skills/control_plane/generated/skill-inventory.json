@@ -25,7 +25,6 @@
     "source-driven-development": 1,
     "spec-driven-development": 1,
     "test-driven-development": 1,
-    "test-evidence-disposition": 1,
     "worker-return-review": 1
   },
   "driftSummary": {},
@@ -95,6 +94,7 @@
       ],
       "truth": {
         "exists": false,
+        "localEvidenceIssues": null,
         "runtimeEligibility": null,
         "truthStatus": null,
         "verificationMode": null
@@ -167,6 +167,7 @@
       ],
       "truth": {
         "exists": false,
+        "localEvidenceIssues": null,
         "runtimeEligibility": null,
         "truthStatus": null,
         "verificationMode": null
@@ -242,6 +243,7 @@
       ],
       "truth": {
         "exists": false,
+        "localEvidenceIssues": null,
         "runtimeEligibility": null,
         "truthStatus": null,
         "verificationMode": null
@@ -353,6 +355,7 @@
       ],
       "truth": {
         "exists": true,
+        "localEvidenceIssues": 4,
         "runtimeEligibility": "RUNTIME_PACKAGE_ELIGIBLE",
         "truthStatus": "approved",
         "verificationMode": "STRICT"
@@ -462,6 +465,7 @@
       ],
       "truth": {
         "exists": true,
+        "localEvidenceIssues": 4,
         "runtimeEligibility": "RUNTIME_PACKAGE_ELIGIBLE",
         "truthStatus": "approved",
         "verificationMode": "STRICT"
@@ -536,6 +540,7 @@
       ],
       "truth": {
         "exists": false,
+        "localEvidenceIssues": null,
         "runtimeEligibility": null,
         "truthStatus": null,
         "verificationMode": null
@@ -610,6 +615,7 @@
       ],
       "truth": {
         "exists": false,
+        "localEvidenceIssues": null,
         "runtimeEligibility": null,
         "truthStatus": null,
         "verificationMode": null
@@ -684,6 +690,7 @@
       ],
       "truth": {
         "exists": false,
+        "localEvidenceIssues": null,
         "runtimeEligibility": null,
         "truthStatus": null,
         "verificationMode": null
@@ -758,6 +765,7 @@
       ],
       "truth": {
         "exists": false,
+        "localEvidenceIssues": null,
         "runtimeEligibility": null,
         "truthStatus": null,
         "verificationMode": null
@@ -832,6 +840,7 @@
       ],
       "truth": {
         "exists": false,
+        "localEvidenceIssues": null,
         "runtimeEligibility": null,
         "truthStatus": null,
         "verificationMode": null
@@ -943,6 +952,7 @@
       ],
       "truth": {
         "exists": true,
+        "localEvidenceIssues": 4,
         "runtimeEligibility": "RUNTIME_PACKAGE_ELIGIBLE",
         "truthStatus": "approved",
         "verificationMode": "STRICT"
@@ -1053,6 +1063,7 @@
       ],
       "truth": {
         "exists": true,
+        "localEvidenceIssues": 4,
         "runtimeEligibility": "RUNTIME_PACKAGE_ELIGIBLE",
         "truthStatus": "approved",
         "verificationMode": "STRICT"
@@ -1163,6 +1174,7 @@
       ],
       "truth": {
         "exists": true,
+        "localEvidenceIssues": 4,
         "runtimeEligibility": "RUNTIME_PACKAGE_ELIGIBLE",
         "truthStatus": "approved",
         "verificationMode": "STRICT"
@@ -1270,6 +1282,7 @@
       ],
       "truth": {
         "exists": true,
+        "localEvidenceIssues": 4,
         "runtimeEligibility": "RUNTIME_PACKAGE_ELIGIBLE",
         "truthStatus": "approved",
         "verificationMode": "STRICT"
@@ -1378,6 +1391,7 @@
       ],
       "truth": {
         "exists": true,
+        "localEvidenceIssues": 4,
         "runtimeEligibility": "RUNTIME_PACKAGE_ELIGIBLE",
         "truthStatus": "approved",
         "verificationMode": "STRICT"
@@ -1488,6 +1502,7 @@
       ],
       "truth": {
         "exists": true,
+        "localEvidenceIssues": 4,
         "runtimeEligibility": "RUNTIME_PACKAGE_ELIGIBLE",
         "truthStatus": "approved",
         "verificationMode": "STRICT"
@@ -1597,6 +1612,7 @@
       ],
       "truth": {
         "exists": true,
+        "localEvidenceIssues": 4,
         "runtimeEligibility": "RUNTIME_PACKAGE_ELIGIBLE",
         "truthStatus": "approved",
         "verificationMode": "STRICT"
@@ -1705,6 +1721,7 @@
       ],
       "truth": {
         "exists": true,
+        "localEvidenceIssues": 4,
         "runtimeEligibility": "RUNTIME_PACKAGE_ELIGIBLE",
         "truthStatus": "approved",
         "verificationMode": "STRICT"
@@ -1813,6 +1830,7 @@
       ],
       "truth": {
         "exists": true,
+        "localEvidenceIssues": 4,
         "runtimeEligibility": "RUNTIME_PACKAGE_ELIGIBLE",
         "truthStatus": "approved",
         "verificationMode": "STRICT"
@@ -1922,6 +1940,7 @@
       ],
       "truth": {
         "exists": true,
+        "localEvidenceIssues": 4,
         "runtimeEligibility": "RUNTIME_PACKAGE_ELIGIBLE",
         "truthStatus": "approved",
         "verificationMode": "STRICT"
@@ -2040,6 +2059,7 @@
       ],
       "truth": {
         "exists": true,
+        "localEvidenceIssues": 4,
         "runtimeEligibility": "RUNTIME_PACKAGE_ELIGIBLE",
         "truthStatus": "approved",
         "verificationMode": "STRICT"
@@ -2150,6 +2170,7 @@
       ],
       "truth": {
         "exists": true,
+        "localEvidenceIssues": 4,
         "runtimeEligibility": "RUNTIME_PACKAGE_ELIGIBLE",
         "truthStatus": "approved",
         "verificationMode": "STRICT"
@@ -2259,6 +2280,7 @@
       ],
       "truth": {
         "exists": true,
+        "localEvidenceIssues": 4,
         "runtimeEligibility": "RUNTIME_PACKAGE_ELIGIBLE",
         "truthStatus": "approved",
         "verificationMode": "STRICT"
@@ -2367,6 +2389,7 @@
       ],
       "truth": {
         "exists": true,
+        "localEvidenceIssues": 4,
         "runtimeEligibility": "RUNTIME_PACKAGE_ELIGIBLE",
         "truthStatus": "approved",
         "verificationMode": "STRICT"
@@ -2476,6 +2499,7 @@
       ],
       "truth": {
         "exists": true,
+        "localEvidenceIssues": 4,
         "runtimeEligibility": "RUNTIME_PACKAGE_ELIGIBLE",
         "truthStatus": "approved",
         "verificationMode": "STRICT"
@@ -2587,6 +2611,7 @@
       ],
       "truth": {
         "exists": true,
+        "localEvidenceIssues": 4,
         "runtimeEligibility": "RUNTIME_PACKAGE_ELIGIBLE",
         "truthStatus": "approved",
         "verificationMode": "STRICT"
@@ -2696,6 +2721,7 @@
       ],
       "truth": {
         "exists": true,
+        "localEvidenceIssues": 4,
         "runtimeEligibility": "RUNTIME_PACKAGE_ELIGIBLE",
         "truthStatus": "approved",
         "verificationMode": "STRICT"
@@ -2810,6 +2836,7 @@
       ],
       "truth": {
         "exists": true,
+        "localEvidenceIssues": 4,
         "runtimeEligibility": "RUNTIME_PACKAGE_ELIGIBLE",
         "truthStatus": "approved",
         "verificationMode": "STRICT"
@@ -2919,6 +2946,7 @@
       ],
       "truth": {
         "exists": true,
+        "localEvidenceIssues": 4,
         "runtimeEligibility": "RUNTIME_PACKAGE_ELIGIBLE",
         "truthStatus": "approved",
         "verificationMode": "STRICT"
@@ -3027,6 +3055,7 @@
       ],
       "truth": {
         "exists": true,
+        "localEvidenceIssues": 4,
         "runtimeEligibility": "RUNTIME_PACKAGE_ELIGIBLE",
         "truthStatus": "approved",
         "verificationMode": "STRICT"
@@ -3136,6 +3165,7 @@
       ],
       "truth": {
         "exists": true,
+        "localEvidenceIssues": 4,
         "runtimeEligibility": "RUNTIME_PACKAGE_ELIGIBLE",
         "truthStatus": "approved",
         "verificationMode": "STRICT"
@@ -3246,6 +3276,7 @@
       ],
       "truth": {
         "exists": true,
+        "localEvidenceIssues": 4,
         "runtimeEligibility": "RUNTIME_PACKAGE_ELIGIBLE",
         "truthStatus": "approved",
         "verificationMode": "STRICT"
@@ -3351,6 +3382,7 @@
       ],
       "truth": {
         "exists": true,
+        "localEvidenceIssues": 2,
         "runtimeEligibility": "RUNTIME_PACKAGE_ELIGIBLE",
         "truthStatus": "approved",
         "verificationMode": "STRICT"
@@ -3361,115 +3393,6 @@
         "domain": "worker-return-review",
         "present": true,
         "webKey": "cvf-governance-worker-return-review"
-      }
-    },
-    {
-      "activation": {
-        "decision": "ACTIVATION_READY",
-        "truthPacketRequired": true
-      },
-      "cliMcp": {
-        "adapterContract": "docs/reference/agent_system_skills/CVF_ASSF_PRODUCTION_PACKAGE_RUNTIME_STANDARD.md",
-        "adapterEvidence": "docs/baselines/CVF_GC018_CVF_NCR_R1_S11_R1_TEST_EVIDENCE_AUDIT_PRODUCTION_RUNTIME_CORRECTIVE_2026-09-28.md",
-        "disposition": "IMPLEMENTED"
-      },
-      "drift": {
-        "violations": []
-      },
-      "packageRoot": {
-        "exists": true,
-        "rootPath": "docs/reference/agent_system_skills/packages/cvf-engineering-test-evidence-audit/SKILL.md",
-        "sourceJsonPath": "docs/reference/agent_system_skills/packages/cvf-engineering-test-evidence-audit/skill.source.json",
-        "sourceLifecycleState": "ACTIVE"
-      },
-      "registry": {
-        "approvalState": "APPROVED",
-        "candidateState": "ACTIVE",
-        "canonicalRoot": "docs/reference/agent_system_skills/packages/cvf-engineering-test-evidence-audit/SKILL.md",
-        "certificationState": "CERTIFIED",
-        "internalAgentDisposition": "IMPLEMENTED",
-        "name": "CVF Engineering Test Evidence Audit",
-        "reviewArtifacts": [
-          "docs/reviews/CVF_CVF_NCR_R1_S02_TEST_EVIDENCE_AUDIT_CONTENT_COMPLETION_2026-09-27.md",
-          "docs/reviews/CVF_CVF_NCR_R1_S04_TEST_EVIDENCE_AUDIT_METADATA_CANDIDATE_COMPLETION_2026-09-27.md",
-          "docs/reviews/CVF_CVF_NCR_R1_S06_TEST_EVIDENCE_AUDIT_UAT_CERTIFICATION_2026-09-27.md"
-        ],
-        "skillId": "cvf-engineering-test-evidence-audit",
-        "status": "ACTIVE",
-        "uatState": "PASSED"
-      },
-      "runtime": {
-        "eligible": true,
-        "ineligibilityReasons": []
-      },
-      "selection": {
-        "agentUseCases": [
-          "check whether an asserted proof claim is actually tested",
-          "give a KEEP/REPAIR/CONSOLIDATE/ADD/DEFER_WITH_REASON disposition for one existing-proof claim",
-          "read actual test assertions instead of trusting a docstring or claim sentence"
-        ],
-        "domainGroup": "engineering",
-        "expectedOutputContribution": "One advisory row disposing an existing-proof claim, with cited evidence and a next-owner action, never a test PASS or deletion permission.",
-        "intendedUsers": [
-          "worker",
-          "reviewer",
-          "dispatcher"
-        ],
-        "notRecommendedWhen": [
-          "the task is authoring a new failing test before implementation exists (TDD's trigger)",
-          "the task is reviewing a diff or PR for correctness/simplification/efficiency defects (code-review's trigger)",
-          "the task requires actually running, evaluating, or deleting the named test"
-        ],
-        "outputGoals": [
-          "advisory disposition row",
-          "cited test-assertion evidence",
-          "next-owner action, not a test result"
-        ],
-        "primaryDomain": "test-evidence-disposition",
-        "recommendedWhen": [
-          "a comment, commit message, docstring, or prior review asserts a source file is tested or covered, and the claim needs an advisory check before being trusted or extended"
-        ],
-        "secondaryDomains": [
-          "test-driven-development",
-          "code-review-quality"
-        ],
-        "selectionKeywords": [
-          "is this tested",
-          "existing test coverage claim",
-          "test evidence audit",
-          "verify existing proof claim",
-          "advisory test disposition"
-        ],
-        "selectionPriority": 40,
-        "specSignals": [
-          "test evidence audit",
-          "advisory test disposition",
-          "keep repair consolidate add defer"
-        ]
-      },
-      "skillId": "cvf-engineering-test-evidence-audit",
-      "taxonomy": [
-        "ASSF_REGISTRY_ENTRY",
-        "ASSF_PACKAGE_ROOT",
-        "RUNTIME_ELIGIBLE_PACKAGE",
-        "ACTIVE_RESOLVER_READY_PACKAGE",
-        "CLI_MCP_ADAPTER_PACKAGE",
-        "ACTIVE_SOURCE_PACKAGE",
-        "WEB_PROJECTION_CATALOG_ITEM",
-        "SPEC_SELECTION_PROFILE"
-      ],
-      "truth": {
-        "exists": true,
-        "runtimeEligibility": "RUNTIME_PACKAGE_ELIGIBLE",
-        "truthStatus": "approved",
-        "verificationMode": "STRICT"
-      },
-      "webProjection": {
-        "assfProjectionClass": "CERTIFIED_PACKAGE_PROJECTION",
-        "certificationState": "CERTIFIED",
-        "domain": "test-evidence-disposition",
-        "present": true,
-        "webKey": "cvf-engineering-test-evidence-audit"
       }
     }
   ],
@@ -3485,39 +3408,39 @@
   },
   "statusCounts": {
     "candidateState": {
-      "ACTIVE": 26,
+      "ACTIVE": 25,
       "CANDIDATE": 8
     },
     "certificationState": {
-      "CERTIFIED": 27,
+      "CERTIFIED": 26,
       "NOT_STARTED": 7
     },
     "internalAgentDisposition": {
       "CANDIDATE": 8,
-      "IMPLEMENTED": 26
+      "IMPLEMENTED": 25
     },
     "status": {
-      "ACTIVE": 26,
+      "ACTIVE": 25,
       "CANDIDATE": 8
     },
     "uatState": {
       "NOT_STARTED": 7,
-      "PASSED": 27
+      "PASSED": 26
     }
   },
   "summary": {
-    "activeResolverReadyPackages": 26,
-    "activeSourcePackages": 26,
-    "assfRegistryEntries": 34,
-    "cliMcpAdapterPackages": 26,
+    "activeResolverReadyPackages": 25,
+    "activeSourcePackages": 25,
+    "assfRegistryEntries": 33,
+    "cliMcpAdapterPackages": 25,
     "crossSurfaceDriftViolationCount": 0,
     "externalProviderRuntimeSkillMappings": 0,
-    "packageRoots": 26,
+    "packageRoots": 25,
     "publicProdPackages": 0,
-    "runtimeEligiblePackages": 26,
-    "selectionProfiledPackages": 26,
+    "runtimeEligiblePackages": 25,
+    "selectionProfiledPackages": 25,
     "templateMapEntries": 0,
-    "webProjectionItems": 27,
+    "webProjectionItems": 26,
     "webProjectionOnlyItems": 0
   },
   "taxonomy": {

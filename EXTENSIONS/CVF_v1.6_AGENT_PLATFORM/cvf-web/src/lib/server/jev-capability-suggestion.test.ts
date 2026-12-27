@@ -154,11 +154,12 @@ describe('Web and legacy Jev skill rosters', () => {
     const current = await loadWebSkillRoster();
     expect(visibleRosterDigest(legacy)).toBe('2f8fcce9e5c4865c8530535422332f3345e3713206f8deaea542a2c0b631e03c');
     expect(current.digest).not.toBe(visibleRosterDigest(legacy));
-    expect(current.roster).toHaveLength(26);
+    expect(current.roster).toHaveLength(25);
+    expect(current.roster.map(row => row.skillId)).not.toContain('cvf-engineering-test-evidence-audit');
     expect(current.roster.every(row => row.domainId === 'agent_system_skills')).toBe(true);
     expect(current.roster).toContainEqual(expect.objectContaining({
-      skillId: 'cvf-engineering-test-evidence-audit',
-      description: expect.stringContaining('asserted existing-proof claim'),
+      skillId: 'cvf-engineering-test-driven-development',
+      description: expect.stringContaining('failing-test-first implementation'),
     }));
     expect(current.roster.map(row => row.skillId)).not.toContain('cvf-dispatch-quality-reviewer');
     expect(current.roster.map(row => row.skillId)).not.toContain('01_finance_analysis_system');

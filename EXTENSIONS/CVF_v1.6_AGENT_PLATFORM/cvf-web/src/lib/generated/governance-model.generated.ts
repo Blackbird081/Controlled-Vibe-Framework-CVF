@@ -5,7 +5,7 @@ export const GENERATED_GOVERNANCE_MODEL = {
     "EXTENSIONS/CVF_GUARD_CONTRACT/src/types.ts": "1ed6171a4eeffb201622746f0b83fc0d02277cbc07e7cd727527ebe9c4881031",
     "EXTENSIONS/CVF_GUARD_CONTRACT/src/guards/authority-gate.guard.ts": "178ca60a0650d8026d5a951de7757b147922339557e5fb5093c028efdf148f63",
     "EXTENSIONS/CVF_GUARD_CONTRACT/src/guards/phase-gate.guard.ts": "034b1e82b8d9be538ba2ec0160c41b58168d2bd9ae51a72dc90ba3953a38da1f",
-    "docs/concepts/risk-model.md": "cdb5051bc2226a8b884c6477e88711e048e65df7a39e311b832de6ecd25a9622"
+    "docs/concepts/risk-model.md": "1a49d55fd0d48e58e10ca76b7797bb41f8d9303186e0c59021022427a1d51839"
   },
   "phaseOrder": [
     "INTAKE",

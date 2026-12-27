@@ -38,6 +38,10 @@ Recorded decision and status retained in the [sealed ADR016-019 archive](CVF_ARC
 
 Recorded decision and status retained in the [sealed ADR016-019 archive](CVF_ARCHITECTURE_DECISIONS_ARCHIVE_ADR016-019.md).
 
+- Current release state in [`docs/reference/CVF_RELEASE_MANIFEST.md`](reference/CVF_RELEASE_MANIFEST.md)
+- Module scope in [`docs/reference/CVF_MODULE_INVENTORY.md`](reference/CVF_MODULE_INVENTORY.md)
+- Operational maturity in [`docs/reference/CVF_MATURITY_MATRIX.md`](reference/CVF_MATURITY_MATRIX.md)
+
 ## ADR-018: Enterprise Evidence Pack Canonicalization
 
 Recorded decision and status retained in the [sealed ADR016-019 archive](CVF_ARCHITECTURE_DECISIONS_ARCHIVE_ADR016-019.md).

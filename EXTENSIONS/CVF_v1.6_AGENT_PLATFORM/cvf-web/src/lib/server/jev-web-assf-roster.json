@@ -128,7 +128,10 @@
         "component design",
         "layout implementation",
         "user interface",
-        "production UI"
+        "production UI",
+        "Excel export",
+        "XLSX",
+        "Excel"
       ],
       "source": {
         "license": "MIT",

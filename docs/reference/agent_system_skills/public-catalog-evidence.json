@@ -78,8 +78,8 @@
       ]
     },
     "cvf-engineering-frontend-ui": {
-      "loaderReceipt": "sha256:4e448fbadf0693939fb0a0c2fd408a912447c2ac4f3d33bc1c15d093d5928036",
-      "publicMetadataHash": "sha256:c970fb4f59760b93a6760bc0abf20e39ceaad98ec72e94c5d73c8f89accb757e",
+      "loaderReceipt": "sha256:8b178aa123a3082d542c50a589bc35605e9c35741dcff0d7af71bb8c2b23cdd0",
+      "publicMetadataHash": "sha256:4ed1effe3932408a6ac89e14cfdecb9eade354a41e21ed26ebce8e0fbc545282",
       "search": "frontend ui",
       "unverifiedHistoricalReferences": [
         "EV-ASCP-P4-P6-COMPLETION",

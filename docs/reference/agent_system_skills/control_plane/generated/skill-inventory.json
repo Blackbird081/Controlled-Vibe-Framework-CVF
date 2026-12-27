@@ -2015,7 +2015,8 @@
         ],
         "primaryDomain": "frontend-ui",
         "recommendedWhen": [
-          "the spec asks for UI, frontend components, layout, interaction, or visual polish"
+          "the spec asks for UI, frontend components, layout, interaction, or visual polish",
+          "the task implements or reviews an Excel export from a web interface"
         ],
         "secondaryDomains": [
           "browser-runtime-verification",
@@ -2043,7 +2044,25 @@
           "user interface",
           "landing page",
           "web page",
-          "thi\u1ebft k\u1ebf giao di\u1ec7n"
+          "thi\u1ebft k\u1ebf giao di\u1ec7n",
+          "excel export",
+          "xlsx export",
+          "export to excel",
+          "export to xlsx",
+          "xuat excel",
+          "xuat xlsx",
+          "xu\u1ea5t excel",
+          "xu\u1ea5t xlsx",
+          "xu\u1ea5t ra excel",
+          "xu\u1ea5t ra xlsx",
+          "xu\u1ea5t b\u00e1o c\u00e1o ra excel",
+          "xu\u1ea5t b\u00e1o c\u00e1o ra xlsx",
+          "xu\u1ea5t b\u00e1o c\u00e1o excel",
+          "xu\u1ea5t b\u00e1o c\u00e1o xlsx",
+          "xu\u1ea5t file excel",
+          "xu\u1ea5t file xlsx",
+          "xu\u1ea5t t\u1ec7p excel",
+          "xu\u1ea5t t\u1ec7p xlsx"
         ]
       },
       "skillId": "cvf-engineering-frontend-ui",

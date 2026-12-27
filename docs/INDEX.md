@@ -157,3 +157,4 @@ python governance/compat/check_markdown_structural_completeness.py
 - [English agent setup guide](reference/CVF_IN_VSCODE_GUIDE.md).
 - [Vietnamese agent setup guide](reference/CVF_IN_VSCODE_GUIDE_VI.md).
 - [Sealed ADR011-015 record](CVF_ARCHITECTURE_DECISIONS_ARCHIVE_ADR011-015.md).
+- [Sealed ADR016-019 record](CVF_ARCHITECTURE_DECISIONS_ARCHIVE_ADR016-019.md).

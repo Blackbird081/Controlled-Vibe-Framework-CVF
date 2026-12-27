@@ -2217,10 +2217,13 @@
         "component design",
         "layout implementation",
         "user interface",
-        "production UI"
+        "production UI",
+        "Excel export",
+        "XLSX",
+        "Excel"
       ],
       "uatState": "PASSED",
-      "useWhen": "Use when a governed CVF task matches the upstream `frontend-ui-engineering` skill pattern and needs CVF-owned production-scoped package guidance after explicit runtime package selection and receipt-backed execution.",
+      "useWhen": "Use when a governed CVF task matches the upstream `frontend-ui-engineering` skill pattern and needs CVF-owned production-scoped package guidance after explicit runtime package selection and receipt-backed execution. Includes typed Excel exports from a web UI.",
       "version": "0.1.0"
     },
     {

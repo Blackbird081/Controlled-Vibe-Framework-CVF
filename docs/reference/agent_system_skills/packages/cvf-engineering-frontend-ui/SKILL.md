@@ -23,6 +23,26 @@ Use when a governed CVF task matches the `frontend-ui-engineering` package patte
 - **UX-E**: When a filter hides all rows, offer to clear it and restore keyboard focus. Try the [local search example](examples/empty-state/index.html) with a query that matches nothing, then press Tab and Enter. An empty collection needs its own next step.
 - **UX-A**: Title each page with what the user wants to do in their own terms.
 
+### Excel export
+
+Test the application's XLSX export with small synthetic records. Keep codes like
+`00123`, formula-like text and URLs literal. Keep negative quantities numeric.
+Only the application supplies formulas. Unlock the cells staff need to edit
+and protect the sheet. Verify application permissions separately.
+
+From the directory containing this SKILL.md, run
+`python -I -B scripts/check_xlsx_cells.py --help` for an example. Prepare
+`spec.json` independently from the source, including expected rows in column
+order. Run `python -I -B scripts/check_xlsx_cells.py spec.json saved.xlsx`.
+Exit 0 means the requested checks passed, 1 reports mismatches by count,
+and 2 means the input could not be checked. Confirm a deliberately wrong
+export fails. Without expected rows, exact values and row counts are unchecked.
+
+Verify date display and formula results in the receiving application. The
+checker compares formula expressions. A correct expression can still have a
+stale or missing cached result. Recalculate a copy and compare the result
+with an independent calculation before using it in a report.
+
 ## Scope / Applies-To
 
 | Field | Value |

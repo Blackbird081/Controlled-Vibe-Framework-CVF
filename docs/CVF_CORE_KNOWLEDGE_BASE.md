@@ -302,6 +302,11 @@ dependent project named and the expected commit given; what the scan cannot
 observe stops the run, and an overlay is not written into it. See
 [ADR-062](CVF_ARCHITECTURE_DECISIONS.md#adr-062-a-shared-core-moves-only-on-the-owners-named-decision).
 
+Project pin: a Core that is only behind public main is reported, and authorized
+work continues on the clean pin. Diverged history or a pin mismatch blocks
+dependent work. See
+[ADR-063](CVF_ARCHITECTURE_DECISIONS.md#adr-063-work-continues-on-the-approved-core-pin-when-public-main-advances).
+
 ---
 
 ## XII. CHECKLIST ĐỊNH VỊ EXTENSION MỚI

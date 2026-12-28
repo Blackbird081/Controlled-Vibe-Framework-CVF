@@ -381,7 +381,8 @@
       ],
       "primaryDomain": "frontend-ui",
       "recommendedWhen": [
-        "the spec asks for UI, frontend components, layout, interaction, or visual polish"
+        "the spec asks for UI, frontend components, layout, interaction, or visual polish",
+        "the task implements or reviews an Excel export from a web interface"
       ],
       "secondaryDomains": [
         "browser-runtime-verification",
@@ -410,7 +411,25 @@
         "user interface",
         "landing page",
         "web page",
-        "thi\u1ebft k\u1ebf giao di\u1ec7n"
+        "thi\u1ebft k\u1ebf giao di\u1ec7n",
+        "excel export",
+        "xlsx export",
+        "export to excel",
+        "export to xlsx",
+        "xuat excel",
+        "xuat xlsx",
+        "xu\u1ea5t excel",
+        "xu\u1ea5t xlsx",
+        "xu\u1ea5t ra excel",
+        "xu\u1ea5t ra xlsx",
+        "xu\u1ea5t b\u00e1o c\u00e1o ra excel",
+        "xu\u1ea5t b\u00e1o c\u00e1o ra xlsx",
+        "xu\u1ea5t b\u00e1o c\u00e1o excel",
+        "xu\u1ea5t b\u00e1o c\u00e1o xlsx",
+        "xu\u1ea5t file excel",
+        "xu\u1ea5t file xlsx",
+        "xu\u1ea5t t\u1ec7p excel",
+        "xu\u1ea5t t\u1ec7p xlsx"
       ]
     },
     {
@@ -819,52 +838,6 @@
         "test driven development",
         "write failing test",
         "regression test"
-      ]
-    },
-    {
-      "agentUseCases": [
-        "check whether an asserted proof claim is actually tested",
-        "give a KEEP/REPAIR/CONSOLIDATE/ADD/DEFER_WITH_REASON disposition for one existing-proof claim",
-        "read actual test assertions instead of trusting a docstring or claim sentence"
-      ],
-      "domainGroup": "engineering",
-      "expectedOutputContribution": "One advisory row disposing an existing-proof claim, with cited evidence and a next-owner action, never a test PASS or deletion permission.",
-      "intendedUsers": [
-        "worker",
-        "reviewer",
-        "dispatcher"
-      ],
-      "notRecommendedWhen": [
-        "the task is authoring a new failing test before implementation exists (TDD's trigger)",
-        "the task is reviewing a diff or PR for correctness/simplification/efficiency defects (code-review's trigger)",
-        "the task requires actually running, evaluating, or deleting the named test"
-      ],
-      "outputGoals": [
-        "advisory disposition row",
-        "cited test-assertion evidence",
-        "next-owner action, not a test result"
-      ],
-      "primaryDomain": "test-evidence-disposition",
-      "recommendedWhen": [
-        "a comment, commit message, docstring, or prior review asserts a source file is tested or covered, and the claim needs an advisory check before being trusted or extended"
-      ],
-      "secondaryDomains": [
-        "test-driven-development",
-        "code-review-quality"
-      ],
-      "selectionKeywords": [
-        "is this tested",
-        "existing test coverage claim",
-        "test evidence audit",
-        "verify existing proof claim",
-        "advisory test disposition"
-      ],
-      "selectionPriority": 40,
-      "skillId": "cvf-engineering-test-evidence-audit",
-      "specSignals": [
-        "test evidence audit",
-        "advisory test disposition",
-        "keep repair consolidate add defer"
       ]
     },
     {

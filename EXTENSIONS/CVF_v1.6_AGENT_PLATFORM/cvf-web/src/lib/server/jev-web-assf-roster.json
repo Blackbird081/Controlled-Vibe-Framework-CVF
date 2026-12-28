@@ -128,7 +128,10 @@
         "component design",
         "layout implementation",
         "user interface",
-        "production UI"
+        "production UI",
+        "Excel export",
+        "XLSX",
+        "Excel"
       ],
       "source": {
         "license": "MIT",
@@ -289,23 +292,6 @@
         "license": "MIT",
         "upstreamCommit": "aba7c4e9695c363e65cb59effe926c7f1d1abe3d",
         "sourceSha256": "f7e8658a45125a7f94bd89ade39272f26e506d5d1e85332e16ecac094a1475e3"
-      }
-    },
-    {
-      "id": "cvf-engineering-test-evidence-audit",
-      "title": "CVF Engineering Test Evidence Audit",
-      "purpose": "Give an advisory KEEP/REPAIR/CONSOLIDATE/ADD/DEFER_WITH_REASON disposition for one asserted existing-proof claim tied to a named source file and a named test file, by reading the actual test assertions rather than trusting the claim sentence or a docstring.",
-      "triggers": [
-        "is this tested",
-        "existing test coverage claim",
-        "test evidence audit",
-        "verify existing proof claim",
-        "advisory test disposition"
-      ],
-      "source": {
-        "license": "CVF_PRIVATE_GOVERNED",
-        "upstreamCommit": null,
-        "sourceSha256": "5b31682416bccffa49ef81000a923cd44a7004eeb62bf6e8d3df01d028f1bafe"
       }
     },
     {

@@ -40,6 +40,8 @@ Required projection files:
 | `EXTENSIONS/CVF_v1.6_AGENT_PLATFORM/cvf-web/public/data/skills-index.json` | existing skill library read model used by the skills pages |
 | `EXTENSIONS/CVF_v1.6_AGENT_PLATFORM/cvf-web/public/data/assf-skill-control-plane.json` | dashboard-ready package-skill control-plane read model |
 
+Both Web files copy `truth.localEvidenceIssues` from inventory as `localEvidenceIssues` for each runtime package. This count includes packet and shared truth-index errors in this checkout. A missing packet adds one. Null means the count is unavailable. It does not change activation or runtime eligibility.
+
 Canonical sources remain:
 
 | Source | Role |

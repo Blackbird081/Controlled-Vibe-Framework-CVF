@@ -13,6 +13,8 @@ docType: reference
 This folder is the canonical reference family for CVF agent system-skill
 package architecture.
 
+For the public distribution, see [Verify the public skill catalog](CVF_PUBLIC_CATALOG_EVIDENCE.md) for offline checks and evidence limits.
+
 The current active contract is:
 
 - `docs/reference/agent_system_skills/CVF_ASSF_PACKAGE_CONTRACT.md`

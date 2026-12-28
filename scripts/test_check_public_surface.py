@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import fnmatch
 import shutil
 import tempfile
 import unittest
@@ -10,6 +11,30 @@ import check_public_surface as public_surface
 
 
 ARCHIVE_PATH = "docs/evidence/archive/EXPORT_MANIFEST_2026-05-09.md"
+
+
+class WebHandoffPathsTests(unittest.TestCase):
+    def test_windows_match_admits_only_listed_web_paths(self):
+        web = "EXTENSIONS/CVF_v1.6_AGENT_PLATFORM/cvf-web/src/"
+        files = [
+            "components/AgentHandoffSpecCard.tsx", "components/AgentHandoffSpecCard.test.tsx",
+            "lib/agent-handoff-spec.ts", "lib/agent-handoff-spec.test.ts",
+            "lib/hooks/useAgentChat.handoff-risk.test.ts",
+        ]
+        allowed = [public_surface.ROOT / (web + name) for name in files]
+        for path in allowed:
+            self.assertTrue(path.is_file(), path)
+        private = public_surface.ROOT / (web + "lib/agent-handoff-spec.md")
+
+        def windows_match(path, pattern):
+            return fnmatch.fnmatchcase(path.lower(), pattern.lower())
+
+        with patch.object(public_surface.fnmatch, "fnmatch", windows_match), patch.object(
+            public_surface, "git_surface_files", return_value=allowed + [private]
+        ):
+            self.assertEqual(public_surface.scan(), [
+                f"blocked public-surface path: {public_surface.rel(private)} (pattern: *HANDOFF*)"
+            ])
 
 
 class PublicSurfaceReviewedArchiveTests(unittest.TestCase):

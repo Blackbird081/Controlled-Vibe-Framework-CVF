@@ -212,6 +212,12 @@ describe('SkillDetailView — uncovered branches', () => {
         expect(screen.getByText('Adapter: DEFERRED_WITH_REASON')).toBeTruthy();
     });
 
+    it('distinguishes incomplete local evidence from the recorded activation', () => {
+        render(<SkillDetailView skill={{ ...runtimeProjectedSkill, localEvidenceIssues: 4 }} />);
+        expect(screen.getByText('Activation: ACTIVATION_READY')).toBeTruthy();
+        expect(screen.getByText(/lacks evidence to independently verify/)).toBeTruthy();
+    });
+
     it('renders runtime package projection metadata when present', () => {
         render(<SkillDetailView skill={runtimeProjectedSkill} />);
         expect(screen.getByText('Runtime package')).toBeTruthy();

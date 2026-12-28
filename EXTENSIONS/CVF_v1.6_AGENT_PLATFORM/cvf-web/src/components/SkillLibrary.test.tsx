@@ -5,6 +5,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent, waitFor, within } from '@testing-library/react';
 import { SkillLibrary } from './SkillLibrary';
+import type { SkillCategory } from '../types/skill';
 import { readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -109,7 +110,20 @@ describe('SkillLibrary', () => {
     });
 
     it('shows localized use cases for the surviving certified agent packages', async () => {
-        const catalog = JSON.parse(readFileSync('public/data/skills-index.json', 'utf-8'));
+        const catalog: { categories: SkillCategory[] } = JSON.parse(readFileSync('public/data/skills-index.json', 'utf-8'));
+        const skills = catalog.categories.find(category => category.id === 'agent_system_skills')!.skills;
+        const readHints = () => {
+            const list = document.getElementById('agent-skill-results')!;
+            expect(list.querySelectorAll('li')).toHaveLength(skills.length);
+            return skills.map(({ title }) => {
+                const button = within(list).getByText(title).closest('button')!;
+                const hints = button.querySelectorAll('[data-skill-hint]');
+                expect(hints, title).toHaveLength(1);
+                const hint = hints[0].textContent?.trim();
+                expect(hint, title).toBeTruthy();
+                return hint;
+            });
+        };
         setFetchPayload(catalog);
         const { rerender } = render(<SkillLibrary />);
         const group = await screen.findByRole('button', { name: 'Agent System Skills' });
@@ -118,7 +132,7 @@ describe('SkillLibrary', () => {
         const english = 'Define API endpoints, module interfaces, or data schemas.';
         expect(results.textContent?.normalize('NFD')).not.toMatch(/\p{M}/u);
         expect(screen.getByText(english)).toBeTruthy();
-        expect(results.querySelectorAll('[data-skill-hint]').length).toBeGreaterThanOrEqual(27);
+        const englishHints = readHints();
 
         mockLanguage = 'vi';
         rerender(<SkillLibrary />);
@@ -126,6 +140,7 @@ describe('SkillLibrary', () => {
         expect(screen.getByText('Xác định quy ước trao đổi dữ liệu giữa các phần mềm.')).toBeTruthy();
         expect(screen.queryByText(english)).toBeNull();
         expect(screen.getByText('CVF Engineering API And Interface Design').getAttribute('lang')).toBe('en');
+        readHints().forEach((hint, i) => expect(hint, skills[i].title).not.toBe(englishHints[i]));
     });
 
     it.each(['en', 'vi'])('searches both languages and excludes legal contract queries in %s mode', async mode => {

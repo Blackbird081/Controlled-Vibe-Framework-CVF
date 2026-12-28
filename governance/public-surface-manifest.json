@@ -84,6 +84,26 @@
   },
   "allowlist": [
     {
+      "path": "EXTENSIONS/CVF_v1.6_AGENT_PLATFORM/cvf-web/src/components/AgentHandoffSpecCard.tsx",
+      "reason": "Public Web component that presents a specification for handoff."
+    },
+    {
+      "path": "EXTENSIONS/CVF_v1.6_AGENT_PLATFORM/cvf-web/src/components/AgentHandoffSpecCard.test.tsx",
+      "reason": "Component tests for the public specification card."
+    },
+    {
+      "path": "EXTENSIONS/CVF_v1.6_AGENT_PLATFORM/cvf-web/src/lib/agent-handoff-spec.ts",
+      "reason": "Public Web source for building a specification from the chat."
+    },
+    {
+      "path": "EXTENSIONS/CVF_v1.6_AGENT_PLATFORM/cvf-web/src/lib/agent-handoff-spec.test.ts",
+      "reason": "Unit tests for the public specification builder."
+    },
+    {
+      "path": "EXTENSIONS/CVF_v1.6_AGENT_PLATFORM/cvf-web/src/lib/hooks/useAgentChat.handoff-risk.test.ts",
+      "reason": "Web tests for the risk assessment used during a chat handoff."
+    },
+    {
       "path": "EXTENSIONS/CVF_v1.6_AGENT_PLATFORM/cvf-web/src/lib/html-artifact-byte-handoff.ts",
       "reason": "Pure synthetic artifact-byte custody helper already admitted by the public-sync projection exception; contains no private operator handoff or runtime receipt."
     },

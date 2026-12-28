@@ -46,7 +46,6 @@ export const skillCopy: Record<string, { title: string; hint: { vi: string; en: 
     'agent_system_skills/cvf-engineering-test-driven-development': { title: "Phát triển có kiểm thử", hint: { vi: "Dùng test để tái hiện lỗi hoặc xác nhận hành vi sau thay đổi.", en: "Reproduce a bug or verify a change with tests." } },
     'agent_system_skills/cvf-governance-skill-discovery-invocation': { title: "Tìm kỹ năng phù hợp cho agent", hint: { vi: "Xác định kỹ năng phù hợp và giới hạn quyền khi dùng kỹ năng đó.", en: "Choose a skill and check the authority needed to use it." } },
     'agent_system_skills/cvf-governance-worker-return-review': { title: "Rà soát kết quả agent bàn giao", hint: { vi: "Kiểm tra kết quả agent gửi về sau khi thực hiện việc đã giao.", en: "Review work returned by an internal agent." } },
-    'agent_system_skills/cvf-engineering-test-evidence-audit': { title: "Đối chiếu bằng chứng kiểm thử", hint: { vi: "Kiểm tra tuyên bố rằng một phần mã đã được kiểm thử hoặc có độ bao phủ.", en: "Check whether an existing test supports a claim that specific code is covered." } },
 };
 
 export function skillCategoryName(categoryId: string, fallback: string, vietnamese: boolean) {

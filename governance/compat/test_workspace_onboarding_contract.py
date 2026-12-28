@@ -25,7 +25,7 @@ class OnboardingContract(unittest.TestCase):
                     'governance/toolkit/05_OPERATION/CVF_DOWNSTREAM_AGENTS_TEMPLATE.md'):
             shutil.copyfile(ROOT / rel, self.core / rel)
         subprocess.run(['git', '-C', str(self.core), 'add', 'AGENT_HANDOFF.md', 'scripts/new-cvf-workspace.ps1', 'scripts/check_cvf_workspace_agent_enforcement.ps1', 'scripts/install_cvf_workspace_root_wrappers.ps1', 'scripts/lib/downstream_governance/CvfDownstreamGateProfile.ps1', 'scripts/lib/CvfWorkspaceRules.ps1', 'scripts/lib/downstream_catalog/CvfDownstreamBootstrapContent.ps1', 'docs/reference/CVF_WORKSPACE_RULES.md', 'governance/toolkit/05_OPERATION/CVF_DOWNSTREAM_AGENTS_TEMPLATE.md'], check=True, capture_output=True)
-        subprocess.run(['git', '-C', str(self.core), '-c', 'user.name=Fixture', '-c', 'user.email=fixture@example.invalid', 'commit', '-qm', 'public handoff fixture'], check=True, capture_output=True)
+        subprocess.run(['git', '-C', str(self.core), '-c', 'user.name=Fixture', '-c', 'user.email=fixture@example.invalid', 'commit', '--allow-empty', '-qm', 'public handoff fixture'], check=True, capture_output=True)
         subprocess.run(['git', '-C', str(self.core), 'remote', 'set-url', 'origin', 'https://github.com/Blackbird081/Controlled-Vibe-Framework-CVF.git'], check=True, capture_output=True)
         self.project = self.workspace / 'Sample'
 

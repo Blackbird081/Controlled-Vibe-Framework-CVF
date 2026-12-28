@@ -103,7 +103,7 @@ class DoctorCliTests(unittest.TestCase):
             git('config', 'user.name', 'Readiness fixture')
             git('config', 'user.email', 'fixture@example.invalid')
             git('add', *changed, 'AGENT_HANDOFF.md')
-            git('commit', '-qm', 'local readiness source fixture')
+            git('commit', '--allow-empty', '-qm', 'local readiness source fixture')
             # Local bare origin supplies actual freshness checks without network.
             origin = workspace / 'origin.git'
             subprocess.run(['git', 'clone', '--quiet', '--bare', str(core), str(origin)], check=True, capture_output=True)

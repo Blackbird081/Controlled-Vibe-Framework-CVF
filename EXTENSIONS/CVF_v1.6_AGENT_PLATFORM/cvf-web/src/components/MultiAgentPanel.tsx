@@ -11,6 +11,7 @@ import {
     Agent,
     AgentTask,
 } from '@/lib/multi-agent';
+import { OPEN_QUESTIONS_HEADING, shortenHandoff } from '@/lib/open-questions';
 import { createAIProvider } from '@/lib/ai-providers';
 import { useSettings } from './Settings';
 import { useQuotaManager } from '@/lib/quota-manager';
@@ -133,6 +134,7 @@ export function MultiAgentPanel({ initialInput, onComplete, onClose }: MultiAgen
             output: `## Task Breakdown
 - Goal
 - Key assumptions
+- Open questions for the user
 - Constraints
 
 ## Agent Assignments
@@ -199,7 +201,7 @@ export function MultiAgentPanel({ initialInput, onComplete, onClose }: MultiAgen
             return 'Operate in Simple mode: be direct, concise, and focus on delivery.';
         }
         if (mode === 'governance') {
-            return 'Operate in Governance mode: do not invent missing inputs, ask for clarification when required, follow constraints.';
+            return 'Operate in Governance mode: do not invent missing inputs, list missing decisions as open questions, follow constraints.';
         }
         return 'Operate in Full mode: follow CVF phases, document decisions, and enforce guardrails.';
     };
@@ -213,7 +215,7 @@ export function MultiAgentPanel({ initialInput, onComplete, onClose }: MultiAgen
         const history = previousOutputs.length
             ? previousOutputs.map((entry, idx) => {
                 const label = AGENTS[entry.agentId as keyof typeof AGENTS]?.name || entry.agentId;
-                const snippet = entry.content.length > 1600 ? `${entry.content.slice(0, 1600)}…` : entry.content;
+                const snippet = shortenHandoff(entry.content);
                 return `${idx + 1}. ${label} Output:\n${snippet}`;
             }).join('\n\n')
             : 'No previous outputs.';
@@ -242,6 +244,7 @@ ${directive.output}
 
 ## Handoff Requirement
 ${directive.handoff}
+No one can answer questions while the agents are handing work over. If a decision that would change the result is missing, do not stop to ask and do not present a guess as fact. List it under the heading "${OPEN_QUESTIONS_HEADING}" (keep this heading in English) with your temporary assumption, and keep open questions from earlier agents. Here, any rule to stop and ask means listing the question there and not performing an action that needs the user's approval.
 `;
     };
 

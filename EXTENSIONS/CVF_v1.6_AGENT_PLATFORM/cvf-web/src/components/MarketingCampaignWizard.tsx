@@ -209,7 +209,7 @@ Based on this brief, AI should generate:
 6. **Social Media Posts** - Platform-specific content
 7. **Reporting Dashboard Setup** - KPI tracking
 
-**REMEMBER:** You are the marketer. Create compelling, conversion-focused copy. Don't ask for approval on every headline!
+**REMEMBER:** You are the marketer. Create compelling, conversion-focused copy. Write the headlines without asking for approval on each one. If a missing business decision would change the result, ask one question with your recommendation first.
 `;
 
     return spec.trim();

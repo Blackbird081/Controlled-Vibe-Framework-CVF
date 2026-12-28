@@ -19,8 +19,10 @@ function Get-CvfSessionMemoryContent {
 
 Memory class: POINTER_RECORD
 
-Read [project instructions](AGENTS.md) first. Follow their skill lookup
-guidance for the task before choosing tools. This file records project state.
+Read [project instructions](AGENTS.md) first. Start new work at INTAKE.
+Read project context, summarize the goal and how to check it, then offer
+choices for material gaps. On continuation, resume at the earliest open step.
+Use the understood task for skill lookup before choosing tools.
 
 ## Current Truth
 
@@ -110,7 +112,9 @@ independent reviewer.
 
 ## Open Work
 
-- Capture the first governed request through INTAKE.
+- At INTAKE, read the request and project context. Summarize the goal and a
+  visible check. Offer choices for missing business decisions. Preserve answers
+  and limits in the existing brief before dependent work.
 
 ## Claim Boundary
 

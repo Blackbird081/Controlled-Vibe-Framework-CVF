@@ -3,6 +3,7 @@ import copy
 import hashlib
 import io
 import json
+import re
 import sys
 import tempfile
 import unittest
@@ -290,7 +291,15 @@ class CliTests(unittest.TestCase):
             with redirect_stdout(out): expected_code = namespace["main"](argv)
             with patch.object(cli, "build_inventory", return_value=copy.deepcopy(inventory)):
                 code, actual, err = self.invoke(argv)
-            self.assertEqual((code, actual, err), (expected_code, out.getvalue(), ""))
+            # A suggestion now also names its matched domains. Nothing else may differ from the frozen output.
+            expected = out.getvalue()
+            if "--spec-text" in argv and "--json" in argv:
+                shown = json.loads(actual)
+                self.assertTrue(all(isinstance(row.pop("matchedDomains"), list) for row in shown["recommendations"]))
+                actual = json.dumps(shown, ensure_ascii=False, indent=2, sort_keys=True) + "\n"
+            elif "--spec-text" in argv:
+                actual, expected = (re.sub(r"matched=.*", "matched=", text) for text in (actual, expected))
+            self.assertEqual((code, actual, err), (expected_code, expected, ""))
 
 
 if __name__ == "__main__":

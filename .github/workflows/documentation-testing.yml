@@ -495,6 +495,21 @@ jobs:
         run: |
           python governance/compat/check_governed_file_size.py --enforce
 
+  skill-catalogue-integrity:
+    name: Skill Catalogue Integrity
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+
+      - name: Set up Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.11'
+
+      - name: Enforce package bodies, registry, index and selection profiles agree
+        run: |
+          python governance/compat/check_skill_control_plane_inventory.py --enforce
+
   system-chain-map-freshness:
     name: System Chain Map Freshness
     runs-on: ubuntu-latest
@@ -889,7 +904,7 @@ jobs:
   status-check:
     name: Status Check
     runs-on: ubuntu-latest
-    needs: [active-window-registry, agent-instruction-carrier-compaction, audit-retention-registry, baseline-update-compat, batch-contract-determinism, boardroom-runtime-governance, canon-summary-evidence-separation, conformance-artifact-consistency, corpus-completeness-report-integrity, corpus-to-knowledge-map-reconciliation, cpf-public-surface-maintainability, cpf-shared-batch-helper-adoption, cross-channel-guard-compat, docs-governance-compat, documentation-build, enterprise-evidence-pack, extension-package-check, foundational-guard-surfaces, gc018-stop-boundary-semantics, governed-artifact-authoring, governed-file-size, guard-authoring-standard, guard-registry-compat, incremental-test-log-rotation, integration-test, knowledge-absorption-priority-guard, markdown-lint, markdown-structural-completeness, multi-agent-review-governance, prepublic-p3-readiness, product-value-validation-guard, progress-tracker-sync, python-automation-size, registry-validate, release-manifest-consistency, repository-exposure-classification, repository-lifecycle-classification, review-retention-registry, session-governance-bootstrap, surface-scan-continuity, system-chain-map-freshness, template-skill-standard-guard, test, test-partition-ownership, work-order-dispatch-quality]
+    needs: [active-window-registry, agent-instruction-carrier-compaction, audit-retention-registry, baseline-update-compat, batch-contract-determinism, boardroom-runtime-governance, canon-summary-evidence-separation, conformance-artifact-consistency, corpus-completeness-report-integrity, corpus-to-knowledge-map-reconciliation, cpf-public-surface-maintainability, cpf-shared-batch-helper-adoption, cross-channel-guard-compat, docs-governance-compat, documentation-build, enterprise-evidence-pack, extension-package-check, foundational-guard-surfaces, gc018-stop-boundary-semantics, governed-artifact-authoring, governed-file-size, guard-authoring-standard, guard-registry-compat, incremental-test-log-rotation, integration-test, knowledge-absorption-priority-guard, markdown-lint, markdown-structural-completeness, multi-agent-review-governance, prepublic-p3-readiness, product-value-validation-guard, progress-tracker-sync, python-automation-size, registry-validate, release-manifest-consistency, repository-exposure-classification, repository-lifecycle-classification, review-retention-registry, session-governance-bootstrap, skill-catalogue-integrity, surface-scan-continuity, system-chain-map-freshness, template-skill-standard-guard, test, test-partition-ownership, work-order-dispatch-quality]
     if: always()
     steps:
       - name: Enforce all applicable results

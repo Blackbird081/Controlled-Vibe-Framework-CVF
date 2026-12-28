@@ -270,7 +270,7 @@ if ($coreReachable) {
     Add-Check "Public workspace kit is complete" $kitPresent $kitDetail
 }
 
-# Check 13: Hidden public core is synchronized with origin/main
+# Check 13: Hidden public core belongs to the history of origin/main
 if ($coreReachable) {
     git -C $cvfCorePath fetch origin main --quiet 2>$null
     $fetchPassed = ($LASTEXITCODE -eq 0)
@@ -283,11 +283,13 @@ if ($coreReachable) {
         }
         else {
             git -C $cvfCorePath merge-base --is-ancestor $localHead $remoteHead 2>$null
-            $notice = "Local: $localHead / origin/main: $remoteHead. This is a freshness notice and no permission to update: the Core is shared by every project in the workspace. Report it to the project owner before anyone changes the Core."
-            # A Core that is only behind is still the public history the project pinned:
-            # a warning, so a public release does not stop every project in the workspace.
-            if ($LASTEXITCODE -eq 0) { Add-Warn "CVF public core matches origin/main" "BEHIND_PUBLIC_REMOTE. $notice" }
-            else { Add-Check "CVF public core matches origin/main" $false "DIVERGED_OR_UNRELATED_HISTORY. $notice" }
+            $notice = "Local: $localHead / origin/main: $remoteHead. Report to the project owner. Do not update the shared Core or repin automatically."
+            if ($LASTEXITCODE -eq 0) {
+                Add-Warn "CVF public core matches origin/main" "BEHIND_PUBLIC_REMOTE. $notice Continue authorized work on the clean project pin when required checks pass."
+            }
+            else {
+                Add-Check "CVF public core matches origin/main" $false "DIVERGED_OR_UNRELATED_HISTORY. $notice Stop dependent work."
+            }
         }
     }
     elseif ($AllowOfflinePinnedCore) {

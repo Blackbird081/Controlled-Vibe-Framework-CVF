@@ -321,7 +321,7 @@ Based on this complete specification, please:
    - Capture baseline / handoff artifacts
    - List follow-up work if any
 
-**REMEMBER:** You are the EXECUTOR. Make decisions, don't ask user to choose!
+**REMEMBER:** You are the EXECUTOR. Make the technical decisions yourself. If a missing business decision would change the result, ask one question with your recommendation first.
 `;
 
     return spec.trim();

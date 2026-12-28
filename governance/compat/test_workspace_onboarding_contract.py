@@ -1,5 +1,6 @@
 import hashlib
 import json
+import re
 import shutil
 import subprocess
 import sys
@@ -20,9 +21,10 @@ class OnboardingContract(unittest.TestCase):
         shutil.copyfile(ROOT / 'governance/toolkit/05_OPERATION/CVF_PUBLIC_CORE_CONTINUATION.md', self.core / 'AGENT_HANDOFF.md')
         for rel in ('scripts/new-cvf-workspace.ps1', 'scripts/check_cvf_workspace_agent_enforcement.ps1',
                     'scripts/install_cvf_workspace_root_wrappers.ps1', 'scripts/lib/downstream_governance/CvfDownstreamGateProfile.ps1',
+                    'scripts/lib/CvfWorkspaceRules.ps1', 'scripts/lib/downstream_catalog/CvfDownstreamBootstrapContent.ps1', 'docs/reference/CVF_WORKSPACE_RULES.md',
                     'governance/toolkit/05_OPERATION/CVF_DOWNSTREAM_AGENTS_TEMPLATE.md'):
             shutil.copyfile(ROOT / rel, self.core / rel)
-        subprocess.run(['git', '-C', str(self.core), 'add', 'AGENT_HANDOFF.md', 'scripts/new-cvf-workspace.ps1', 'scripts/check_cvf_workspace_agent_enforcement.ps1', 'scripts/install_cvf_workspace_root_wrappers.ps1', 'scripts/lib/downstream_governance/CvfDownstreamGateProfile.ps1', 'governance/toolkit/05_OPERATION/CVF_DOWNSTREAM_AGENTS_TEMPLATE.md'], check=True, capture_output=True)
+        subprocess.run(['git', '-C', str(self.core), 'add', 'AGENT_HANDOFF.md', 'scripts/new-cvf-workspace.ps1', 'scripts/check_cvf_workspace_agent_enforcement.ps1', 'scripts/install_cvf_workspace_root_wrappers.ps1', 'scripts/lib/downstream_governance/CvfDownstreamGateProfile.ps1', 'scripts/lib/CvfWorkspaceRules.ps1', 'scripts/lib/downstream_catalog/CvfDownstreamBootstrapContent.ps1', 'docs/reference/CVF_WORKSPACE_RULES.md', 'governance/toolkit/05_OPERATION/CVF_DOWNSTREAM_AGENTS_TEMPLATE.md'], check=True, capture_output=True)
         subprocess.run(['git', '-C', str(self.core), '-c', 'user.name=Fixture', '-c', 'user.email=fixture@example.invalid', 'commit', '-qm', 'public handoff fixture'], check=True, capture_output=True)
         subprocess.run(['git', '-C', str(self.core), 'remote', 'set-url', 'origin', 'https://github.com/Blackbird081/Controlled-Vibe-Framework-CVF.git'], check=True, capture_output=True)
         self.project = self.workspace / 'Sample'
@@ -38,6 +40,56 @@ class OnboardingContract(unittest.TestCase):
         self.assertEqual(first.returncode, 0, first.stdout + first.stderr)
         policy_path = self.project / '.cvf/policy.json'
         manifest_path = self.project / '.cvf/manifest.json'
+        manifest = json.loads(manifest_path.read_text(encoding='utf-8-sig'))
+        core_head = subprocess.check_output(['git', '-C', str(self.core), 'rev-parse', 'HEAD'], text=True).strip()
+        self.assertEqual(manifest['cvfCoreCommit'], core_head)
+        self.assertEqual(manifest['workspaceRulesRelativePath'], '../WORKSPACE_RULES.md')
+        instructions = (self.project / 'AGENTS.md').read_text(encoding='utf-8-sig')
+        self.assertIn(core_head, instructions)
+        memory_path = self.project / 'CVF_SESSION_MEMORY.md'
+        memory = memory_path.read_text(encoding='utf-8-sig')
+        intro = memory.split('## Current Truth', 1)[0]
+        self.assertIn('](AGENTS.md)', intro)
+        self.assertLess(intro.index('INTAKE'), intro.index('skill lookup'))
+        self.assertIn('earliest open step', intro)
+        # Verify the actual generated project, including the first handoff.
+        opening = instructions.split('## Mandatory Governance Proof', 1)[0]
+        self.assertLess(opening.index('Start with INTAKE'), opening.index('Find skills'))
+        self.assertIn('../WORKSPACE_RULES.md#start-with-the-request', opening)
+        state = json.loads((self.project / 'CVF_SESSION/ACTIVE_SESSION_STATE.json').read_bytes().decode('utf-8-sig'))
+        self.assertEqual(state['activePhase'], 'INTAKE')
+        self.assertEqual(state['phaseModel'], 'INTAKE DESIGN SPEC WORK_ORDER BUILD REVIEW FREEZE'.split())
+        handoff = (self.project / state['activeHandoff']).read_text(encoding='utf-8-sig')
+        self.assertIn(state['nextAllowedMove'], handoff)
+        self.assertIn('Offer choices for missing business decisions', handoff)
+        for rel in ('docs/reference/agent_system_skills/generated/skill-index.json',
+                    'governance/compat/run_assf_runtime_package_loader.py'):
+            self.assertIn(rel, instructions.split('## Mandatory Governance Proof', 1)[0])
+            self.assertTrue((self.core / rel).is_file(), rel)
+        self.assertIn('CVF_SESSION/ACTIVE_SESSION_STATE.json', memory)
+        self.assertTrue((self.project / 'CVF_SESSION/ACTIVE_SESSION_STATE.json').is_file())
+        rules_path = self.workspace / 'WORKSPACE_RULES.md'
+        rules = rules_path.read_text(encoding='utf-8-sig')
+        source = (self.core / 'docs/reference/CVF_WORKSPACE_RULES.md').read_text(encoding='utf-8-sig')
+        sections = re.findall(r'^## Before acting\n.*?(?=^## |\Z)', source, re.M | re.S)
+        self.assertEqual(len(sections), 1)
+        section = sections[0].rstrip()
+        self.assertEqual(rules.splitlines().count('## Before acting'), 1)
+        self.assertIn(section, rules)
+        self.assertEqual(rules.count('### Start with the request'), 1)
+        intake = section.split('### Start with the request', 1)[1]
+        for phrase in ('observable sign of success', 'without another confirmation',
+                       'choice controls', 'free-text answer', 'ask for an example',
+                       'preselected option as consent', 'Pause only dependent work',
+                       'existing brief or handoff', 'first-preview exception',
+                       'Check the returned content', 'A failed read leaves a gap',
+                       'business outcome before choosing a tool', 'what stays out of scope',
+                       'preview before writing checks', 'Drop checks for discarded goals',
+                       'states with different next actions', 'stop at the agreed point'):
+            with self.subTest(phrase=phrase):
+                self.assertIn(phrase, intake)
+        offsets = [intake.index(phase) for phase in state['phaseModel']]
+        self.assertEqual(offsets, sorted(offsets))
         policy = json.loads(policy_path.read_text(encoding='utf-8-sig'))
         self.assertEqual(policy['workspaceActivationSourcePolicy'], 'CORE_ONLY')
         self.assertEqual(policy['workspaceActivationExecutableSource'], 'PINNED_CORE')

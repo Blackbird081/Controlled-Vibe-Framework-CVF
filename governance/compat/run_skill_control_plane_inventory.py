@@ -10,6 +10,7 @@ import os
 import re
 import subprocess
 import sys
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
@@ -17,8 +18,8 @@ HELPER_DIR = Path(__file__).resolve().parent
 if str(HELPER_DIR) not in sys.path:
     sys.path.insert(0, str(HELPER_DIR))
 
-from generate_skill_control_plane_inventory import build_inventory  # noqa: E402
-from generate_skill_control_plane_inventory import recommend_skills_for_spec  # noqa: E402
+from generate_skill_control_plane_inventory import build_inventory, packages_in_lookup_scope  # noqa: E402
+from generate_skill_control_plane_inventory import _phrase_hits, recommend_skills_for_spec  # noqa: E402
 from generate_skill_control_plane_inventory import ENTRIES_DIR, INDEX_PATH, REPO_ROOT, SELECTION_PROFILES_PATH  # noqa: E402
 from orchestrator_capability_projection import blocked, project_candidates, validate_request  # noqa: E402
 
@@ -136,22 +137,155 @@ def _metadata_sources(user_refs: list[str]) -> dict:
             "provenance": {"revision": revision, "metadataHashes": hashes, "registrySourceCount": len(entries), "metadataConsistency": "MATCH_NOT_APPROVAL"}}
 
 
-def _orchestrator_readout(path: Path) -> int:
+def _orchestrator_packet(path: Path, statuses: dict[str, str] | None = None,
+                         request_bytes: bytes | None = None) -> dict:
     try:
-        request = _json_bytes(_bounded_bytes(path, 32768))
+        request = _json_bytes(request_bytes if request_bytes is not None else _bounded_bytes(path, 32768))
     except (OSError, UnicodeError, ValueError):
-        print("ERROR: INVALID_OR_UNREADABLE_ORCHESTRATOR_REQUEST", file=sys.stderr)
-        return 2
+        raise ValueError("INVALID_OR_UNREADABLE_ORCHESTRATOR_REQUEST") from None
     issue = validate_request(request)
     if issue or request["nativeDecision"]["suffices"] is not False:
         packet = project_candidates(request)
     else:
         try:
-            packet = project_candidates(request, _metadata_sources(request.get("userRefs", [])))
+            sources = _metadata_sources(request.get("userRefs", []))
+            packet = project_candidates(request, sources)
+            if statuses is not None:
+                statuses.update({row["entry"]["skillId"]: row["entry"].get("status", "UNCLASSIFIED")
+                                 for row in sources["records"]})
         except (OSError, UnicodeError, ValueError, TypeError, subprocess.SubprocessError):
             packet = blocked("METADATA_SOURCE_UNAVAILABLE_OR_INCONSISTENT")
+    return packet
+
+
+def _orchestrator_readout(path: Path) -> int:
+    try:
+        packet = _orchestrator_packet(path)
+    except ValueError as exc:
+        print(f"ERROR: {exc}", file=sys.stderr)
+        return 2
     print(json.dumps(packet, ensure_ascii=True, indent=2, sort_keys=True))
     return 0
+
+
+def _request_reason(candidate: dict) -> dict:
+    """Catalogue phrases behind one request-mode candidate; never the request text."""
+    route, selection = candidate["route"]["reasons"], candidate["selection"]
+    domains = [str(domain).replace("-", " ") for domain in
+               (selection["primaryDomain"], *selection["secondaryDomains"]) if domain]
+    return {"skillId": candidate["identity"]["canonicalSourceId"],
+            "requestedById": candidate["identity"]["sourceType"] == "user_skill",
+            "keywords": route.get("matchedKeywords", []), "signals": route.get("matchedSignals", []),
+            "goals": route.get("matchedGoals", []), "domains": domains}
+
+
+def _lookup_head() -> str:
+    head = subprocess.run(["git", "rev-parse", "HEAD"], cwd=REPO_ROOT, capture_output=True,
+                          text=True, timeout=5, check=True).stdout.strip()
+    if not re.fullmatch(r"[a-f0-9]{40}", head):
+        raise ValueError("INVALID_LOOKUP_HEAD")
+    return head
+
+
+def _governed_lookup(args: argparse.Namespace) -> int:
+    """Write a durable observation. The selector itself remains read-only."""
+    try:
+        head = _lookup_head()
+    except (OSError, ValueError, subprocess.SubprocessError):
+        print("ERROR: LOOKUP_HEAD_UNAVAILABLE", file=sys.stderr)
+        return 1
+
+    payload: dict = {}
+    matches: list = []
+    reasons: list = []
+    empty: dict = {"mode": "ORCHESTRATOR_REQUEST" if args.orchestrator_request else "SPEC_TEXT",
+                   "scope": "SKILL_INDEX_PACKAGES", "packagesConsidered": None, "noMatchReason": None,
+                   "top": None, "runtimeOnly": None}
+    lookup = dict(empty)
+    index_state = "UNAVAILABLE_OR_INVALID"
+    input_digest = None
+    outcome = "LOOKUP_ERROR"
+    try:
+        index_bytes = _bounded_bytes(INDEX_PATH, METADATA_LIMIT, metadata=True)
+        index = _json_bytes(index_bytes)
+        entries = index.get("skills") if isinstance(index, dict) else None
+        if not isinstance(entries, list) or any(
+            not isinstance(row, dict) or not isinstance(row.get("skillId"), str)
+            or not isinstance(row.get("status"), str) for row in entries
+        ) or len({row["skillId"] for row in entries}) != len(entries):
+            raise ValueError("INVALID_SKILL_INDEX")
+        statuses = {row["skillId"]: row["status"] for row in entries}
+        index_state = "READ"
+        if args.orchestrator_request:
+            request = _bounded_bytes(args.orchestrator_request, 32768)
+            input_digest = hashlib.sha256(request).hexdigest()
+            payload = _orchestrator_packet(args.orchestrator_request, statuses, request)
+            if payload["status"] not in {"CANDIDATES", "NO_MATCH_IN_BOUNDED_SCOPE"}:
+                raise ValueError("GOVERNED_LOOKUP_NOT_ENUMERATED")
+            ids = [row["identity"]["canonicalSourceId"] for row in payload["candidates"]]
+            task_text = payload["task"]["text"]
+            reasons = [_request_reason(row) for row in payload["candidates"]]
+            for row in reasons:
+                row["domains"] = _phrase_hits(task_text, row["domains"])
+            # Packages whose declared scope fits the request, plus packages named by ID.
+            lookup.update(scope="PACKAGES_FITTING_REQUEST_SCOPE",
+                          packagesConsidered=payload["coverage"]["sourceCount"] - len(payload["excluded"]))
+        else:
+            spec = (_bounded_bytes(args.spec_file, 32768).decode("utf-8") if args.spec_file else args.spec_text)
+            if not spec.strip():
+                raise ValueError("EMPTY_GOVERNED_LOOKUP")
+            input_digest = hashlib.sha256(spec.encode("utf-8")).hexdigest()
+            inventory = build_inventory()
+            rows = recommend_skills_for_spec(spec, inventory, top=args.top, runtime_only=args.runtime_only,
+                                             explain=True)
+            lookup.update(top=args.top, runtimeOnly=args.runtime_only,
+                          packagesConsidered=packages_in_lookup_scope(inventory, runtime_only=args.runtime_only))
+            # Catalogue phrases only. Never copy the request or its unmatched words.
+            reasons = [{"skillId": row["skillId"], "requestedById": False, "keywords": row["matchedKeywords"],
+                        "signals": row["matchedSignals"], "goals": row["matchedGoals"],
+                        "domains": row["matchedDomains"]} for row in rows]
+            payload = {"recommendations": rows, "selectionMode": "SPEC_TEXT_DETERMINISTIC_KEYWORD_MATCH"}
+            ids = [row["skillId"] for row in rows]
+        if _lookup_head() != head or _bounded_bytes(INDEX_PATH, METADATA_LIMIT, metadata=True) != index_bytes:
+            raise ValueError("LOOKUP_INPUT_CHANGED")
+        matches = [{"skillId": skill_id, "status": statuses[skill_id]} for skill_id in ids]
+        outcome = "MATCHES" if matches else "NO_MATCH"
+        if not matches:
+            lookup["noMatchReason"] = ("NO_CATALOGUE_PHRASE_IN_REQUEST" if lookup["packagesConsidered"]
+                                       else "NO_PACKAGE_IN_SCOPE")
+    except (OSError, ValueError, KeyError, subprocess.SubprocessError):
+        payload = {"error": "SKILL_LOOKUP_FAILED", "recommendations": []}
+        matches, reasons, lookup = [], [], empty
+
+    receipt = {
+        "schema": "cvf.assf-skill-lookup.v2",
+        "generatedBy": "governance/compat/run_skill_control_plane_inventory.py",
+        "workId": args.work_id,
+        "recordedAt": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "head": head,
+        "indexState": index_state,
+        "outcome": outcome,
+        "matches": matches,
+        "reasons": reasons,
+        "lookup": lookup,
+        "inputSha256": input_digest,
+    }
+    receipt["receiptSha256"] = hashlib.sha256(json.dumps(receipt, sort_keys=True).encode()).hexdigest()
+    try:
+        with args.receipt_out.open("x", encoding="utf-8") as stream:
+            stream.write(json.dumps(receipt, indent=2, sort_keys=True) + "\n")
+    except OSError:
+        print("ERROR: LOOKUP_RECEIPT_WRITE_FAILED", file=sys.stderr)
+        return 1
+    print(json.dumps(payload, ensure_ascii=True, indent=2, sort_keys=True))
+    return int(outcome == "LOOKUP_ERROR")
+
+
+def _active_packages() -> list[dict[str, str]]:
+    """Every ACTIVE package with the four fields a reader needs to choose one by meaning."""
+    entries = _json_bytes(_bounded_bytes(INDEX_PATH, METADATA_LIMIT, metadata=True))["skills"]
+    return [{key: row[key] for key in ("skillId", "purpose", "useWhen", "doNotUseWhen")}
+            for row in entries if row["status"] == "ACTIVE"]
 
 
 def _matching_records(inventory: dict[str, Any], skill_id: str | None) -> list[dict[str, Any]]:
@@ -207,6 +341,7 @@ def _human_recommendations(recommendations: list[dict[str, Any]]) -> str:
             set(item.get("matchedKeywords", []))
             | set(item.get("matchedSignals", []))
             | set(item.get("matchedGoals", []))
+            | set(item.get("matchedDomains", []))
         )
         lines.append(
             "- "
@@ -229,13 +364,34 @@ def main(argv: list[str] | None = None) -> int:
     )
     parser.add_argument("--skill-id", default=None)
     parser.add_argument("--summary-only", action="store_true")
+    parser.add_argument("--list-active", action="store_true",
+                        help="print every ACTIVE package with its purpose and use; excludes other options")
     parser.add_argument("--spec-text", default=None)
     parser.add_argument("--spec-file", type=Path, default=None)
     parser.add_argument("--top", type=int, default=5)
     parser.add_argument("--runtime-only", action="store_true")
     parser.add_argument("--json", action="store_true")
     parser.add_argument("--orchestrator-request", type=Path, default=None)
+    parser.add_argument("--work-id")
+    parser.add_argument("--receipt-out", type=Path)
     args = parser.parse_args(argv)
+
+    if args.list_active:
+        if (argv if argv is not None else sys.argv[1:]) != ["--list-active"]:
+            parser.error("--list-active takes no other option")
+        try:
+            print(json.dumps(_active_packages(), ensure_ascii=True, indent=1))
+        except (OSError, ValueError, KeyError, TypeError) as exc:
+            print(f"ERROR: SKILL_INDEX_UNREADABLE: {type(exc).__name__}", file=sys.stderr)
+            return 1
+        return 0
+
+    if args.work_id is not None or args.receipt_out is not None:
+        if not (args.json and args.receipt_out and re.fullmatch(r"[A-Za-z0-9_.-]{1,128}", args.work_id or "")
+                and sum(mode is not None for mode in (args.spec_text, args.spec_file, args.orchestrator_request)) == 1
+                and not args.summary_only and args.skill_id is None and args.top > 0):
+            parser.error("A governed lookup requires --work-id, --receipt-out, --json and exactly one lookup input.")
+        return _governed_lookup(args)
 
     if args.orchestrator_request is not None:
         supplied = argv if argv is not None else sys.argv[1:]
@@ -264,6 +420,7 @@ def main(argv: list[str] | None = None) -> int:
             inventory,
             top=args.top,
             runtime_only=args.runtime_only,
+            explain=True,
         )
         if args.json:
             print(

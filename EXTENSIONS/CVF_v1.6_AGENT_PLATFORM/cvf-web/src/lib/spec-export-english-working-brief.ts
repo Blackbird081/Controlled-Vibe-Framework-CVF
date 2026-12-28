@@ -425,6 +425,7 @@ export function buildIntakeWorkingBrief(
         'Keep exact source names and identifiers without inferring their meaning. Preserve restriction scope, including automatic versus manual behavior and version limits; do not silently convert uncertain terminology into a different business operation.',
         'When English wording differs from source meaning, note the discrepancy and repair the working wording during INTAKE. Ask the appropriate decision owner when consequential source meaning remains unclear; do not ask the noncoder to approve every English sentence.',
         'Separate source facts, explicit user decisions and your assumptions. Resolve ordinary authorized details; route material choices to the appropriate owner. Pause only the dependent action.',
+        'Report only work you really performed. Separate a proposed change from a completed one, and mark every test you did not run "Not run".',
         'Treat unanswered or stale review items as unresolved; confirmation does not reconfirm their old answers. Interpret untranslated sources during INTAKE; ask when consequential meaning remains ambiguous.',
         RECEIVING_INTAKE_DISCIPLINE,
         '## Original Source Values',

@@ -506,7 +506,7 @@ Type "Checklist Pass" to proceed.`,
         id: 'non_coder_debug',
         name: 'Non-Coder Debug',
         icon: '🔍',
-        description: 'App crashed or showing wrong results? Describe what you see — AI diagnoses and fixes in plain language.',
+        description: 'App crashed or showing wrong results? Describe what you see — AI explains the likely cause and proposes a fix in plain language.',
         category: 'development',
         difficulty: 'easy',
         parentFolder: 'vibe_workflow_folder',
@@ -527,23 +527,27 @@ ERROR SYMPTOM:
 [errorSymptom]
 
 OUTPUT REQUIREMENTS:
-- Generate a plain-language Bug Report with sections: Symptom | Root Cause | How I Fixed It | Test Results
+- Generate a plain-language Bug Report with sections: Symptom | Likely Cause | Proposed Fix | Tests To Run | What You Can Check
+- Say a fix or test is done only if you made that change or ran that test yourself in this session, and show the evidence. Otherwise write the fix as a proposal and mark every test "Not run"
 - NO technical jargon, error codes, or stack traces visible to user
-- Root cause must use real-world analogies
-- Include at least 3 test cases in Test Results
+- Explain the likely cause with a real-world analogy. Say how sure you are and what would confirm it
+- Include at least 3 cases in Tests To Run: the reported steps, a normal case and one nearby function. The developer or coding agent runs them
+- In What You Can Check, ask the user only to repeat the steps they reported after the fix is installed
 - Do NOT blame the hardware or environment before checking code logic`,
-        outputExpected: ['Plain-language Bug Report', 'Root cause in plain terms', 'At least 3 test case results'],
+        outputExpected: ['Plain-language Bug Report', 'Likely cause in plain terms', 'Proposed fix', 'At least 3 test cases with status'],
         outputTemplate: `## Bug Report
 
 ## Symptom
 
-## Root Cause
+## Likely Cause
 
-## How I Fixed It
+## Proposed Fix
 
-## Test Results
-| Test | Input | Expected | Result |
-| --- | --- | --- | --- |`,
+## Tests To Run
+| Test | Input | Expected | Status |
+| --- | --- | --- | --- |
+
+## What You Can Check`,
     },
     {
         id: 'auto_documentation',

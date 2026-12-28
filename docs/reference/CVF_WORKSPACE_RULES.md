@@ -22,6 +22,20 @@ Project rules specialize these requirements within granted scope. If rules confl
 - One lead agent owns integrated delivery and independent verification.
 - Show the user an early design when a business choice is needed. The user chooses outcomes and trade-offs. Continue independent authorized work while the decision is pending.
 
+### Start with the request
+
+Use the project's seven steps for new work and material changes. On "continue", read the handoff and resume at the earliest open step. Revisit only decisions affected by new information.
+
+- **INTAKE.** First read the request, permitted project records and examples. Check the returned content. A failed read leaves a gap. Correct the request within scope or explain what is unavailable and pause only dependent work. Verify the result before reporting any change. Identify who does what today, the problem, the desired result, limits and one observable sign of success. In the owner's language, briefly reflect the goal and that check. Distinguish known facts from assumptions. If the next action is clear and authorized, proceed without another confirmation.
+- **When the answer matters.** Ask only about missing decisions that would change the outcome, scope, permission, cost or acceptance. Clarify the desired business outcome before choosing a tool or format. Start with the most consequential decision, up to three questions at once. Use the chat's choice controls when available or short numbered options. Offer two or three realistic alternatives when known, recommend one with a reason, explain the trade-off and allow a free-text answer. If the alternatives are unclear, ask for an example. Never treat a suggestion, silence or a preselected option as consent. Pause only dependent work.
+- **Carry the answer forward.** Keep the original request, decisions, assumptions and remaining limits in the existing brief or handoff. Replace superseded assumptions. Use the understood task and output for skill lookup: read the list of ACTIVE packages and choose by meaning. A missing keyword match calls for a check of that list. The agent owns technical choices.
+- **DESIGN.** Show the proposed workflow where a choice matters. When the owner changes a decision, update the same brief with what still applies, what changed, what stays out of scope and where to stop. Respect a request to preview before writing checks.
+- **SPEC.** Match each check to a current decision. Drop checks for discarded goals. Include one entry typed the way the owner writes it, such as 1.250 or 80.000, and one check for each thing the owner ruled out. Use an example that distinguishes states with different next actions. For example, a parcel ready for dispatch may still be in the warehouse. Verify the requested number of checks and stop at the agreed point.
+- **Fixing a fault.** Reproduce what the owner saw before editing. Fix the cause, rerun that same case, then check one neighbouring function. If you cannot reproduce it, say what you tried and do not report it as fixed. After the first failed repair, state the full cause chain and why that repair missed it before the next change.
+- **WORK_ORDER and BUILD.** Bound the authorized work and implement within it. **REVIEW and FREEZE.** Check the result against the agreed example, resolve defects and close only settled work. Keep the existing first-preview exception, including its one question before building when the answer changes what people are paid, owe or may do. Reuse accepted evidence.
+
+For "help me track stock", first check what the project already records. If the purpose is still open, ask "What should the team see at shift end?" Offer current quantities for a quick count, a movement history for tracing discrepancies, or both for more entry work. Recommend based on the team's stated goal. Accept another answer.
+
 ## Purpose
 
 `CVF-Workspace` is a parent container for the CVF governance repository and downstream application repositories. The workspace root itself is not a git repository.
@@ -302,6 +316,18 @@ public-safe wrapper set.
 
 ## Update Flow
 
+Use the approved project pin in `.cvf/manifest.json` (`cvfCoreCommit`). A new
+project work order, branch or baseline does not require a new Core pin.
+After a successful fetch, `BEHIND_PUBLIC_REMOTE` means the installed Core is
+an ancestor of `origin/main`. Report the available update to the owner and
+continue authorized work on the existing pin when the required checks pass.
+No new approval is needed just to keep that pin. Any project hold still applies.
+
+Recommend an upgrade only when the owner requests it or a specific task needs
+a capability or fix missing from the pin. Identify the affected work and the
+target commit that addresses the gap. Pause only dependent work. Never move
+the shared Core or change project pins automatically.
+
 The Core folder is shared by every project in the workspace. Updating it moves
 every project's Core, and a project pinned to the previous commit then stops at
 its activation gate (`ACT_CORE_INTEGRITY`). Never update for one project's
@@ -366,7 +392,9 @@ git pull
 
 This rule set is a local workspace convention and enforcement surface. It does not claim that every downstream app automatically inherits full CVF runtime behavior. A downstream project is agent-enforcement-ready only when its generated artifacts exist and `scripts/check_cvf_workspace_agent_enforcement.ps1` passes.
 
-The workspace doctor also verifies that the hidden public core has the
-public-safe bootstrap kit and matches `origin/main`. Use
+The workspace doctor checks the public remote, bootstrap kit and history
+against `origin/main`. Follow the [Update Flow](#update-flow) for a Core that
+is only behind. Diverged or unrelated history blocks dependent work. Activation
+requires a clean Core at the exact project pin with the expected origin. Use
 `-AllowOfflinePinnedCore` only as an explicit bounded offline override when a
 remote freshness check cannot run.

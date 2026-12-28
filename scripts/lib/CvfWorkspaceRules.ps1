@@ -52,7 +52,13 @@ function Merge-CvfSharedCoreSection([string]$Content) {
 workspace. Any project pinned to the previous commit then stops at its activation
 gate (`ACT_CORE_INTEGRITY`).
 
-- Never run them for one project's benefit, on a restart, or because a check
+- Report `BEHIND_PUBLIC_REMOTE` to the owner and continue authorized work on the
+  clean project pin when required checks pass. A new project baseline alone
+  needs no Core update. Diverged or unrelated history or a pin mismatch blocks
+  dependent work.
+- Recommend an upgrade only for a specific missing fix or capability or at the
+  owner's request. Never move the shared Core or repin projects automatically.
+- Never run update commands for one project's benefit, on a restart, or because a check
   reports that the Core is behind the remote.
 - First tell the owner which projects pin the current Core commit, and wait for
   the owner's yes.

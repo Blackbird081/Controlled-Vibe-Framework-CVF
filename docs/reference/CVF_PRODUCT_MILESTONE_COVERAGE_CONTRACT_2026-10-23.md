@@ -198,7 +198,10 @@ Local must autonomously assess the bounded causal chain before another dependent
 repair. Do not wait for operator suspicion or reminders. This trigger is additional
 to the second preparation failure and operator-discovered recurrence triggers.
 An ordinary first implementation failure or planned partial delivery is not, by
-itself, a failed repair tranche. Review actual outcome/acceptance evidence.
+itself, a failed repair tranche. Neither is an edit made outside governed work,
+such as by the owner or a relative; write its cause in the project's record
+before the next change. Work that should have had a tranche record still counts.
+Review actual outcome/acceptance evidence.
 
 The orchestrator records, in the existing outcome record: acceptance criterion,
 prior attempts, exact failure boundary, observed environment facts, proven cause

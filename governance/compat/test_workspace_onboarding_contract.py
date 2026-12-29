@@ -66,6 +66,18 @@ class OnboardingContract(unittest.TestCase):
                     'governance/compat/run_assf_runtime_package_loader.py'):
             self.assertIn(rel, instructions.split('## Mandatory Governance Proof', 1)[0])
             self.assertTrue((self.core / rel).is_file(), rel)
+        # The project file points to the first-preview rules, so the pinned Core must hold them.
+        standard_rel = 'docs/reference/downstream_gate_profile/CVF_PROJECT_DEVELOPMENT_APPLICATION_STANDARD.md'
+        self.assertIn(f'`{standard_rel}` (Small Low-Risk First Preview)', instructions)
+        self.assertIn('If that section is missing, use the full chain', instructions)
+        self.assertIn('Do not edit or delete existing files except', instructions)
+        standard = (self.core / standard_rel).read_text(encoding='utf-8-sig')
+        preview = standard.split('\n## Small Low-Risk First Preview\n', 1)[1].split('\n## ', 1)[0]
+        for phrase in ('edits or deletes no existing file except', 'makes no network or provider call', 'moves no money', 'installs nothing on the machine',
+                       'end the turn with that one question first', 'before building', 'says how to open and use the result',
+                       'recalculate or clear the old result', 'Honor R2+, explicit preview denials'):
+            with self.subTest(phrase=phrase):
+                self.assertIn(phrase, preview)
         self.assertIn('CVF_SESSION/ACTIVE_SESSION_STATE.json', memory)
         self.assertTrue((self.project / 'CVF_SESSION/ACTIVE_SESSION_STATE.json').is_file())
         rules_path = self.workspace / 'WORKSPACE_RULES.md'

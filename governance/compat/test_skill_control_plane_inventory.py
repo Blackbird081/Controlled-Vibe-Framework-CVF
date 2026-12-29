@@ -3,21 +3,28 @@
 from __future__ import annotations
 
 import hashlib
+import io
 import json
+import subprocess
 import sys
 import tempfile
 import unittest
 from pathlib import Path
+from contextlib import redirect_stderr, redirect_stdout
+from unittest.mock import patch
 
 _HERE = Path(__file__).resolve().parent
 if str(_HERE) not in sys.path:
     sys.path.insert(0, str(_HERE))
 
 from generate_assf_skill_index import generate_index
+import run_skill_control_plane_inventory as cli
+from guard_binding_catalog import DOCS_DECLARED_JOBS
 from generate_skill_control_plane_inventory import (
     _activation_decision,
     _phrase_hits,
     build_inventory,
+    packages_in_lookup_scope,
     recommend_skills_for_spec,
     validate_inventory_matches_sources,
 )
@@ -101,6 +108,210 @@ def _selection_profiles(*skill_ids: str) -> dict[str, object]:
             for skill_id in skill_ids
         ],
     }
+
+
+class GovernedLookupReceiptTests(unittest.TestCase):
+    def _lookup(self, text: str) -> tuple[dict, str]:
+        with tempfile.TemporaryDirectory() as tmp:
+            receipt = Path(tmp) / "receipt.json"
+            with redirect_stdout(io.StringIO()):
+                self.assertEqual(cli.main(["--spec-text", text, "--json", "--top", "40", "--work-id", "FIXTURE-05",
+                                           "--receipt-out", str(receipt)]), 0)
+            saved = receipt.read_text(encoding="utf-8")
+        return json.loads(saved), saved
+
+    def test_every_suggestion_is_explained_even_for_a_domain_only_match(self):
+        from check_cvf_skill_usage_receipt_trace import _valid_lookup_receipt
+
+        inventory = build_inventory()
+        domains = {domain.replace("-", " ") for record in inventory["records"]
+                   for domain in [record["selection"]["primaryDomain"], *record["selection"]["secondaryDomains"]]
+                   if domain}
+        self.assertTrue(domains)
+        domain_only = 0
+        for domain in sorted(domains):
+            rows = recommend_skills_for_spec(domain, inventory, top=40, explain=True)
+            for row in rows:
+                self.assertTrue(row["matchedKeywords"] or row["matchedSignals"] or row["matchedGoals"]
+                                or row["matchedDomains"], (domain, row["skillId"]))
+                domain_only += not (row["matchedKeywords"] or row["matchedSignals"] or row["matchedGoals"])
+        self.assertGreater(domain_only, 0, "The corpus must still contain a domain-only match.")
+        receipt, _ = self._lookup(sorted(domains)[0])
+        self.assertEqual(receipt["outcome"], "MATCHES")
+        self.assertTrue(_valid_lookup_receipt(receipt, "FIXTURE-05", False))
+        self.assertEqual([r["skillId"] for r in receipt["reasons"]], [m["skillId"] for m in receipt["matches"]])
+
+    def test_receipt_keeps_catalogue_phrases_and_never_the_request(self):
+        inventory = build_inventory()
+        catalogue = {phrase for record in inventory["records"] for key in
+                     ("selectionKeywords", "specSignals", "outputGoals") for phrase in record["selection"][key]}
+        catalogue |= {domain.replace("-", " ") for record in inventory["records"]
+                      for domain in [record["selection"]["primaryDomain"] or "", *record["selection"]["secondaryDomains"]]}
+        # A person and a project named like catalogue words, plus a made-up phone number.
+        text = "Accessibility Nguyen goi 0900000123 ve du an Dashboard Zebrafish, bo cuc trang chu"
+        receipt, saved = self._lookup(text)
+        for private in ("Nguyen", "0900000123", "Zebrafish", "du an", text):
+            self.assertNotIn(private.casefold(), saved.casefold())
+        self.assertTrue(receipt["reasons"])
+        for row in receipt["reasons"]:
+            for kind in ("keywords", "signals", "goals", "domains"):
+                self.assertLessEqual(set(row[kind]), catalogue)
+
+    def test_request_mode_explains_matches_and_misses_without_the_request(self):
+        from check_cvf_skill_usage_receipt_trace import _valid_lookup_receipt
+
+        entry = next(e for e in json.loads(cli.INDEX_PATH.read_text(encoding="utf-8"))["skills"]
+                     if e["skillId"] == "cvf-engineering-frontend-ui")
+        selection = next(r for r in build_inventory()["records"] if r["skillId"] == entry["skillId"])["selection"]
+        request = {"task": {"text": "", "taskClass": entry["taskClasses"][0], "role": entry["roles"][0],
+                            "phase": entry["phases"][0], "surface": entry["surfaces"][0], "riskCeiling": "R3"},
+                   "nativeDecision": {"suffices": False, "reason": "fixture"}}
+        with tempfile.TemporaryDirectory() as tmp, \
+                patch.object(cli, "_metadata_sources", side_effect=self._clean_sources(cli._metadata_sources)):
+            for number, (text, outcome) in enumerate((
+                (selection["selectionKeywords"][0], "MATCHES"),
+                (selection["primaryDomain"].replace("-", " "), "MATCHES"),
+                ("zqxj", "NO_MATCH"),
+            )):
+                request["task"]["text"] = text + " 0900000789 Zebrafish"
+                source, out = Path(tmp) / f"{number}.json", Path(tmp) / f"{number}-receipt.json"
+                source.write_text(json.dumps(request), encoding="utf-8")
+                with redirect_stdout(io.StringIO()):
+                    self.assertEqual(cli.main(["--orchestrator-request", str(source), "--json", "--work-id",
+                                               "FIXTURE-05", "--receipt-out", str(out)]), 0, text)
+                saved = out.read_text(encoding="utf-8")
+                receipt = json.loads(saved)
+                self.assertEqual(receipt["outcome"], outcome, text)
+                self.assertTrue(_valid_lookup_receipt(receipt, "FIXTURE-05", False), text)
+                self.assertEqual(len(receipt["reasons"]), len(receipt["matches"]))
+                self.assertGreater(receipt["lookup"]["packagesConsidered"], 0)
+                for private in ("0900000789", "Zebrafish"):
+                    self.assertNotIn(private, saved)
+
+    @staticmethod
+    def _clean_sources(original):
+        """The metadata reader refuses uncommitted files; the test must also run while the catalogue is edited."""
+        real = subprocess.run
+
+        def read(refs):
+            def run(command, **options):
+                if command[:3] == ["git", "status", "--porcelain"]:
+                    return subprocess.CompletedProcess(command, 0, stdout="", stderr="")
+                return real(command, **options)
+            with patch.object(cli.subprocess, "run", side_effect=run):
+                return original(refs)
+        return read
+
+    def test_validator_refuses_what_the_lookup_cannot_write(self):
+        from check_cvf_skill_usage_receipt_trace import _valid_lookup_receipt
+
+        match, _ = self._lookup("dashboard")
+        miss, _ = self._lookup("zqxj")
+
+        def accepted(source, change):
+            receipt = json.loads(json.dumps(source))
+            change(receipt)
+            receipt.pop("receiptSha256")
+            receipt["receiptSha256"] = hashlib.sha256(json.dumps(receipt, sort_keys=True).encode()).hexdigest()
+            return _valid_lookup_receipt(receipt, "FIXTURE-05", False)
+
+        self.assertTrue(accepted(match, lambda r: None))
+        self.assertTrue(accepted(miss, lambda r: None))
+        blank = {"keywords": [""], "signals": [], "goals": [], "domains": []}
+        private = {**blank, "keywords": ["Nguyen Van Thu 0900000123"]}
+
+        def older(receipt):
+            receipt["schema"] = "cvf.assf-skill-lookup.v1"
+            receipt["recordedAt"] = "2026-12-30T00:00:00+00:00"
+            del receipt["reasons"], receipt["lookup"]
+
+        for name, source, change in (
+            ("blank phrase", match, lambda r: r["reasons"][0].update(blank)),
+            ("request text as a phrase", match, lambda r: r["reasons"][0].update(private)),
+            ("request text with an unknown commit", match,
+             lambda r: (r["reasons"][0].update(private), r.update(head="0" * 40))),
+            ("extra lookup field", match, lambda r: r["lookup"].update(request="Nguyen Van Thu")),
+            ("no reasons", match, lambda r: r.update(reasons=[])),
+            ("text match relabelled", match, lambda r: r["lookup"].update(mode="ORCHESTRATOR_REQUEST")),
+            ("text match claimed as requested by ID", match, lambda r: r["reasons"][0].update(requestedById=True)),
+            ("miss without a count", miss, lambda r: r["lookup"].update(packagesConsidered=None)),
+            ("miss with a false scope", miss, lambda r: r["lookup"].update(scope="EVERYTHING")),
+            ("new receipt in the old form", match, older),
+        ):
+            self.assertFalse(accepted(source, change), name)
+
+    def test_no_match_names_the_scope_searched(self):
+        text = "zqxj 0900000456 Tran Thi Khong Khop"
+        receipt, saved = self._lookup(text)
+        self.assertEqual(receipt["outcome"], "NO_MATCH")
+        self.assertEqual(receipt["lookup"]["noMatchReason"], "NO_CATALOGUE_PHRASE_IN_REQUEST")
+        self.assertEqual(receipt["lookup"]["packagesConsidered"], packages_in_lookup_scope(build_inventory()))
+        self.assertGreater(receipt["lookup"]["packagesConsidered"], 0)
+        for private in ("zqxj", "0900000456", "Khong Khop"):
+            self.assertNotIn(private, saved)
+
+    def test_active_list_holds_every_active_package_and_nothing_else(self):
+        out = io.StringIO()
+        with redirect_stdout(out):
+            self.assertEqual(cli.main(["--list-active"]), 0)
+        rows = json.loads(out.getvalue())
+        active = {r["skillId"] for r in build_inventory()["records"] if r["registry"]["status"] == "ACTIVE"}
+        self.assertTrue(active)
+        self.assertEqual({row["skillId"] for row in rows}, active)
+        for row in rows:
+            self.assertEqual(set(row), {"skillId", "purpose", "useWhen", "doNotUseWhen"})
+            self.assertTrue(all(isinstance(v, str) and v.strip() for v in row.values()), row["skillId"])
+        with redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
+            cli.main(["--list-active", "--json"])
+
+    def test_missing_package_body_is_reported(self):
+        # Shared Core 7d97eafd listed cvf-engineering-test-evidence-audit without its SKILL.md.
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            entry = _package_entry("listed-without-body", status="ACTIVE")
+            _write_json(root / "entries" / "one.json", entry)
+            _write_json(root / "packages" / "listed-without-body" / "skill.source.json",
+                        _package_source("listed-without-body", lifecycle="ACTIVE"))
+            _write_json(root / "truth.json", {"entries": []})
+            _write_json(root / "web.json", {"categories": []})
+            _write_json(root / "map.json", {"templateToSkillMap": {}})
+            _write_json(root / "profiles.json", _selection_profiles("listed-without-body"))
+            generate_index(root / "index.json", root / "entries")
+            violations = validate_inventory_matches_sources(
+                inventory_path=root / "inventory.json", entries_dir=root / "entries", index_path=root / "index.json",
+                package_roots_dir=root / "packages", truth_index_path=root / "truth.json",
+                selection_profiles_path=root / "profiles.json", web_skill_index_path=root / "web.json",
+                web_template_map_path=root / "map.json")
+        self.assertIn("cross-surface drift PACKAGE_ROOT_MISSING: 1", violations)
+
+    def test_public_workflow_runs_the_catalogue_check(self):
+        workflow = (_HERE.parents[1] / ".github/workflows/documentation-testing.yml").read_text(encoding="utf-8")
+        self.assertIn("check_skill_control_plane_inventory.py --enforce", workflow)
+        aggregate = workflow.split("\n  status-check:\n", 1)[1].split("needs: [", 1)[1].split("]", 1)[0]
+        self.assertIn("skill-catalogue-integrity", [job.strip() for job in aggregate.split(",")])
+        self.assertIn("skill-catalogue-integrity", DOCS_DECLARED_JOBS)
+
+    def test_missing_and_corrupt_indexes_are_distinct_from_no_match(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            with patch.object(cli, "REPO_ROOT", root), patch.object(cli, "INDEX_PATH", root / "index.json"), \
+                    patch.object(cli, "build_inventory", return_value={"records": [{"registry": {"status": "ACTIVE"}}]}), \
+                    patch.object(cli, "_lookup_head", return_value="b" * 40, create=True):
+                for fixture, expected, status in (
+                    (None, "LOOKUP_ERROR", 1), ("{", "LOOKUP_ERROR", 1),
+                    ('{"skills":[]}', "NO_MATCH", 0),
+                ):
+                    index = root / "index.json"
+                    if fixture is not None:
+                        index.write_text(fixture, encoding="utf-8")
+                    receipt = root / f"{fixture is None}-{len(fixture or '')}.json"
+                    with redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()):
+                        actual = cli.main(["--spec-text", "customer-text", "--json", "--work-id",
+                                           "FIXTURE-14", "--receipt-out", str(receipt)])
+                    self.assertEqual(actual, status)
+                    saved = receipt.read_text(encoding="utf-8")
+                    self.assertEqual(json.loads(saved)["outcome"], expected)
+                    self.assertNotIn("customer-text", saved)
 
 
 class SkillControlPlaneInventoryTests(unittest.TestCase):

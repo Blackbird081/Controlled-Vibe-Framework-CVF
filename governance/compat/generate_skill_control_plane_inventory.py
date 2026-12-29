@@ -766,14 +766,30 @@ def _phrase_hits(spec_text: str, phrases: list[str]) -> list[str]:
     return hits
 
 
+def packages_in_lookup_scope(inventory: dict[str, Any], *, runtime_only: bool = False) -> int:
+    """Count the packages recommend_skills_for_spec compares with a request."""
+    return sum(
+        1
+        for record in inventory.get("records", [])
+        if isinstance(record, dict)
+        and "ASSF_PACKAGE_ROOT" in record.get("taxonomy", [])
+        and _text(record.get("selection", {}).get("primaryDomain"))
+        and (not runtime_only or record.get("runtime", {}).get("eligible"))
+    )
+
+
 def recommend_skills_for_spec(
     spec_text: str,
     inventory: dict[str, Any] | None = None,
     *,
     top: int = 5,
     runtime_only: bool = False,
+    explain: bool = False,
 ) -> list[dict[str, Any]]:
-    """Return deterministic package-skill recommendations for a spec string."""
+    """Return deterministic package-skill recommendations for a spec string.
+
+    explain adds the scored domain phrases, which the frozen output omits.
+    """
     inventory = inventory or build_inventory()
     recommendations: list[dict[str, Any]] = []
     for record in inventory.get("records", []):
@@ -826,6 +842,7 @@ def recommend_skills_for_spec(
                 "score": round(score, 2),
                 "secondaryDomains": selection.get("secondaryDomains", []),
                 "skillId": record.get("skillId"),
+                **({"matchedDomains": domain_hits} if explain else {}),
             }
         )
     recommendations.sort(

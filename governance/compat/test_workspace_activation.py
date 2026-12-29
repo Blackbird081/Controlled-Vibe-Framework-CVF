@@ -101,6 +101,19 @@ class ActivationTests(unittest.TestCase):
     def codes(self):
         return {x.code for x in self.check().findings}
 
+    def test_new_public_commit_preserves_activation_until_the_installed_core_moves(self):
+        manifest = self.root / ".cvf/manifest.json"
+        pinned = manifest.read_bytes()
+        newer = self.git(self.core, "commit-tree", "HEAD^{tree}", "-p", "HEAD", "-m", "new release")
+        self.git(self.core, "update-ref", "refs/remotes/origin/main", newer)
+        result = self.check()
+        self.assertTrue(result.ok, result.findings)
+        self.assertEqual(self.git(self.core, "rev-parse", "HEAD"), self.commit)
+        self.assertEqual(manifest.read_bytes(), pinned)
+        self.git(self.core, "checkout", "--detach", newer)
+        self.assertIn("ACT_CORE_INTEGRITY", self.codes())
+        self.assertEqual(manifest.read_bytes(), pinned)
+
     def test_positive_core_only_and_independent_held_action(self):
         self.assertTrue(self.check().ok, self.check().findings)
         row = self.receipt["controls"][0]

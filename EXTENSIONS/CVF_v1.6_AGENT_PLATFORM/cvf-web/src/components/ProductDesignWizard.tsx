@@ -236,7 +236,7 @@ Based on this spec, AI should generate:
 4. **Design System Brief** - Colors, typography, components
 5. **Prototype Plan** - What to build for testing
 
-**REMEMBER:** You are the designer. Make aesthetic decisions, don't ask user to choose colors or layouts!
+**REMEMBER:** You are the designer. Choose colors and layouts yourself. If a missing business decision would change the result, ask one question with your recommendation first.
 `;
 
     return spec.trim();

@@ -46,7 +46,7 @@
         },
         {
           "path": "docs/CVF_CORE_KNOWLEDGE_BASE.md",
-          "sha256": "97d12d4f0a2bab0a5a579263de09c677dd3b100f9d6ab4c7161153e109fa385a",
+          "sha256": "36dd94cc398c50b9ce82896537764501012780468a530588c7257632d8533588",
           "evidenceRole": "non-doctrine module-map narration (5 Layers version stack)",
           "provenanceSha256": "958d7cc35ffb4d12cae8f30ad25a58ea1efae2e426ec9f194d05e5a8a4303989",
           "publicDisposition": "PUBLIC_SOURCE_ONLY_NOT_INVOCATION_PROOF"
@@ -164,7 +164,7 @@
       "sourceFingerprints": [
         {
           "path": ".github/workflows/documentation-testing.yml",
-          "sha256": "1a05a4f0b2c90b9d9c21ef8c1e6fc91fc7628992b022934051c734daae8bf7dd",
+          "sha256": "26a8f468ab614e3debad55b396d9f42e6ca41e72765af45f251f8142f0fd8799",
           "evidenceRole": "CI workflow; its conformance job here checks the scenario registry and does not invoke the conformance runner",
           "provenanceSha256": "d3e851fb5dbdbb5f69041bb16cf4d31eba19c1220c1c4c432547b58e46024061",
           "publicDisposition": "PUBLIC_SOURCE_ONLY_NOT_INVOCATION_PROOF"

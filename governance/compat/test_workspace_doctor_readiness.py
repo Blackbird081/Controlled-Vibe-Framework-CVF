@@ -11,6 +11,16 @@ sys.dont_write_bytecode = True
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / 'governance/compat'))
 import test_workspace_activation as activation_fixture
+from guard_binding_catalog import require_public_projection
+
+
+def wrapper_installers(root):
+    primary = 'install_cvf_workspace_root_wrappers.ps1'
+    try:
+        require_public_projection(root)
+    except ValueError:
+        return (primary, 'install_cvf_workspace_root_wrappers_public.ps1')
+    return (primary,)
 
 
 def ps(script, *args, cwd=None):
@@ -81,6 +91,9 @@ class DoctorCliTests(unittest.TestCase):
                            check=True, capture_output=True)
             changed = ['scripts/new-cvf-workspace.ps1',
                        'governance/toolkit/05_OPERATION/CVF_DOWNSTREAM_AGENTS_TEMPLATE.md',
+                       'docs/reference/CVF_WORKSPACE_RULES.md',
+                       'scripts/lib/CvfWorkspaceRules.ps1',
+                       'scripts/lib/downstream_catalog/CvfDownstreamBootstrapContent.ps1',
                        'scripts/lib/downstream_governance/CvfDownstreamGateProfile.ps1',
                        'scripts/check_cvf_workspace_agent_enforcement.ps1',
                        'scripts/install_cvf_workspace_root_wrappers.ps1']
@@ -90,7 +103,7 @@ class DoctorCliTests(unittest.TestCase):
             git('config', 'user.name', 'Readiness fixture')
             git('config', 'user.email', 'fixture@example.invalid')
             git('add', *changed, 'AGENT_HANDOFF.md')
-            git('commit', '-qm', 'local readiness source fixture')
+            git('commit', '--allow-empty', '-qm', 'local readiness source fixture')
             # Local bare origin supplies actual freshness checks without network.
             origin = workspace / 'origin.git'
             subprocess.run(['git', 'clone', '--quiet', '--bare', str(core), str(origin)], check=True, capture_output=True)
@@ -100,6 +113,10 @@ class DoctorCliTests(unittest.TestCase):
             bootstrap = ps(core / 'scripts/new-cvf-workspace.ps1', '-WorkspaceRoot', workspace, '-ProjectName', 'Sample')
             self.assertEqual(bootstrap.returncode, 0, bootstrap.stdout + bootstrap.stderr)
             project = workspace / 'Sample'
+            instructions = (project / 'AGENTS.md').read_text(encoding='utf-8-sig')
+            self.assertIn('BEHIND_PUBLIC_REMOTE', instructions)
+            self.assertIn('continue authorized work on the clean project pin', instructions)
+            self.assertIn('Never update the shared Core or repin on your own', instructions)
             manifest_path = project / '.cvf/manifest.json'
             manifest = json.loads(manifest_path.read_text(encoding='utf-8-sig'))
             manifest['cvfCoreRepository'] = str(origin)
@@ -110,6 +127,25 @@ class DoctorCliTests(unittest.TestCase):
             self.assertIn('RESULT: INSTALLED_ASSESSMENT_REQUIRED', pending.stdout)
             self.assertIn('Gate CVF-DG-ACT-01', pending.stdout)
             self.assertNotIn('RESULT: PASS', pending.stdout)
+            self.assertFalse((project / '.cvf/workspace-activation.json').exists())
+            # A public release ahead of the shared Core is a warning, not a failed check.
+            head = git('rev-parse', 'HEAD')
+            self.assertEqual(manifest['cvfCoreCommit'], head)
+            pinned_manifest = manifest_path.read_bytes()
+            ahead = subprocess.run(
+                ['git', '--git-dir', str(origin), '-c', 'user.name=Readiness fixture',
+                 '-c', 'user.email=fixture@example.invalid', 'commit-tree', f'{head}^{{tree}}',
+                 '-p', head, '-m', 'public release ahead of the workspace'],
+                check=True, capture_output=True, text=True).stdout.strip()
+            subprocess.run(['git', '--git-dir', str(origin), 'update-ref', 'refs/heads/main', ahead],
+                           check=True, capture_output=True)
+            behind = ps(doctor, '-ProjectPath', project)
+            self.assertIn('BEHIND_PUBLIC_REMOTE', behind.stdout)
+            self.assertIn('Continue authorized work on the clean project pin when required checks pass', behind.stdout)
+            self.assertEqual(behind.returncode, 2, behind.stdout + behind.stderr)
+            self.assertNotIn('RESULT: FAIL', behind.stdout)
+            self.assertEqual(git('rev-parse', 'HEAD'), head)
+            self.assertEqual(manifest_path.read_bytes(), pinned_manifest)
             self.assertFalse((project / '.cvf/workspace-activation.json').exists())
             # A repeated bootstrap must not silently adopt this deliberately local-origin fixture.
             wrapper = ps(workspace / 'New-CVF-Governed-Project.ps1', '-ProjectName', 'Sample')
@@ -122,10 +158,25 @@ class DoctorCliTests(unittest.TestCase):
             self.assertEqual(broken.returncode, 1, broken.stdout + broken.stderr)
             self.assertIn('RESULT: FAIL', broken.stdout)
             self.assertNotIn('RESULT: INSTALLED_ASSESSMENT_REQUIRED', broken.stdout)
+            # Restore the project and replace only the remote history with an unrelated root.
+            (project / 'AGENTS.md').write_text(instructions, encoding='utf-8')
+            unrelated = subprocess.run(
+                ['git', '--git-dir', str(origin), '-c', 'user.name=Readiness fixture',
+                 '-c', 'user.email=fixture@example.invalid', 'commit-tree', f'{head}^{{tree}}',
+                 '-m', 'unrelated history'], check=True, capture_output=True, text=True).stdout.strip()
+            subprocess.run(['git', '--git-dir', str(origin), 'update-ref', 'refs/heads/main', unrelated],
+                           check=True, capture_output=True)
+            blocked = ps(doctor, '-ProjectPath', project)
+            self.assertEqual(blocked.returncode, 1, blocked.stdout + blocked.stderr)
+            self.assertIn('DIVERGED_OR_UNRELATED_HISTORY', blocked.stdout)
+            self.assertIn('Stop dependent work', blocked.stdout)
+            self.assertNotIn('BEHIND_PUBLIC_REMOTE', blocked.stdout)
+            self.assertEqual(git('rev-parse', 'HEAD'), head)
+            self.assertEqual(manifest_path.read_bytes(), pinned_manifest)
 
     def test_generated_wrapper_reporting_boundary(self):
         # Child-script fixtures exercise reporting/exit propagation only; real controls above.
-        for installer in ('install_cvf_workspace_root_wrappers.ps1', 'install_cvf_workspace_root_wrappers_public.ps1'):
+        for installer in wrapper_installers(ROOT):
             self._check_generated_wrapper_reporting(installer)
 
     def _check_generated_wrapper_reporting(self, installer):

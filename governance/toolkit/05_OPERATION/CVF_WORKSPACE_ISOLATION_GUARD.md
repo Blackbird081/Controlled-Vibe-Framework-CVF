@@ -59,10 +59,10 @@ The standard hidden core is a clone of:
 
 `https://github.com/Blackbird081/Controlled-Vibe-Framework-CVF.git`
 
-The workspace doctor must verify that the hidden core has the public-safe
-workspace kit, tracks the public remote, and matches `origin/main`. If an old
-hidden clone has unrelated history, do not merge it into the current public
-history.
+The workspace doctor checks the public-safe workspace kit, public remote and
+history. Report `BEHIND_PUBLIC_REMOTE` and continue authorized work on the clean
+project pin when the required checks pass. Diverged or unrelated history blocks
+dependent work. Never merge unrelated histories.
 
 The core is shared by every project in the workspace, so a stale core or a
 failed freshness check is not permission to update it: tell the workspace

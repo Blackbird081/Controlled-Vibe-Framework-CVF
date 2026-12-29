@@ -1094,3 +1094,52 @@ failed activation.
   real workspace, real public commit or network path was exercised, and those
   test suites are not distributed in this repository.
 - This record does not authorize a shared Core update or a project pin change.
+
+## ADR-063: Work continues on the approved Core pin when public main advances
+
+### Status
+
+ACCEPTED - 2026-12-28. The number follows the source record.
+
+### Context
+
+ADR-062 stopped agents from moving a shared Core without the owner's decision.
+The workspace doctor already reported a Core that is only behind public main as
+a warning, but the workspace rules and the isolation guard still required the
+hidden Core to match `origin/main`. An agent that followed the text could stop
+authorized work each time a public commit appeared, although the project's own
+pin was still valid.
+
+### Decision
+
+1. `BEHIND_PUBLIC_REMOTE` means the installed Core is an ancestor of
+   `origin/main`. Agents report the available update and continue authorized
+   work on the clean project pin when the required checks pass. Keeping the pin
+   needs no new approval. Any project hold still applies.
+2. Diverged or unrelated history, or a mismatch between the Core and the pin,
+   blocks dependent work.
+3. An upgrade is recommended only when the owner asks for it or a specific task
+   needs a fix or capability missing from the pin. The recommendation names the
+   affected work and the target commit.
+4. ADR-062 stays in force. No agent moves the shared Core or changes a project
+   pin on its own.
+
+### Consequences
+
+- A project can stay on an older pin for a long time. A fix that it needs
+  reaches it only when someone names the gap, so a security or data-loss fix in
+  the public Core must be reported to the owner as a specific missing fix.
+- Instructions already installed in projects keep their old wording until they
+  receive this text.
+
+### Owners
+
+- `scripts/check_cvf_workspace_agent_enforcement.ps1`
+- `scripts/lib/CvfWorkspaceRules.ps1`
+- `governance/toolkit/05_OPERATION/CVF_WORKSPACE_ISOLATION_GUARD.md`
+- `docs/reference/CVF_WORKSPACE_RULES.md`, section "Update Flow"
+
+### Claim boundary
+
+- The behaviour was tested on temporary fixtures. No real workspace was updated.
+- This record does not authorize a shared Core update or a project pin change.

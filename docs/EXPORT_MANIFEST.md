@@ -38,16 +38,16 @@ production readiness or a successful QBS benchmark claim.
 
 ## Public Change Evidence
 
-Change summary: The frontend UI checklist now covers retries after a lost response, keyboard focus after a dialog or view change, and filename collisions when downloading two versions of a workbook.
+Change summary: The first small program an owner asks for may now run on the project's existing local data, under the same kind of limits as Owner-Requested Repair. Before this, a first program was limited to sample or typed data, so an agent could withhold the program or its result until project activation was reviewed. The program runs on this machine only, sends nothing, leaves the data files unchanged and keeps data and results out of git. The question about a missing money rule still comes first. Rules for governed tranches do not change. Specifications exported from CVF Web Home keep their own limit of sample or typed data. A program that takes typed amounts must no longer read one amount silently as another: it accepts clear forms such as 285.500, 285,500 and 285500, and refuses or asks about the rest.
 
-Changed owners: The Engineering Frontend UI package guide (cvf-engineering-frontend-ui).
+Changed owners: Project development standard and downstream agent template.
 
-Structural review: PUBLIC_PROJECTION_STRUCTURE_REVIEWED. The new checks extend the existing web UI checklist and Excel export guidance. Package selection, permissions and executable code are unchanged.
+Structural review: PUBLIC_PROJECTION_STRUCTURE_REVIEWED; The local-data conditions and the typed-amount rule stay in the Small Low-Risk First Preview section of the standard and the template stays a summary that agrees with it. A project whose pinned Core lacks that section uses the full chain. The template stays within its byte budget.
 
-Validation: The package loader returned the updated guide and a matching content hash. The public surface scan passed. These checks cover the documentation only. Application behavior and live provider behavior were not tested here.
+Validation: The offline workflow and commit-range checks and the workspace onboarding, doctor, activation and instruction carrier tests are run on this branch; results are in the pull request. Markdown lint is left to public CI. Ten agent runs with invented data and one model installed this rule: none withheld the program or its result, against five of ten before under a looser count, and all amounts were right. The two cases were known to the author of the rule. Two runs copied amounts of a row from the owner's invented list into a project record, which the rule tells agents not to do. Sixteen agent runs on one new sealed case tried the typed-amount rule with two models: a slip in typing gave a wrong amount in 1 of 88 entries with the rule and 48 of 88 without it; one of eight pages with the rule still took a short amount without asking. A rehearsal with invented data on this branch before the typed-amount rule passed three of six cases and is recorded as not passed; most failed points were about the hand-over message. This does not show that agents follow every step reliably. No provider governance proof or deployment is claimed.
 
 ```public-change-evidence-json
-{"schemaVersion":"cvf.publicChangeEvidence.v1","publicBase":"55d52547072ab93ab4ad98997ad52c4ae81b1906","sourceCommit":"951c0256878fcb212a6b5d3a5ebaa19da1012a78","changedPaths":["docs/reference/agent_system_skills/packages/cvf-engineering-frontend-ui/SKILL.md"],"claimBoundary":"PUBLIC_CHANGE_TRACEABILITY_NOT_PRIVATE_CLOSURE"}
+{"schemaVersion":"cvf.publicChangeEvidence.v1","publicBase":"7e315173ea408a905c4b8398cb4cfaec191f3cfa","sourceCommit":"c2b1dc5e49216a79d15541902e8b0453abbf9116","changedPaths":["docs/reference/downstream_gate_profile/CVF_PROJECT_DEVELOPMENT_APPLICATION_STANDARD.md","governance/toolkit/05_OPERATION/CVF_DOWNSTREAM_AGENTS_TEMPLATE.md"],"claimBoundary":"PUBLIC_CHANGE_TRACEABILITY_NOT_PRIVATE_CLOSURE"}
 ```
 
 ## Historical Export Binding

@@ -4,6 +4,7 @@ Memory class: FULL_RECORD
 Status: ACTIVE_STANDARD
 docType: reference
 Date: 2026-11-01
+Text Encoding Exception: the Vietnamese currency word is quoted as the owner sees it on screen.
 
 EPISTEMIC_PROCESS_NA_WITH_REASON: normative application and discovery contract;
 source delivery and verification evidence belong to the development application learning.
@@ -96,6 +97,14 @@ Before building, check whether a missing business decision would change the amou
 Use one first-preview record under `docs/specs/`. Include the owner's words, assumptions, up to three questions with interim defaults, visible checks, files, what was and was not run or viewed, and skill lookup result including no match. Build, verify and hand over in the owner's language with those questions. Every hand-over message, including one after a revision, says how to open and use the result. The hand-over message itself summarises the approach and the worked example and says what was not run or viewed; an English record alone does not count. Mention CVF setup or activation state to the owner only when the owner must act, in plain words with the one step to take. When an input changes, recalculate or clear the old result, so an outdated amount never stays beside new inputs. Record INTAKE, DESIGN, SPEC with one worked example, and WORK_ORDER in that first-preview record before building. When the owner changes a decision, write it in that record before changing the product. Add the results afterwards. Do not register it in `activeWorkOrders` or open a tranche. It needs no `docs/milestone-coverage-authority.json`, tranche closure or handoff acknowledgment. Commit only on request.
 
 With Core path, origin and HEAD matching the manifest and a clean tree, the preview WORK_ORDER covers index search and advisory reading of an explicitly selected ACTIVE skill via the receipt-backed loader. Choose a package as under Find skills in the project `AGENTS.md`. If one fits, run `python "<core>/governance/compat/run_assf_runtime_package_loader.py" --skill-id <id> --include-instruction-bodies --json`, read `instructionBody` and keep the receipt. Read linked package examples in place; to try one, copy it with its licence into the project.
+
+When the owner types amounts or quantities into the program, never silently read one as another. Check the typed text itself; a browser `type="number"` box can change or drop it first.
+
+- Money in whole units, such as đồng, and whole counts: accept digits alone, or one to three digits followed by groups of exactly three, with the same dot or comma throughout. So `285.500`, `285,500` and `285500` are the same, and `1.000.000` is one million. Ignore spaces at the ends and a currency sign after the number. Any other form, such as `285,5`, `285.50`, `285k` or `1.000,50`, gets a plain message showing how to type it, and no result.
+- In đồng, a nonzero amount under 1.000, or under a hundredth of the amounts the owner gave for that box, probably lacks its thousands. The page asks, for example "285 đồng or 285.000 đồng?", and gives no result until the owner picks one. Skip this when the owner's own amounts are that small.
+- A box that takes decimals, such as cubic metres or dollars with cents, accepts a dot or a comma, so `2,5` and `2.5` are the same. `2,500` could mean either, so the page shows both readings and gives no result until the owner picks one. `0,125`, `1.000,50` and `1.000.000` have only one reading; accept them.
+
+Before handing over, type the forms that apply into the program and try the page's questions. Tell the owner in one line how to type amounts. In a repair, this covers the boxes the repair touches; report any other box that misreads an amount.
 
 The request permits project-local code creation and execution for this preview despite generic handoff defaults. A handoff specification that only carries a generic default against running code does not withdraw this permission. Honor R2+, explicit preview denials and specific reasons against execution. Resume the full chain if conditions change or work extends beyond revisions of this result.
 

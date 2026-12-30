@@ -68,10 +68,18 @@ class OnboardingContract(unittest.TestCase):
             self.assertTrue((self.core / rel).is_file(), rel)
         # The project file points to the first-preview rules, so the pinned Core must hold them.
         standard_rel = 'docs/reference/downstream_gate_profile/CVF_PROJECT_DEVELOPMENT_APPLICATION_STANDARD.md'
-        self.assertIn(f'`{standard_rel}` (Small Low-Risk First Preview)', instructions)
+        self.assertIn(f'`{standard_rel}` (Small Low-Risk First Preview, Owner-Requested Repair)', instructions)
         self.assertIn('If that section is missing, use the full chain', instructions)
         self.assertIn('Do not edit or delete existing files except', instructions)
         standard = (self.core / standard_rel).read_text(encoding='utf-8-sig')
+        repair = standard.split('\n## Owner-Requested Repair\n', 1)[1].split('\n## ', 1)[0]
+        for phrase in ('even when activation is not reviewed yet', 'committed in git',
+                       'No tranche, work order, hold or enrolled repair history',
+                       'Leave data files unchanged', 'a remote that cannot be reached',
+                       'Work that should have had a tranche record still counts',
+                       'change no program file'):
+            with self.subTest(repair=phrase):
+                self.assertIn(phrase, repair)
         preview = standard.split('\n## Small Low-Risk First Preview\n', 1)[1].split('\n## ', 1)[0]
         for phrase in ('edits or deletes no existing file except', 'makes no network or provider call', 'moves no money', 'installs nothing on the machine',
                        'end the turn with that one question first', 'before building', 'says how to open and use the result',

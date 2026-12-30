@@ -38,16 +38,16 @@ production readiness or a successful QBS benchmark claim.
 
 ## Public Change Evidence
 
-Change summary: Project instructions ask about a rate that can count per item or per order, write a changed decision down before the product changes and ask which is current when the product and its record disagree. Every hand-over says how to open the result and what was not checked, and a repair says what was wrong and whose figures changed. The first-preview rules move from the project template to the project development standard, which the template names. They now also allow a requested fault repair in the project's own program files when git holds the content from before the repair.
+Change summary: A repair the owner asks for in the project's own program now has one section, Owner-Requested Repair, in the project development standard. It holds the conditions, what does not hold the repair back and the order of work. A project whose activation is not reviewed yet no longer has to refuse such a repair. An edit made outside governed work does not count as a failed repair tranche. Rules for governed tranches do not change.
 
-Changed owners: Downstream agent template, project development standard, workspace rules and the workspace onboarding test.
+Changed owners: Project development standard, milestone coverage contract, downstream agent template, workspace rules and the workspace onboarding test.
 
-Structural review: PUBLIC_PROJECTION_STRUCTURE_REVIEWED; The first-preview limits stay summarised in the project template and are held in full in the standard of the pinned Core. A project whose pinned Core lacks that section uses the full chain. The template stays within its byte budget.
+Structural review: PUBLIC_PROJECTION_STRUCTURE_REVIEWED; The template, workspace rules and milestone contract stay summaries that agree with the one section in the standard. A project whose pinned Core lacks that section uses the full chain. The template stays within its byte budget.
 
-Validation: The workspace onboarding, doctor, activation and instruction carrier tests passed locally, together with the offline workflow and commit-range checks. Markdown lint is left to public CI. The latest wording has not been rehearsed with agents. No provider execution or deployment is claimed.
+Validation: The workspace onboarding, doctor, activation and instruction carrier tests passed locally, together with the offline workflow and commit-range checks. Markdown lint is left to public CI. Four agent runs with invented data installed this rule: all four repaired the program with the right amounts, and one met every hand-over criterion. This does not show that agents follow every step reliably. No provider governance proof or deployment is claimed.
 
 ```public-change-evidence-json
-{"schemaVersion":"cvf.publicChangeEvidence.v1","publicBase":"17e19533f45a81b797c7f8c13821aaf66999456d","sourceCommit":"bbaf9350f88845437fa8ca1fecc591ac2be5ea51","changedPaths":["docs/reference/CVF_WORKSPACE_RULES.md","docs/reference/downstream_gate_profile/CVF_PROJECT_DEVELOPMENT_APPLICATION_STANDARD.md","governance/compat/test_workspace_onboarding_contract.py","governance/toolkit/05_OPERATION/CVF_DOWNSTREAM_AGENTS_TEMPLATE.md"],"claimBoundary":"PUBLIC_CHANGE_TRACEABILITY_NOT_PRIVATE_CLOSURE"}
+{"schemaVersion":"cvf.publicChangeEvidence.v1","publicBase":"1b7782b8c4de6b14067fb9ebf1b3d584b560e525","sourceCommit":"0aa682ef9b7b6e292ae465baa2e94cd502fe2287","changedPaths":["docs/reference/CVF_PRODUCT_MILESTONE_COVERAGE_CONTRACT_2026-10-23.md","docs/reference/CVF_WORKSPACE_RULES.md","docs/reference/downstream_gate_profile/CVF_PROJECT_DEVELOPMENT_APPLICATION_STANDARD.md","governance/compat/test_workspace_onboarding_contract.py","governance/toolkit/05_OPERATION/CVF_DOWNSTREAM_AGENTS_TEMPLATE.md"],"claimBoundary":"PUBLIC_CHANGE_TRACEABILITY_NOT_PRIVATE_CLOSURE"}
 ```
 
 ## Historical Export Binding

@@ -38,16 +38,16 @@ production readiness or a successful QBS benchmark claim.
 
 ## Public Change Evidence
 
-Change summary: A repair the owner asks for in the project's own program now has one section, Owner-Requested Repair, in the project development standard. It holds the conditions, what does not hold the repair back and the order of work. A project whose activation is not reviewed yet no longer has to refuse such a repair. An edit made outside governed work does not count as a failed repair tranche. Rules for governed tranches do not change.
+Change summary: The first small program an owner asks for may now run on the project's existing local data, under the same kind of limits as Owner-Requested Repair. Before this, a first program was limited to sample or typed data, so an agent could withhold the program or its result until project activation was reviewed. The program runs on this machine only, sends nothing, leaves the data files unchanged and keeps data and results out of git. The question about a missing money rule still comes first. Rules for governed tranches do not change.
 
-Changed owners: Project development standard, milestone coverage contract, downstream agent template, workspace rules and the workspace onboarding test.
+Changed owners: Project development standard and downstream agent template.
 
-Structural review: PUBLIC_PROJECTION_STRUCTURE_REVIEWED; The template, workspace rules and milestone contract stay summaries that agree with the one section in the standard. A project whose pinned Core lacks that section uses the full chain. The template stays within its byte budget.
+Structural review: PUBLIC_PROJECTION_STRUCTURE_REVIEWED; The conditions stay in the Small Low-Risk First Preview section of the standard and the template stays a summary that agrees with it. A project whose pinned Core lacks that section uses the full chain. The template stays within its byte budget.
 
-Validation: The workspace onboarding, doctor, activation and instruction carrier tests passed locally, together with the offline workflow and commit-range checks. Markdown lint is left to public CI. Four agent runs with invented data installed this rule: all four repaired the program with the right amounts, and one met every hand-over criterion. This does not show that agents follow every step reliably. No provider governance proof or deployment is claimed.
+Validation: The offline workflow and commit-range checks and the workspace onboarding, doctor, activation and instruction carrier tests are run on this branch; results are in the pull request. Markdown lint is left to public CI. Ten agent runs with invented data and one model installed this rule: none withheld the program or its result, against five of ten before, and all amounts were right. The two cases were known to the author of the rule. Two runs copied amounts of a real row into a project record. This does not show that agents follow every step reliably. No provider governance proof or deployment is claimed.
 
 ```public-change-evidence-json
-{"schemaVersion":"cvf.publicChangeEvidence.v1","publicBase":"1b7782b8c4de6b14067fb9ebf1b3d584b560e525","sourceCommit":"0aa682ef9b7b6e292ae465baa2e94cd502fe2287","changedPaths":["docs/reference/CVF_PRODUCT_MILESTONE_COVERAGE_CONTRACT_2026-10-23.md","docs/reference/CVF_WORKSPACE_RULES.md","docs/reference/downstream_gate_profile/CVF_PROJECT_DEVELOPMENT_APPLICATION_STANDARD.md","governance/compat/test_workspace_onboarding_contract.py","governance/toolkit/05_OPERATION/CVF_DOWNSTREAM_AGENTS_TEMPLATE.md"],"claimBoundary":"PUBLIC_CHANGE_TRACEABILITY_NOT_PRIVATE_CLOSURE"}
+{"schemaVersion":"cvf.publicChangeEvidence.v1","publicBase":"55d52547072ab93ab4ad98997ad52c4ae81b1906","sourceCommit":"422c94c09dce994720916f207ec6ef3ca8c3a3e3","changedPaths":["docs/reference/downstream_gate_profile/CVF_PROJECT_DEVELOPMENT_APPLICATION_STANDARD.md","governance/toolkit/05_OPERATION/CVF_DOWNSTREAM_AGENTS_TEMPLATE.md"],"claimBoundary":"PUBLIC_CHANGE_TRACEABILITY_NOT_PRIVATE_CLOSURE"}
 ```
 
 ## Historical Export Binding

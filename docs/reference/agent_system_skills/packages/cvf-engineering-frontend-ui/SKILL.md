@@ -19,8 +19,11 @@ Use when a governed CVF task matches the `frontend-ui-engineering` package patte
 ### CVF Web UI Checklist
 
 - **UX-V**: When a list scrolls, verify the focused item remains fully visible.
+  - On Save, Cancel and Escape, verify the actual focus target and the next Tab stop. If the opener was disabled or removed, use a visible, enabled continuation point. Focus on the document body fails this check. After Escape, a delayed cleanup must not steal focus back.
 - **UX-P**: On mobile, give result rows and primary actions touch targets of at least 44 by 44 CSS pixels.
 - **UX-E**: When a filter hides all rows, offer to clear it and restore keyboard focus. Try the [local search example](examples/empty-state/index.html) with a query that matches nothing, then press Tab and Enter. An empty collection needs its own next step.
+  - Open a source row below the fold. Verify that focus reaches the named region and the intended row is visible. Switch pages or clear the selection. Verify stale details disappear and the keyboard can continue in the current view, including when an older request finishes late.
+- **UX-R**: **Retry after a lost response.** In an isolated test, drop the response after the server records a submission. Until confirmed, show that the outcome is unknown. Use the retry control on the same screen with unchanged inputs. If retry is unsafe, block it until the result is reconciled. Compare counts of submissions, business audit entries and stored files before and after. Expect no duplicate business effects, even if the app logs each attempt separately. Test both a recorded rejection and a success. Replaying a server ID directly misses a UI that creates a new ID. Change the file or parameters to check that a new intent is distinct. An expired session must not silently resubmit.
 - **UX-A**: Title each page with what the user wants to do in their own terms.
 
 ### Excel export
@@ -42,6 +45,14 @@ Verify date display and formula results in the receiving application. The
 checker compares formula expressions. A correct expression can still have a
 stale or missing cached result. Recalculate a copy and compare the result
 with an independent calculation before using it in a report.
+
+For two versions of the same workbook, make one pass validation and the other fail.
+At the download button, check that the version and status are visible even after
+horizontal scrolling. If both are downloadable, compare the suggested names and
+save both in an empty test folder using create-only writes. Match each file to
+its intended content and verify the originals are unchanged. A name collision
+fails the check. Report link text, suggested names and actual saves separately.
+Distinct names alone do not prove overwrite protection.
 
 ## Scope / Applies-To
 

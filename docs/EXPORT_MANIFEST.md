@@ -38,16 +38,16 @@ production readiness or a successful QBS benchmark claim.
 
 ## Public Change Evidence
 
-Change summary: A repair the owner asks for in the project's own program now has one section, Owner-Requested Repair, in the project development standard. It holds the conditions, what does not hold the repair back and the order of work. A project whose activation is not reviewed yet no longer has to refuse such a repair. An edit made outside governed work does not count as a failed repair tranche. Rules for governed tranches do not change.
+Change summary: The frontend UI checklist now covers retries after a lost response, keyboard focus after a dialog or view change, and filename collisions when downloading two versions of a workbook.
 
-Changed owners: Project development standard, milestone coverage contract, downstream agent template, workspace rules and the workspace onboarding test.
+Changed owners: The Engineering Frontend UI package guide (cvf-engineering-frontend-ui).
 
-Structural review: PUBLIC_PROJECTION_STRUCTURE_REVIEWED; The template, workspace rules and milestone contract stay summaries that agree with the one section in the standard. A project whose pinned Core lacks that section uses the full chain. The template stays within its byte budget.
+Structural review: PUBLIC_PROJECTION_STRUCTURE_REVIEWED. The new checks extend the existing web UI checklist and Excel export guidance. Package selection, permissions and executable code are unchanged.
 
-Validation: The workspace onboarding, doctor, activation and instruction carrier tests passed locally, together with the offline workflow and commit-range checks. Markdown lint is left to public CI. Four agent runs with invented data installed this rule: all four repaired the program with the right amounts, and one met every hand-over criterion. This does not show that agents follow every step reliably. No provider governance proof or deployment is claimed.
+Validation: The package loader returned the updated guide and a matching content hash. The public surface scan passed. These checks cover the documentation only. Application behavior and live provider behavior were not tested here.
 
 ```public-change-evidence-json
-{"schemaVersion":"cvf.publicChangeEvidence.v1","publicBase":"1b7782b8c4de6b14067fb9ebf1b3d584b560e525","sourceCommit":"0aa682ef9b7b6e292ae465baa2e94cd502fe2287","changedPaths":["docs/reference/CVF_PRODUCT_MILESTONE_COVERAGE_CONTRACT_2026-10-23.md","docs/reference/CVF_WORKSPACE_RULES.md","docs/reference/downstream_gate_profile/CVF_PROJECT_DEVELOPMENT_APPLICATION_STANDARD.md","governance/compat/test_workspace_onboarding_contract.py","governance/toolkit/05_OPERATION/CVF_DOWNSTREAM_AGENTS_TEMPLATE.md"],"claimBoundary":"PUBLIC_CHANGE_TRACEABILITY_NOT_PRIVATE_CLOSURE"}
+{"schemaVersion":"cvf.publicChangeEvidence.v1","publicBase":"55d52547072ab93ab4ad98997ad52c4ae81b1906","sourceCommit":"951c0256878fcb212a6b5d3a5ebaa19da1012a78","changedPaths":["docs/reference/agent_system_skills/packages/cvf-engineering-frontend-ui/SKILL.md"],"claimBoundary":"PUBLIC_CHANGE_TRACEABILITY_NOT_PRIVATE_CLOSURE"}
 ```
 
 ## Historical Export Binding

@@ -102,10 +102,13 @@ describe('/api/execute durable memory route wiring', () => {
     if (tempDir) await rm(tempDir, { recursive: true, force: true });
   });
 
+  // Looks like an identity number to the sensitive-data check, as about 1 in 280 generated ids do.
+  const storedId = 's1-a1b2c3d4-e5f6-4a7b-8c9d-123456789012';
+
   async function writeDurableRecords() {
     await writeFile(storePath, `${JSON.stringify([
       {
-        id: 'r2-skill-safe',
+        id: storedId,
         tier: 'skill',
         scope: 'project:r2-route',
         actorId: 'usr_r2',
@@ -164,19 +167,20 @@ describe('/api/execute durable memory route wiring', () => {
     expect(res.status).toBe(200);
     expect(data.success).toBe(true);
     expect(options.systemPrompt).toContain('## GOVERNED DURABLE MEMORY CONTEXT');
-    expect(options.systemPrompt).toContain('r2-skill-safe: durable-route-memory');
+    expect(options.systemPrompt).toContain('- memory 1: durable-route-memory');
+    expect(options.systemPrompt).not.toContain(storedId);
     expect(options.systemPrompt).toContain('canReinject=false');
     expect(options.systemPrompt).not.toContain('another principal private note');
     expect(JSON.stringify(data.durableMemoryRead)).not.toContain('r2-other-principal');
     expect(data.durableMemoryRead).toMatchObject({
       decision: 'allowed',
-      memoryIds: ['r2-skill-safe'],
+      memoryIds: [storedId],
       summaryOnly: true,
       canReinject: false,
       rawMemoryReleased: false,
     });
     expect(data.durableMemoryRead.receiptId).toMatch(/^m1-read-/);
-    expect(data.governanceEvidenceReceipt.durableMemoryRead.memoryIds).toEqual(['r2-skill-safe']);
+    expect(data.governanceEvidenceReceipt.durableMemoryRead.memoryIds).toEqual([storedId]);
     expect(JSON.stringify(data)).not.toContain('openai-test-key');
   });
 
@@ -240,7 +244,7 @@ describe('/api/execute durable memory route wiring', () => {
     const options = providerSpy.mock.calls[0][3] as { systemPrompt?: string };
 
     expect(res.status).toBe(200);
-    expect(options.systemPrompt ?? '').not.toContain('r2-skill-safe');
+    expect(options.systemPrompt ?? '').not.toContain('durable-route-memory');
     expect(data.durableMemoryRead).toMatchObject({
       decision: 'denied',
       reason: 'durable_memory_policy_denied',
@@ -371,7 +375,7 @@ describe('/api/execute durable memory route wiring', () => {
     });
     expect(readData.governanceEvidenceReceipt.durableMemoryRead.memoryIds).toEqual([records[0].id]);
     expect(secondCallOptions.systemPrompt).toContain('## GOVERNED DURABLE MEMORY CONTEXT');
-    expect(secondCallOptions.systemPrompt).toContain(records[0].id);
+    expect(secondCallOptions.systemPrompt).not.toContain(records[0].id);
     expect(secondCallOptions.systemPrompt).toContain('MLW-RT1 durable chain anchor');
     expect(secondCallOptions.systemPrompt).toContain('canReinject=false');
   });

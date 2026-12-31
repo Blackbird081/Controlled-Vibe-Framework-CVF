@@ -38,6 +38,12 @@ async function clarify(detail = clarification) {
     fireEvent.click(screen.getByRole('button', { name: 'Tiếp tục' }));
 }
 
+/** A result can be on screen just before the buttons leave their waiting state, and a click on a disabled button does nothing. */
+async function clickWhenReady(name: string) {
+    await waitFor(() => expect(screen.getByRole<HTMLButtonElement>('button', { name }).disabled).toBe(false));
+    fireEvent.click(screen.getByRole('button', { name }));
+}
+
 function chooseRequests() {
     return jev.mock.calls.map(([request]) => request).filter(request => request.action === 'choose');
 }
@@ -263,7 +269,7 @@ describe('Home specification clarification', () => {
         await clarify();
         expect(await screen.findByText('Gợi ý tự động')).toBeTruthy();
         expect(chooseRequests()).toEqual([{ action: 'choose', goal: original }, { action: 'choose', goal: merged }]);
-        fireEvent.click(screen.getByRole('button', { name: 'Dùng loại kết quả này' }));
+        await clickWhenReady('Dùng loại kết quả này');
         await waitFor(() => expect(jev).toHaveBeenCalledWith({
             action: 'fields', runId: 'second', templateId: 'documentation', goal: merged,
         }));
@@ -283,9 +289,9 @@ describe('Home specification clarification', () => {
             expect(await screen.findByText('Gợi ý theo từ khóa')).toBeTruthy();
             expect(keywords).toHaveBeenCalledWith(merged);
             expect(jev.mock.calls.some(([request]) => request.action === 'fields' || request.event === 'selection')).toBe(false);
-            fireEvent.click(screen.getByRole('button', { name: 'Mở thư viện mẫu' }));
+            await clickWhenReady('Mở thư viện mẫu');
             expect((await screen.findByRole<HTMLSelectElement>('combobox')).value).toBe('');
-            fireEvent.click(screen.getByRole('button', { name: 'Dùng loại kết quả này' }));
+            await clickWhenReady('Dùng loại kết quả này');
             expect(await screen.findByText('Bổ sung thông tin còn thiếu')).toBeTruthy();
         },
     );
@@ -297,7 +303,7 @@ describe('Home specification clarification', () => {
         jev.mockImplementation(async request => request.action === 'choose' ? firstChoice : {});
         start(goal);
         await clarify('We open at five on Fridays.');
-        fireEvent.click(await screen.findByRole('button', { name: 'Tạo bản mô tả yêu cầu chung' }));
+        await clickWhenReady('Tạo bản mô tả yêu cầu chung');
         const result = screen.getByLabelText('Kết quả cần nhận') as HTMLTextAreaElement;
         expect(result.value).toBe(expected);
         expect(Boolean(result.closest('details'))).toBe(known);
@@ -315,9 +321,9 @@ describe('Home specification clarification', () => {
         expect(await screen.findByRole('heading', { name: 'CVF chưa có mẫu cho việc này' })).toBeTruthy();
         expect(screen.queryByRole('form', { name: clarifyLabel })).toBeNull();
         expect(chooseRequests()).toHaveLength(2);
-        fireEvent.click(screen.getByRole('button', { name: 'Mở thư viện mẫu' }));
+        await clickWhenReady('Mở thư viện mẫu');
         expect(await screen.findByRole('combobox')).toBeTruthy();
-        fireEvent.click(screen.getByRole('button', { name: 'Tạo bản mô tả yêu cầu chung' }));
+        await clickWhenReady('Tạo bản mô tả yêu cầu chung');
         expect((screen.getByLabelText('Mục tiêu') as HTMLTextAreaElement).value).toBe(original);
         expect(screen.getByLabelText('Bối cảnh')).toBeTruthy();
         expect((screen.getByLabelText('Kết quả cần nhận') as HTMLTextAreaElement).value).toContain('Viết quy trình');

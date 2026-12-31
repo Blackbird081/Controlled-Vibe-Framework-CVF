@@ -172,7 +172,8 @@ export class SQLiteAtomicRecordAdapter {
       hooks.afterCommit?.();
       this.checkExistingIdentity();
       const after = this.rows(db);
-      if (expected.some(row => !after.some(got => got.id === row.id && got.revision === row.revision && JSON.stringify(got.value) === row.json))) throw new AtomicSQLiteError('COMMIT_UNKNOWN');
+      // A higher revision was written on top of this one by a later writer, so this commit did land.
+      if (expected.some(row => !after.some(got => got.id === row.id && (got.revision > row.revision || (got.revision === row.revision && JSON.stringify(got.value) === row.json))))) throw new AtomicSQLiteError('COMMIT_UNKNOWN');
       this.checkExistingIdentity();
       return change.result;
     } catch (error) {
@@ -333,7 +334,8 @@ export class SQLiteKeyedAtomicRecordStore {
   /**
    * Keyed BEGIN IMMEDIATE transaction. Writes and CAS deletes must be a subset of the selected keys; revisions are enforced by
    * SQL predicates; lock contention is an immediate BUSY; after COMMIT only the written or deleted keys are verified and any
-   * failure from the COMMIT statement onward is COMMIT_UNKNOWN.
+   * failure from the COMMIT statement onward is COMMIT_UNKNOWN. The write lock is already free during that check: when another
+   * connection has since raised the revision of a written key or deleted it, it built on this commit, so the commit is known.
    */
   transactionKeys<T>(
     ids: string[],
@@ -348,6 +350,7 @@ export class SQLiteKeyedAtomicRecordStore {
       db.exec('BEGIN IMMEDIATE'); acquired = true;
       hooks.afterAcquire?.();
       const before = this.selectEntries(db, selected);
+      const versionBefore = db.pragma('data_version', { simple: true });
       const byId = new Map(before.map(entry => [entry.id, entry]));
       let change: { writes: AtomicSQLiteKeyedWrite[]; result: T };
       try { change = transition(structuredClone(before)); } catch (error) { applicationError = true; throw error; }
@@ -363,7 +366,9 @@ export class SQLiteKeyedAtomicRecordStore {
         const matches = row.json === null
           ? got === undefined
           : got !== undefined && got.rtype === 'integer' && got.revision === row.revision && got.itype === 'text' && got.json === row.json;
-        if (!matches) throw new AtomicSQLiteError('COMMIT_UNKNOWN');
+        const builtUpon = row.json !== null && (got === undefined || (typeof got.revision === 'number' && got.revision > row.revision));
+        // Our own commit never changes data_version; another connection's commit does.
+        if (!matches && !(builtUpon && db.pragma('data_version', { simple: true }) !== versionBefore)) throw new AtomicSQLiteError('COMMIT_UNKNOWN');
       }
       return change.result;
     } catch (error) {

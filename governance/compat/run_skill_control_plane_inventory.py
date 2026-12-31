@@ -17,6 +17,9 @@ from typing import Any
 HELPER_DIR = Path(__file__).resolve().parent
 if str(HELPER_DIR) not in sys.path:
     sys.path.insert(0, str(HELPER_DIR))
+# Project agents run this file inside the pinned Core. Leave no __pycache__ there: they must
+# report every file created outside the project to an owner who cannot use that information.
+sys.dont_write_bytecode = True
 
 from generate_skill_control_plane_inventory import build_inventory, packages_in_lookup_scope  # noqa: E402
 from generate_skill_control_plane_inventory import _phrase_hits, recommend_skills_for_spec  # noqa: E402

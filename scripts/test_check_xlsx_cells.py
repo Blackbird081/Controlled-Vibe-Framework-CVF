@@ -300,6 +300,31 @@ class CheckXlsxCells(unittest.TestCase):
             spec["rows"] = [[1]]
             self.assert_mismatch(self.run_check(folder, book, spec))
 
+    def test_saved_formula_numbers_are_reported_as_not_checked(self):
+        spec = {"columns": {"Code": {"type": "text"}, "Qty": {"type": "number"}, "Total": {"type": "formula"}},
+                "rows": [["00123", 5, "=B2*2"]]}
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            for saved, without in [(10, 0), (8, 0), (0, 0), ("", 1)]:
+                with self.subTest(saved=saved):
+                    book = folder / "saved.xlsx"
+                    with xlsxwriter.Workbook(str(book)) as workbook:
+                        sheet = workbook.add_worksheet()
+                        sheet.write_row(0, 0, ["Code", "Qty", "Total"])
+                        sheet.write_string(1, 0, "00123")
+                        sheet.write_number(1, 1, 5)
+                        sheet.write_formula(1, 2, "=B2*2", None, saved)
+                    result = self.run_check(folder, book, spec)
+                    # The expression matches, so the exit code stays 0 even for a wrong saved number.
+                    self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                    self.assertEqual(json.loads(result.stdout)["notChecked"],
+                                     {"formulaSavedValues": 1, "formulaWithoutSavedValue": without})
+            plain = folder / "plain.xlsx"
+            self.workbook(plain, ["Value"], [["a"]])
+            result = self.run_check(folder, plain, {"columns": {"Value": {"type": "text"}}})
+            self.assertEqual(json.loads(result.stdout)["notChecked"],
+                             {"formulaSavedValues": 0, "formulaWithoutSavedValue": 0})
+
 
 if __name__ == "__main__":
     unittest.main()

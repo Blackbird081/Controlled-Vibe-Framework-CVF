@@ -272,7 +272,10 @@ if ($coreReachable) {
 
 # Check 13: Hidden public core belongs to the history of origin/main
 if ($coreReachable) {
-    git -C $cvfCorePath fetch origin main --quiet 2>$null
+    # Leave no FETCH_HEAD in the shared Core: agents must report files created outside the
+    # project to the owner, and this one means nothing to them. Exit 129: Git older than 2.29.
+    git -C $cvfCorePath fetch --no-write-fetch-head origin main --quiet 2>$null
+    if ($LASTEXITCODE -eq 129) { git -C $cvfCorePath fetch origin main --quiet 2>$null }
     $fetchPassed = ($LASTEXITCODE -eq 0)
     if ($fetchPassed) {
         $localHead = (git -C $cvfCorePath rev-parse HEAD 2>$null | Out-String).Trim()

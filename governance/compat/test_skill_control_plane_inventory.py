@@ -264,6 +264,17 @@ class GovernedLookupReceiptTests(unittest.TestCase):
         with redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
             cli.main(["--list-active", "--json"])
 
+    def test_listing_leaves_no_compiled_files_behind(self):
+        script = Path(cli.__file__).resolve()
+        with tempfile.TemporaryDirectory() as tmp:
+            # Compiled files that would land beside the tools are redirected here, so an
+            # earlier run cannot hide a new one.
+            done = subprocess.run([sys.executable, "-X", "pycache_prefix=" + tmp, str(script), "--list-active"],
+                                  capture_output=True, text=True, encoding="utf-8", errors="replace")
+            self.assertEqual(done.returncode, 0, done.stderr)
+            left = [p.name for p in Path(tmp).rglob("*.pyc") if p.parent.name == script.parent.name]
+            self.assertEqual(left, [])
+
     def test_missing_package_body_is_reported(self):
         # Shared Core 7d97eafd listed cvf-engineering-test-evidence-audit without its SKILL.md.
         with tempfile.TemporaryDirectory() as tmp:

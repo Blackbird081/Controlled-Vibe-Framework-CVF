@@ -8,6 +8,10 @@ Rows follow spec column order. Omit rows for type-only checks on nonempty data.
 Use null for blanks (including empty inline or shared strings) and [] for an empty export.
 Whitespace is not blank. Dates use serial numbers.
 Check date display, formula calculations and app permissions separately.
+A formula cell is compared by its expression only. The number saved beside it, which a
+reader that does not recalculate shows, is never compared. "notChecked" counts those cells
+and, among them, the ones with nothing saved. A saved error such as #DIV/0! counts as saved,
+so a zero there does not mean the numbers are right. It does not change the exit code.
 This checks explicit cell styles, not inherited row or column formatting.
 """
 from decimal import Decimal, InvalidOperation
@@ -180,6 +184,7 @@ def check(path, spec):
     counts = dict(wrongType=0, unexpectedFormula=0, unexpectedLink=0, editableLocked=0,
                   readOnlyUnlocked=0, sheetNotProtected=0, wrongValue=0, wrongRowCount=0,
                   undeclaredCells=sum(col not in rules for col, row in cells))
+    formulas = unsaved = 0
     expected = spec.get("rows")
     counts["wrongRowCount"] = int(last_row == 1 if expected is None else len(expected) != last_row - 1)
     protection = sheet.find("m:sheetProtection", NS)
@@ -206,6 +211,9 @@ def check(path, spec):
         for row in range(2, last_row + 1):
             cell = cells.get((header[name], row))
             kind, value = read_cell(cell, shared)
+            if kind == "formula":
+                formulas += 1
+                unsaved += not (cell.findtext("m:v", namespaces=NS) or "").strip()
             compare = expected is not None and row - 2 < len(expected)
             if compare and expected[row - 2][i] is None and kind == "text" and value == "" and cell.get("t") in ("inlineStr", "s"):
                 kind, value = None, None
@@ -219,7 +227,9 @@ def check(path, spec):
             editable = cell is not None and int(cell.get("s", "0")) in unlocked
             if editable != rule.get("editable", False):
                 counts["readOnlyUnlocked" if editable else "editableLocked"] += 1
-    return int(any(counts.values())), counts
+    code = int(any(counts.values()))
+    counts["notChecked"] = {"formulaSavedValues": formulas, "formulaWithoutSavedValue": unsaved}
+    return code, counts
 
 
 if __name__ == "__main__":

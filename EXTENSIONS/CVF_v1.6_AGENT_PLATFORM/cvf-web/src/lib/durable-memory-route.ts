@@ -166,12 +166,13 @@ export function evaluateDurableMemoryRoute(input: {
 
     const promptBlock = [
         '[DURABLE_MEMORY_CONTEXT]',
-        `scope: ${scope}`,
         `tier: ${tier}`,
         'mode: summary_only',
         'policy: context only; not approval authority; canReinject=false.',
         'approved_memory:',
-        ...read.records.map((record) => `- ${record.id}: ${record.summary.trim()}`),
+        // Numbered, with no record id or scope: either can look like an identity number, card number or email (about 1 in
+        // 280 UUIDs does), and the sensitive-data check would then refuse the whole request. The receipt keeps both.
+        ...read.records.map((record, index) => `- memory ${index + 1}: ${record.summary.trim()}`),
         '[/DURABLE_MEMORY_CONTEXT]',
     ].join('\n');
 

@@ -520,12 +520,43 @@ describe('Keyed opt-in SQLite profile: selected-key access, CAS, bounds and comm
       expect(store.readKeys(['a'])[0]).toMatchObject({ revision: 1, value: { v: 2 } });
       // Another handle tampers with the committed JSON, the revision, or re-creates a deleted row.
       expect(thrown(() => store.transactionKeys(['c'], () => ({ writes: [put('c', 0, { v: 3 })], result: 0 }), { afterCommit() { rawRun(directory, "UPDATE atomic_key_value_store SET item_json='{\"v\":99}' WHERE id='c'"); } })).code).toBe('COMMIT_UNKNOWN');
-      expect(thrown(() => store.transactionKeys(['d'], () => ({ writes: [put('d', 0, { v: 4 })], result: 0 }), { afterCommit() { rawRun(directory, "UPDATE atomic_key_value_store SET revision=revision+5 WHERE id='d'"); } })).code).toBe('COMMIT_UNKNOWN');
+      expect(thrown(() => store.transactionKeys(['d'], () => ({ writes: [put('d', 0, { v: 4 })], result: 0 }), { afterCommit() { rawRun(directory, "UPDATE atomic_key_value_store SET revision=0 WHERE id='d'"); } })).code).toBe('COMMIT_UNKNOWN');
       expect(thrown(() => store.transactionKeys(['b'], () => ({ writes: [{ id: 'b', expectedRevision: 0, delete: true }], result: 0 }), { afterCommit() { plant(directory, 'keyed', 'b', 0, '{"v":1}'); } })).code).toBe('COMMIT_UNKNOWN');
       expect(thrown(() => store.transactionKeys(['e'], () => ({ writes: [put('e', 0, { v: 5 })], result: 0 }), { afterCommit() { rawRun(directory, "UPDATE atomic_key_value_store SET item_json=CAST('{\"v\":5}' AS BLOB) WHERE id='e'"); } })).code).toBe('COMMIT_UNKNOWN');
       // Verification is limited to the written keys: corrupting an unrelated row after COMMIT does not matter.
       plant(directory, 'keyed', 'unrelated', 0, '{"u":1}');
       expect(store.transactionKeys(['f'], () => ({ writes: [put('f', 0, { v: 6 })], result: 'ok' }), { afterCommit() { rawRun(directory, "UPDATE atomic_key_value_store SET item_json='CORRUPT_MARKER{' WHERE id='unrelated'"); } })).toBe('ok');
+    } finally { rmSync(directory, { recursive: true, force: true }); }
+  });
+
+  it('knows its commit landed when another writer built on it before the check', () => {
+    const directory = keyedDirectory();
+    try {
+      const store = keyedStore(directory);
+      const other = keyedStore(directory);
+      insertKeyed(store, 'm', { n: 1 });
+      const write = (expectedRevision: number, value: unknown) => () => ({ writes: [{ id: 'm', expectedRevision, value }], result: 'ok' });
+      // The same row is written again by another connection between COMMIT and the check.
+      expect(store.transactionKeys(['m'], write(0, { n: 2 }), { afterCommit() { other.transactionKeys(['m'], write(1, { n: 3 })); } })).toBe('ok');
+      expect(store.readKeys(['m'])[0]).toMatchObject({ revision: 2, value: { n: 3 } });
+      // The row is removed by another connection, as archiving does.
+      expect(store.transactionKeys(['m'], write(2, { n: 4 }), { afterCommit() {
+        other.transactionKeys(['m'], () => ({ writes: [{ id: 'm', expectedRevision: 3, delete: true }], result: 0 }));
+      } })).toBe('ok');
+      expect(store.readKeys(['m'])[0]).toEqual({ id: 'm', state: 'ABSENT' });
+    } finally { rmSync(directory, { recursive: true, force: true }); }
+  });
+
+  it('gives the legacy adapter the same answer when a later writer raised the revision', () => {
+    const directory = root();
+    try {
+      const store = new SQLiteAtomicRecordAdapter(directory, 'later');
+      const other = new SQLiteAtomicRecordAdapter(directory, 'later');
+      store.transaction(() => ({ writes: [{ id: 'm', expectedRevision: null, value: 1 }], result: 0 }));
+      expect(store.transaction(() => ({ writes: [{ id: 'm', expectedRevision: 0, value: 2 }], result: 'ok' }), { afterCommit() {
+        other.transaction(() => ({ writes: [{ id: 'm', expectedRevision: 1, value: 3 }], result: 0 }));
+      } })).toBe('ok');
+      expect(store.readAll()).toEqual([{ id: 'm', revision: 2, value: 3 }]);
     } finally { rmSync(directory, { recursive: true, force: true }); }
   });
 

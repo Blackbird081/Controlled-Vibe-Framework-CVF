@@ -11,6 +11,9 @@ profile digest. Each expected control records actions, criteria, owner, authorit
 reason, disposition and hashed project evidence. APPLIED also binds installed
 module, configured runner invocation and reviewed invocation evidence. The check
 verifies declared bytes; Local reviews their meaning and invocation truth.
+The reviewer is an agent that did not write the work under review; a person is
+not required. Record who actually reviewed, and as the receipt-level `authority`
+the owner's words that grant the scope. Never name a reviewer who did not review.
 
 Receipt JSON uses `schemaVersion: cvf.workspaceActivation@1.0.0`, the exact
 `identity` object from comparison, `sourcePolicy`, `reviewer`, `authority`,

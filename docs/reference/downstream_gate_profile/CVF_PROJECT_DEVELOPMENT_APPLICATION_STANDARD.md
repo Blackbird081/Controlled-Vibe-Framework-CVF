@@ -26,6 +26,10 @@ are not automatically development reviewers. The operator owns business choices.
 Authority remains with the existing lifecycle/design-control standard and
 product milestone coverage contract. A local application may strengthen or
 specialize inherited rules; it cannot silently weaken them or reopen held work.
+It may add a wait for the owner or another person only by citing the owner's
+words that ask for it; otherwise the team resolves the matter itself. Waits
+that CVF already requires for business, scope, cost, permitted data, release or
+real-world effects stay.
 
 ## Project Development Application
 
@@ -94,7 +98,7 @@ If a condition fails, do the part that is still allowed and name the one step th
 
 Before building, check whether a missing business decision would change the amounts, rights or duties the result gives people, such as what a worker is paid. Write each amount as a calculation over the inputs the owner named; a rate that could count per item or per whole order, or a named quantity, rate or amount that no calculation uses, is such a decision. If so, end the turn with that one question first. Give the realistic options with a small worked example, recommend one with the reason and invite another answer. Build after the owner answers. Every other gap gets an interim default.
 
-Use one first-preview record under `docs/specs/`. Include the owner's words, assumptions, up to three questions with interim defaults, visible checks, files, what was and was not run or viewed, and skill lookup result including no match. Build, verify and hand over in the owner's language with those questions. Every hand-over message, including one after a revision, says how to open and use the result. The hand-over message itself summarises the approach and the worked example and says what was not run or viewed; an English record alone does not count. Mention CVF setup or activation state to the owner only when the owner must act, in plain words with the one step to take. When an input changes, recalculate or clear the old result, so an outdated amount never stays beside new inputs. Record INTAKE, DESIGN, SPEC with one worked example, and WORK_ORDER in that first-preview record before building. When the owner changes a decision, write it in that record before changing the product. Add the results afterwards. Do not register it in `activeWorkOrders` or open a tranche. It needs no `docs/milestone-coverage-authority.json`, tranche closure or handoff acknowledgment. Commit only on request.
+Use one first-preview record under `docs/specs/`. Include the owner's words, assumptions, up to three questions with interim defaults, visible checks, files, what was and was not run or viewed, and skill lookup result including no match. Build, verify and hand over in the owner's language with those questions. Every hand-over message, including one after a revision, says how to open and use the result. The hand-over message itself summarises the approach and the worked example and says what was not run or viewed; an English record alone does not count. Mention CVF setup or activation state to the owner only when the owner must act, in plain words with the one step to take. When an input changes, recalculate or clear the old result, so an outdated amount never stays beside new inputs. Record INTAKE, DESIGN, SPEC with one worked example, and WORK_ORDER in that first-preview record before building. When the owner changes a decision, write it in that record before changing the product. Add the results afterwards. Do not register it in `activeWorkOrders` or open a tranche. It needs no `docs/milestone-coverage-authority.json`, tranche closure or handoff acknowledgment. Once verified, commit locally by naming only this work's files. Leave out data, results, anything the owner staged and any file with changes this work did not make. If the project has no git repository, skip the commit. Push or send only on the owner's word.
 
 With Core path, origin and HEAD matching the manifest and a clean tree, the preview WORK_ORDER covers index search and advisory reading of an explicitly selected ACTIVE skill via the receipt-backed loader. Choose a package as under Find skills in the project `AGENTS.md`. If one fits, run `python "<core>/governance/compat/run_assf_runtime_package_loader.py" --skill-id <id> --include-instruction-bodies --json`, read `instructionBody` and keep the receipt. Read linked package examples in place; to try one, copy it with its licence into the project.
 
@@ -117,7 +121,7 @@ When the owner asks to fix a fault in this project's own program, make the repai
 - No tranche, work order, hold or enrolled repair history of this project covers the fault or the files to change. If one does, follow that record and its rules.
 - The Core folder matches the manifest pin and is clean, and the installed gate files are unchanged.
 
-This repair is not dependent BUILD and not an implementation dispatch. The first-preview rules above on the one record, the question before building, permission to run code, no tranche or `activeWorkOrders` entry, and commit only on request apply to it too.
+This repair is not dependent BUILD and not an implementation dispatch. The first-preview rules above on the one record, the question before building, permission to run code, no tranche or `activeWorkOrders` entry, and the local commit apply to it too.
 
 These do not hold it: unreviewed activation, no Core remote, a remote that cannot be reached, a pin the doctor therefore cannot confirm, a doctor FAIL caused only by these, no `docs/milestone-coverage-authority.json`, or a skill package's own limit on repair. A Core origin other than the manifest's, or history known to have diverged, still holds it.
 

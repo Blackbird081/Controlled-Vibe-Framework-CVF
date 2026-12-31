@@ -657,7 +657,7 @@ CVF_WORKSPACE_RULE_PACKS.md
 Commit only inside the downstream project repository:
 
 ```powershell
-git add -A
+git add -- <files this work changed>
 git commit -m "<short project-scoped message>"
 ```
 

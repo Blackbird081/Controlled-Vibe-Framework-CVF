@@ -43,7 +43,7 @@ Before ANY action on this project, you MUST:
 
 If a missing or unreadable file blocks steps 1-5, **STOP and name it.**
 
-On first install, doctor exit 2 with `INSTALLED_ASSESSMENT_REQUIRED` confirms installation. ACT still fails and blocks dependent BUILD until reviewed assessment. Continue authorized intake, inspection, assessment evidence and independent review. Ask only about unresolved business or authority choices. Never generate automatic approval or activation receipts or infer dispatch authority. Small low-risk work under Phase Model is not dependent BUILD and may proceed.
+On first install, doctor exit 2 with `INSTALLED_ASSESSMENT_REQUIRED` confirms installation. ACT still fails and blocks dependent BUILD until an independent agent accepts the assessment. Continue authorized intake, inspection and review. Ask only about unresolved business or authority choices. Never generate automatic approval or activation receipts or infer dispatch authority. Small low-risk work under Phase Model is not dependent BUILD and may proceed.
 
 ## Mandatory Continuity Rehydration
 
@@ -82,7 +82,7 @@ Roles are provider-neutral. State and record role changes before acting. High-ri
 - REVIEWER: checks source, tests, requirements, evidence, claim boundaries.
 - REPAIR_WORKER: resolves accepted reviewer findings within repair scope.
 - CLOSER: decides final disposition and ensures no open-state residue.
-- COMMIT_STEWARD: verifies changed set and owns the authorized commit action.
+- COMMIT_STEWARD: verifies changed set, commits locally; pushing needs the owner.
 - SESSION_SYNC_STEWARD: synchronizes memory, state, handoff, index, catalog.
 
 ## Live Governance Evidence Rule / Workspace Isolation Rule
@@ -93,9 +93,10 @@ Work from this project root. Core (`{{CVF_CORE_PATH}}`) is **read-only reference
 
 ## Risk Classification
 
-R0 no production impact and no governance surface; R1 low risk and standard workflow with no approval needed; R2
-elevated risk requiring human review; R3 critical, requiring formal approval before action. Production data, external
-APIs, security changes, or governance-relevant behavior are at minimum R2.
+Class each task by its effect, not the ceiling: R0 no production impact; R1 low risk, no approval; R2 elevated;
+R3 critical, formal approval first. Production data, external APIs, security changes or governance-relevant behavior
+are at least R2. R2: an agent that did not write it reviews; the owner decides before real data, spend, provider calls,
+release to users or other real effect. Local sample-data work needs no human review.
 
 ### Governance Latency and Approval Continuity
 

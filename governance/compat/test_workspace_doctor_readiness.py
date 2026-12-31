@@ -122,7 +122,10 @@ class DoctorCliTests(unittest.TestCase):
             manifest['cvfCoreRepository'] = str(origin)
             manifest_path.write_text(json.dumps(manifest), encoding='utf-8')
             doctor = core / 'scripts/check_cvf_workspace_agent_enforcement.ps1'
+            fetch_head = core / '.git/FETCH_HEAD'
+            fetch_head.unlink(missing_ok=True)  # left by this fixture's own fetch above
             pending = ps(doctor, '-ProjectPath', project)
+            self.assertFalse(fetch_head.exists(), 'the doctor left FETCH_HEAD in the shared Core')
             self.assertEqual(pending.returncode, 2, pending.stdout + pending.stderr)
             self.assertIn('RESULT: INSTALLED_ASSESSMENT_REQUIRED', pending.stdout)
             self.assertIn('Gate CVF-DG-ACT-01', pending.stdout)
@@ -141,6 +144,7 @@ class DoctorCliTests(unittest.TestCase):
                            check=True, capture_output=True)
             behind = ps(doctor, '-ProjectPath', project)
             self.assertIn('BEHIND_PUBLIC_REMOTE', behind.stdout)
+            self.assertFalse(fetch_head.exists(), 'the doctor left FETCH_HEAD in the shared Core')
             self.assertIn('Continue authorized work on the clean project pin when required checks pass', behind.stdout)
             self.assertEqual(behind.returncode, 2, behind.stdout + behind.stderr)
             self.assertNotIn('RESULT: FAIL', behind.stdout)

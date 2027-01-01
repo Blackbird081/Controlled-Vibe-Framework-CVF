@@ -3,13 +3,41 @@
  * @vitest-environment jsdom
  */
 import { afterEach, describe, expect, it, vi, beforeEach } from 'vitest';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { ProcessingScreen } from './ProcessingScreen';
 import { partialVerdictLine, summarizeRolePlan } from './ProcessingScreen.partial-output';
 
 const selectedSettings = vi.hoisted(() => ({ preferences: { defaultExportMode: 'governance', defaultProvider: undefined as string | undefined }, providers: { anthropic: { selectedModel: 'claude-sonnet-4-20250514' } } }));
 vi.mock('./Settings', () => ({ useSettings: () => ({ settings: selectedSettings, isLoaded: true }) }));
 beforeEach(() => { selectedSettings.preferences.defaultProvider = undefined; });
+
+afterEach(() => {
+  if (vi.isFakeTimers()) {
+    cleanup();
+    vi.useRealTimers();
+    vi.restoreAllMocks();
+  }
+});
+
+// Flush response/copy promises inside act before observing the UI or advancing time.
+const advanceProcessingTime = async (ms: number) => {
+  await act(async () => { await vi.advanceTimersByTimeAsync(ms); });
+};
+
+const useProcessingClock = () => {
+  vi.useFakeTimers();
+  // If a failure accidentally enters mock progress, its interval must finish deterministically.
+  vi.spyOn(Math, 'random').mockReturnValue(0.5);
+};
+
+const observeCompletionWindow = async () => {
+  // Cross the 300ms completion, 500ms mock delivery and 2000ms badge auto-advance paths.
+  for (const step of [300, 200, 1500, 3000]) await advanceProcessingTime(step);
+};
+
+const executePosts = (fetchMock: ReturnType<typeof vi.fn>) => fetchMock.mock.calls.filter(
+  ([url, init]) => url === '/api/execute' && init?.method === 'POST',
+);
 
 const statusLanguage = vi.hoisted(() => ({ value: 'en' as 'en' | 'vi' }));
 vi.mock('@/lib/i18n', () => ({
@@ -247,8 +275,9 @@ describe('ProcessingScreen — guided response (W88-T1)', () => {
   });
 
   it('renders unclassified live failure without falling back to mock output', async () => {
+    useProcessingClock();
     const onComplete = vi.fn();
-    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({
+    const fetchMock = vi.fn().mockResolvedValue({
       json: async () => ({
         success: false,
         error: 'Provider returned empty output',
@@ -265,17 +294,23 @@ describe('ProcessingScreen — guided response (W88-T1)', () => {
           generatedAt: '2026-05-24T00:00:00.000Z',
         },
       }),
-    }));
-
-    render(<ProcessingScreen {...baseProps} onComplete={onComplete} />);
-
-    await waitFor(() => {
-      expect(screen.getByRole('alert').textContent).toContain('Provider returned empty output');
     });
+    vi.stubGlobal('fetch', fetchMock);
 
-    await new Promise((resolve) => setTimeout(resolve, 4200));
+    const view = render(<ProcessingScreen {...baseProps} onComplete={onComplete} />);
+
+    await advanceProcessingTime(0);
+    expect(screen.getByRole('alert').textContent).toContain('Provider returned empty output');
+
+    await observeCompletionWindow();
     expect(onComplete).not.toHaveBeenCalled();
-  }, 10000);
+    expect(executePosts(fetchMock)).toHaveLength(1);
+    view.unmount();
+    await observeCompletionWindow();
+    expect(onComplete).not.toHaveBeenCalled();
+    expect(executePosts(fetchMock)).toHaveLength(1);
+    expect(vi.getTimerCount()).toBe(0);
+  });
 });
 
 // ── W94-T1: Risk Badge Visibility ────────────────────────────────────────────
@@ -920,14 +955,25 @@ describe('ProcessingScreen - role-plan verdicts and unreviewed partial output (o
     expect(second.mock.calls[0][1]).toEqual(receipt); expect('rolePlan' in second.mock.calls[0][1]).toBe(false);
   });
   it('shows an unreviewed partial output under the error with the bilingual label and a copy action, and never completes', async () => {
+    useProcessingClock();
     const writeText = vi.fn().mockResolvedValue(undefined); Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
-    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ json: async () => ({ success: false, error: 'MAO execution is unavailable or unconfirmed. Do not resend automatically.', partialOutput: { text: 'DRAFT BODY LINE', fromStep: 'draft', reviewed: false }, maoRolePlan: { ...planEvidence, stoppedEarly: 'FAILED' } }) }));
-    const onComplete = vi.fn(); render(<ProcessingScreen {...props} onComplete={onComplete} />);
-    expect(await screen.findByText('Kết quả chưa hoàn tất, chưa qua bước rà soát cuối / Incomplete result, not finally reviewed')).toBeTruthy();
+    const fetchMock = vi.fn().mockResolvedValue({ json: async () => ({ success: false, error: 'MAO execution is unavailable or unconfirmed. Do not resend automatically.', partialOutput: { text: 'DRAFT BODY LINE', fromStep: 'draft', reviewed: false }, maoRolePlan: { ...planEvidence, stoppedEarly: 'FAILED' } }) });
+    vi.stubGlobal('fetch', fetchMock);
+    const onComplete = vi.fn(); const view = render(<ProcessingScreen {...props} onComplete={onComplete} />);
+    await advanceProcessingTime(0);
+    expect(screen.getByText('Kết quả chưa hoàn tất, chưa qua bước rà soát cuối / Incomplete result, not finally reviewed')).toBeTruthy();
     expect(screen.getByText(/MAO execution is unavailable/)).toBeTruthy(); expect(screen.getByTestId('partial-output-text').textContent).toBe('DRAFT BODY LINE');
-    fireEvent.click(screen.getByTestId('partial-output-copy')); await waitFor(() => expect(writeText).toHaveBeenCalledWith('DRAFT BODY LINE'));
-    await screen.findByText('Copied'); await new Promise(resolve => setTimeout(resolve, 700));
+    await act(async () => { fireEvent.click(screen.getByTestId('partial-output-copy')); });
+    expect(writeText).toHaveBeenCalledWith('DRAFT BODY LINE');
+    expect(screen.getByText('Copied')).toBeTruthy();
+    await observeCompletionWindow();
     expect(onComplete).not.toHaveBeenCalled();
+    expect(executePosts(fetchMock)).toHaveLength(1);
+    view.unmount();
+    await observeCompletionWindow();
+    expect(onComplete).not.toHaveBeenCalled();
+    expect(executePosts(fetchMock)).toHaveLength(1);
+    expect(vi.getTimerCount()).toBe(0);
   });
   it('shows the partial-output label in Vietnamese mode too, with the Vietnamese explanation', async () => {
     statusLanguage.value = 'vi';
@@ -960,10 +1006,22 @@ describe('ProcessingScreen - role-plan verdicts and unreviewed partial output (o
     ['an unknown step', { success: false, error: 'e', partialOutput: { text: 'X', fromStep: 'review', reviewed: false } }],
     ['a non-object value', { success: false, error: 'e', partialOutput: 'X' }],
   ])('does not show a partial output for %s', async (_name, response) => {
-    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ json: async () => ({ ...response, governanceEvidenceReceipt: receipt }) }));
-    render(<ProcessingScreen {...props} onComplete={vi.fn()} />);
-    await waitFor(() => expect(vi.mocked(fetch)).toHaveBeenCalledTimes(1)); await new Promise(resolve => setTimeout(resolve, 400));
+    useProcessingClock();
+    const fetchMock = vi.fn().mockResolvedValue({ json: async () => ({ ...response, governanceEvidenceReceipt: receipt }) });
+    vi.stubGlobal('fetch', fetchMock);
+    const onComplete = vi.fn(); const view = render(<ProcessingScreen {...props} onComplete={onComplete} />);
+    await advanceProcessingTime(0);
+    expect(response.success ? screen.getByText('Complete') : screen.getByRole('alert')).toBeTruthy();
+    await observeCompletionWindow();
     expect(screen.queryByTestId('partial-output-panel')).toBeNull();
+    expect(executePosts(fetchMock)).toHaveLength(1);
+    if (response.success) expect(onComplete).toHaveBeenCalledExactlyOnceWith('Done text', receipt);
+    else expect(onComplete).not.toHaveBeenCalled();
+    view.unmount();
+    await observeCompletionWindow();
+    expect(executePosts(fetchMock)).toHaveLength(1);
+    expect(onComplete).toHaveBeenCalledTimes(response.success ? 1 : 0);
+    expect(vi.getTimerCount()).toBe(0);
   });
 });
 

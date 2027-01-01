@@ -654,15 +654,88 @@ CVF_WORKSPACE_RULE_PACKS.md
 
 ## Step 5: Commit In The Project Repo
 
-Commit only inside the downstream project repository:
+Skip this step if the project has no Git repository or commit authority.
+Before editing, record `git status --short` at the exact project root and review
+both staged and unstaged changes. Select only existing files owned entirely by
+this task. Leave out data, results, previously staged files, mixed changes,
+symlinks, deletions and files of uncertain ownership. Never stash, reset,
+unstage other work or bypass hooks to make a commit.
+
+Set the exact root, repository-relative file paths and message below. Run the
+first block from the project root. Inspect the diff and open each new file in
+full because Git diff omits untracked content. Stop on any error.
 
 ```powershell
-git add -- <files this work changed>
-git commit -m "<short project-scoped message>"
+. {
+    $selectedPaths = @()
+    $projectRoot = 'C:\path\to\exact-project-root'
+    $paths = @('path/to/first-file.txt') # replace with individual files, never directories
+    $message = 'short project-scoped message'
+    $root = (Resolve-Path -LiteralPath $projectRoot -ErrorAction Stop).Path
+    if ($env:GIT_DIR -or $env:GIT_WORK_TREE -or $env:GIT_INDEX_FILE -or $env:GIT_COMMON_DIR) { throw 'Use a clean project shell outside Git hooks.' }
+    $top = git rev-parse --show-toplevel
+    if ($LASTEXITCODE -ne 0 -or -not $top -or (Resolve-Path -LiteralPath $top).Path -ne $root -or (Get-Location).Path -ne $root) { throw 'Not at the exact project repository root.' }
+    if ($paths.Count -eq 0) { throw 'No files selected.' }
+    git --literal-pathspecs diff --cached --quiet -- $paths
+    if ($LASTEXITCODE -eq 1) { throw 'A selected file is already staged; exclude it.' }
+    if ($LASTEXITCODE -ne 0) { throw 'Cannot inspect staged changes.' }
+    git status --short
+    if ($LASTEXITCODE -ne 0) { throw 'Cannot read status.' }
+    function Get-CvfReviewedFileHash([string]$path) {
+        if ([string]::IsNullOrWhiteSpace($path) -or [IO.Path]::IsPathRooted($path) -or $path -match '(^|[/\\])\.\.([/\\]|$)') { throw "Invalid selected path: $path" }
+        $file = Get-Item -LiteralPath $path -Force -ErrorAction Stop
+        if ($file.PSIsContainer -or ($file.Attributes -band [IO.FileAttributes]::ReparsePoint)) { throw "Expected a regular file: $path" }
+        $hash = git hash-object -- $path
+        if ($LASTEXITCODE -ne 0) { throw "Cannot hash: $path" }
+        return $hash
+    }
+    $reviewed = @{}
+    foreach ($path in $paths) { $reviewed[$path] = Get-CvfReviewedFileHash $path }
+    $indexBefore = @(git --literal-pathspecs ls-files --stage -- $paths)
+    if ($LASTEXITCODE -ne 0) { throw 'Cannot inspect selected index entries.' }
+    git --literal-pathspecs diff -- $paths
+    if ($LASTEXITCODE -ne 0) { throw 'Cannot review unstaged changes.' }
+    $selectedPaths = @($paths)
+}
 ```
 
-Keep commits project-scoped. Do not mix application changes, hidden public-core
-updates, and workspace-rule-pack refreshes in the same commit.
+After review, in the same PowerShell session, run the second block. It checks
+the reviewed content before staging and again against both the index and working
+files immediately before committing. If anything changes, stop and review again.
+
+```powershell
+& {
+    $ErrorActionPreference = 'Stop'
+    if ($paths.Count -eq 0 -or $paths.Count -ne $selectedPaths.Count) { throw 'Selected files changed after review.' }
+    if ($env:GIT_DIR -or $env:GIT_WORK_TREE -or $env:GIT_INDEX_FILE -or $env:GIT_COMMON_DIR) { throw 'Use a clean project shell outside Git hooks.' }
+    for ($i = 0; $i -lt $paths.Count; $i++) { if ($paths[$i] -cne $selectedPaths[$i]) { throw 'Selected files changed after review.' } }
+    $top = git rev-parse --show-toplevel
+    if ($LASTEXITCODE -ne 0 -or -not $top -or (Resolve-Path -LiteralPath $top).Path -ne $root -or (Get-Location).Path -ne $root) { throw 'Not at the exact project repository root.' }
+    $indexNow = @(git --literal-pathspecs ls-files --stage -- $paths)
+    if ($LASTEXITCODE -ne 0 -or (($indexNow -join "`n") -cne ($indexBefore -join "`n"))) { throw 'Selected index entries changed after review.' }
+    foreach ($path in $paths) {
+        if ((Get-CvfReviewedFileHash $path) -ne $reviewed[$path]) { throw "File changed after review: $path" }
+    }
+    git --literal-pathspecs add -- $paths
+    if ($LASTEXITCODE -ne 0) { throw 'Git add failed.' }
+    foreach ($path in $paths) {
+        $indexHash = git rev-parse --verify (':{0}' -f $path)
+        if ($LASTEXITCODE -ne 0) { throw "Cannot read staged file: $path" }
+        if ((Get-CvfReviewedFileHash $path) -ne $reviewed[$path] -or $indexHash -ne $reviewed[$path]) { throw "Content changed: $path" }
+    }
+    git --literal-pathspecs commit --only -m $message -- $paths
+    if ($LASTEXITCODE -ne 0) { throw 'Git commit failed; inspect status and hooks.' }
+    git diff-tree --root --no-commit-id -r --name-only HEAD
+    if ($LASTEXITCODE -ne 0) { throw 'Cannot inspect commit paths.' }
+    git status --short
+    if ($LASTEXITCODE -ne 0) { throw 'Cannot inspect remaining work.' }
+}
+```
+
+Check the committed paths and the previously protected work against the recorded
+status and review. Concurrent writes or hooks can still change content between
+the last check and commit; this sequence is not atomic. Keep commits project
+scoped and separate from Core updates and rule-pack refreshes.
 
 ## When To Use Full CVF Governance Checks
 

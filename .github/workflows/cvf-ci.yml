@@ -50,13 +50,27 @@ jobs:
 
 
       - name: Run unit tests
-        run: npx vitest run
+        shell: bash
+        run: npx vitest run 2>&1 | tee "$RUNNER_TEMP/vitest.log"
         # Note: live API tests (CVF_GEMINI_LIVE_TEST=true) are excluded in CI
         # to avoid quota/billing issues. Run manually with API keys.
 
+      # Keep counts out of check names. Explicit bash above enables
+      # pipefail so tee cannot hide a failed test run. Only publish Vitest totals.
+      - &vitest-summary
+        name: Summarize actual test counts
+        if: ${{ !cancelled() }}
+        shell: bash
+        run: |
+          log="$RUNNER_TEMP/vitest.log"
+          if [[ -f "$log" ]]; then
+            totals=$(sed -E 's/\x1B\[[0-9;]*m//g' "$log" | grep -E '^[[:space:]]*Tests +[0-9]+ (passed|failed|skipped|todo)( \| [0-9]+ (passed|failed|skipped|todo))* \([0-9]+\)[[:space:]]*$' || true)
+            printf '### Vitest\n\n%s\n' "${totals:-Counts unavailable. See the test log.}" >> "$GITHUB_STEP_SUMMARY"
+          fi
+
   # ─── MCP Server Tests ────────────────────────────────────────────────
   test-mcp-server:
-    name: MCP ECO v2.5 (71 tests)
+    name: MCP ECO v2.5 (unit tests)
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -98,7 +112,9 @@ jobs:
         run: npm ci
 
       - name: Run MCP tests
-        run: npm test
+        shell: bash
+        run: npm test 2>&1 | tee "$RUNNER_TEMP/vitest.log"
+      - *vitest-summary
 
   # ─── Web UI Type Check + Build ───────────────────────────────────────
   typecheck-web-ui:
@@ -165,7 +181,7 @@ jobs:
 
   # ─── Control Plane Foundation Tests ──────────────────────────────────
   test-cpf:
-    name: Control Plane Foundation (2929 tests)
+    name: Control Plane Foundation (unit tests)
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -188,11 +204,13 @@ jobs:
         run: npm run check
 
       - name: Run tests
-        run: npm test
+        shell: bash
+        run: npm test 2>&1 | tee "$RUNNER_TEMP/vitest.log"
+      - *vitest-summary
 
   # ─── Execution Plane Foundation Tests ────────────────────────────────
   test-epf:
-    name: Execution Plane Foundation (1301 tests)
+    name: Execution Plane Foundation (unit tests)
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -229,11 +247,13 @@ jobs:
         run: npm run check
 
       - name: Run tests
-        run: npm test
+        shell: bash
+        run: npm test 2>&1 | tee "$RUNNER_TEMP/vitest.log"
+      - *vitest-summary
 
   # ─── Governance Expansion Foundation Tests ───────────────────────────
   test-gef:
-    name: Governance Expansion Foundation (625 tests)
+    name: Governance Expansion Foundation (unit tests)
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -256,11 +276,13 @@ jobs:
         run: npm run check
 
       - name: Run tests
-        run: npm test
+        shell: bash
+        run: npm test 2>&1 | tee "$RUNNER_TEMP/vitest.log"
+      - *vitest-summary
 
   # ─── Learning Plane Foundation Tests ─────────────────────────────────
   test-lpf:
-    name: Learning Plane Foundation (1465 tests)
+    name: Learning Plane Foundation (unit tests)
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -283,11 +305,13 @@ jobs:
         run: npm run check
 
       - name: Run tests
-        run: npm test
+        shell: bash
+        run: npm test 2>&1 | tee "$RUNNER_TEMP/vitest.log"
+      - *vitest-summary
 
   # ─── Web UI Tests ────────────────────────────────────────────────────
   test-web-ui:
-    name: Web UI v1.6 (1853 tests)
+    name: Web UI v1.6 (unit tests)
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -349,7 +373,9 @@ jobs:
           echo "CVF_NCR_TEST_ROOT=$RUNNER_TEMP/cvf-ncr-tests" >> "$GITHUB_ENV"
 
       - name: Run tests
-        run: npm run test:run
+        shell: bash
+        run: npm run test:run 2>&1 | tee "$RUNNER_TEMP/vitest.log"
+      - *vitest-summary
 
       - name: Build verification
         run: npm run build

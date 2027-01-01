@@ -52,11 +52,38 @@ class OnboardingContract(unittest.TestCase):
         self.assertIn('](AGENTS.md)', intro)
         self.assertLess(intro.index('INTAKE'), intro.index('skill lookup'))
         self.assertIn('earliest open step', intro)
+        # The two generated entry points share one read order. This checks
+        # delivered instructions, not whether a model follows them.
+        startup = memory.split('## Startup Order', 1)[1].split('## Mandatory Continuity Rehydration', 1)[0]
+        self.assertIn('First-Request Protocol', startup)
+        self.assertIn('targeted state', startup)
+        self.assertNotIn('Read `CVF_SESSION/ACTIVE_SESSION_STATE.json`', startup)
+        self.assertIn('same-session read exception only for verified cosmetic updates', memory)
+        protocol = instructions.split('## First-Request Protocol', 1)[1].split('## Phase Model', 1)[0]
+        self.assertLess(protocol.index('ACTIVE_SESSION_BOOTSTRAP_READ_MODEL.json'),
+                        protocol.index('ACTIVE_SESSION_STATE.json'))
+        for required in ('new or resumed chat/session', 'agent or role change', 'sole change is cosmetic',
+                         'one uninterrupted session', 'verified unchanged against current files',
+                         'authority, risk, inputs, evidence or doubt', 'doctor, gates and a fresh',
+                         'BLOCKED_CONTINUITY_DRIFT', 'ACT still fails and blocks dependent BUILD'):
+            self.assertIn(required, protocol)
+        reviewer = instructions.split('- REVIEWER:', 1)[1].split('\n-', 1)[0]
+        for required in ('safe replay command', 'expected vs actual results', 'valid producer evidence',
+                         'required gates', 'gap or conflict', 'bounded claim', 'expected gain', 'cost reason'):
+            self.assertIn(required, reviewer)
+        self.assertNotIn('After clean replay', reviewer)
         # Verify the actual generated project, including the first handoff.
         opening = instructions.split('## Mandatory Governance Proof', 1)[0]
         self.assertLess(opening.index('Start with INTAKE'), opening.index('Find skills'))
         self.assertIn('../WORKSPACE_RULES.md#start-with-the-request', opening)
         state = json.loads((self.project / 'CVF_SESSION/ACTIVE_SESSION_STATE.json').read_bytes().decode('utf-8-sig'))
+        status = json.loads((self.project / 'IMPLEMENTATION_STATUS.json').read_bytes().decode('utf-8-sig'))
+        self.assertEqual(state['activePhase'], status['currentPhase'])
+        self.assertIn('`currentPhase`', startup)
+        for key in ('continuityContract', 'currentMode', 'activePhase', 'activeHandoff',
+                    'activeRole', 'nextAllowedMove', 'parkedOperatorCheckpoint'):
+            self.assertIn(key, state)
+            self.assertIn(f'`{key}`', startup)
         self.assertEqual(state['activePhase'], 'INTAKE')
         self.assertEqual(state['phaseModel'], 'INTAKE DESIGN SPEC WORK_ORDER BUILD REVIEW FREEZE'.split())
         handoff = (self.project / state['activeHandoff']).read_text(encoding='utf-8-sig')

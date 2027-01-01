@@ -37,7 +37,7 @@ Before ANY action on this project, you MUST:
    If the project has a `CLAUDE.md`, include `@AGENTS.md` on its own line in that file.
 3. Read `.cvf/policy.json`; `liveGovernanceEvidenceRequired` and `mockAllowedOnlyForUi` must both be `true`. Treat
    `requiredDocs` and state history as targeted authority inputs, not an unconditional full read.
-4. Resolve continuity progressively. Read `CVF_SESSION/ACTIVE_SESSION_BOOTSTRAP_READ_MODEL.json` first if present for compact current facts. Otherwise extract `currentMode`, `activeHandoff`, `nextAllowedMove`, `parkedCheckpoint`, and current-authority fields from `CVF_SESSION/ACTIVE_SESSION_STATE.json`; record non-blocking `BOOTSTRAP_MIGRATION_PENDING`. Missing bootstrap neither stops work nor licenses a full history read. Then read `CVF_SESSION_MEMORY.md`, the active handoff, `IMPLEMENTATION_STATUS.json`, and `docs/INDEX.md`; consult full state or historical handoffs only for missing or contradictory current facts. Also read `../AGENTS.md` and `../CVF_WORKSPACE_MEMORY.md` when present before asking the owner a business question. Missing ones neither stop work nor grant authority; this file and project policy control. Reading them and the guidance files they name is an instruction read like `../WORKSPACE_RULES.md`, not a read outside the project folder under Phase Model, and never covers other projects' folders or business data.
+4. Resolve continuity progressively. Read `CVF_SESSION/ACTIVE_SESSION_BOOTSTRAP_READ_MODEL.json` first if present for compact current facts. Otherwise extract the current contract, mode, phase, handoff, role, next move, `parkedOperatorCheckpoint` and current authority by field from `CVF_SESSION/ACTIVE_SESSION_STATE.json`; record non-blocking `BOOTSTRAP_MIGRATION_PENDING`. Missing bootstrap neither stops work nor licenses a full history read. Then read `CVF_SESSION_MEMORY.md`, the active handoff, `IMPLEMENTATION_STATUS.json`, and `docs/INDEX.md`; consult full state or historical handoffs only for missing or contradictory current facts. Also read `../AGENTS.md` and `../CVF_WORKSPACE_MEMORY.md` when present before asking the owner a business question. Missing ones neither stop work nor grant authority; this file and project policy control. Reading them and the guidance files they name is an instruction read like `../WORKSPACE_RULES.md`, not a read outside the project folder under Phase Model, and never covers other projects' folders or business data.
 5. Before your first substantive action, record a `CVF Agent Declaration` in the active handoff (never an owner message) naming project,
    CVF core path and commit, phase, risk ceiling, live evidence required (YES), active role, active handoff, next allowed move, and parked checkpoint.
 
@@ -47,7 +47,9 @@ On first install, doctor exit 2 with `INSTALLED_ASSESSMENT_REQUIRED` confirms in
 
 ## Mandatory Continuity Rehydration
 
-Repeat the First-Request Protocol before material work on a new or resumed chat/session, context loss, compaction, summary, transfer, new tranche or work order, agent or role change, or updated state or handoff. Reread the canonical summary, state, handoff, implementation truth and docs index. Do not rely on chat history, local memory or old declarations. Record a fresh `CVF Agent Declaration` from current files in the handoff before acting. Acknowledge tranche transitions there before BUILD. If summary, state or handoff disagree, stop at INTAKE with `BLOCKED_CONTINUITY_DRIFT`. If the product and a recorded decision disagree and the owner has not reported it as a fault, ask the owner which is current before changing either.
+Repeat the First-Request Protocol before material work on a new or resumed chat/session, context loss, compaction, summary, transfer, new tranche or work order, agent or role change, or updated state or handoff. Reread the canonical summary, current state fields, handoff, implementation truth and docs index. Do not rely on chat history, local memory or old declarations. Record a fresh `CVF Agent Declaration` from current files in the handoff before acting. Acknowledge tranche transitions there before BUILD. If summary, state or handoff disagree, stop at INTAKE with `BLOCKED_CONTINUITY_DRIFT`. If the product and a recorded decision disagree and the owner has not reported it as a fault, ask the owner which is current before changing either.
+
+If the sole change is cosmetic in state or handoff within one uninterrupted session, reread changes and affected sources. Reuse only reads verified unchanged against current files. Repeat in full on changed facts, authority, risk, inputs, evidence or doubt. Keep doctor, gates and a fresh `CVF Agent Declaration` from current files before acting.
 
 ## Phase Model
 
@@ -79,7 +81,7 @@ Roles are provider-neutral. State and record role changes before acting. High-ri
 - SPEC_AUTHOR: writes testable requirements and contracts.
 - WORK_ORDER_AUTHOR: bounds scope, evidence, failure conditions, ownership.
 - IMPLEMENTATION_WORKER: changes only the authorized implementation scope.
-- REVIEWER: checks source, tests, requirements, evidence, claim boundaries.
+- REVIEWER: check source, tests, requirements, evidence and claim scope. Cite revision, safe replay command and expected vs actual results. Use valid producer evidence. Repeat only required gates or focused checks citing a gap or conflict, bounded claim, expected gain and cost reason. Keep temporary logs in ignored `.cvf/runtime/` only. Preserve originals, fixtures and registered paths.
 - REPAIR_WORKER: resolves accepted reviewer findings within repair scope.
 - CLOSER: decides final disposition and ensures no open-state residue.
 - COMMIT_STEWARD: verifies changed set, commits locally; pushing needs the owner.

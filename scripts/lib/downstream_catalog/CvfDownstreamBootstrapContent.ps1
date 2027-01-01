@@ -37,24 +37,24 @@ reports any disagreement with a field-specific locator.
 
 ## Startup Order
 
-1. Read ``.cvf/manifest.json`` and ``.cvf/policy.json``.
-2. Read ``CVF_SESSION/ACTIVE_SESSION_STATE.json``.
-3. Read the active handoff named by that state file.
-4. Read ``IMPLEMENTATION_STATUS.json`` and ``docs/INDEX.md``.
-5. Read matching records from ``docs/reviews/learnings/README.md`` before similar work; the home indexes shared findings and parent feedback.
+1. Use the First-Request Protocol in ``AGENTS.md`` once for both lists. At step 4,
+   check Current Truth against the bootstrap read model, targeted state fields,
+   active handoff and ``IMPLEMENTATION_STATUS.json``. Compare corresponding fields.
+   State uses ``continuityContract``, ``currentMode``, ``activePhase`` (status uses
+   ``currentPhase``), ``activeHandoff``, ``activeRole``, ``nextAllowedMove`` and
+   ``parkedOperatorCheckpoint``. Check any other holds and authority at source.
+2. Read matching records from ``docs/reviews/learnings/README.md`` before similar work; the home indexes shared findings and parent feedback.
    Before dependent dispatch assess ``.cvf/workspace-activation.json`` against the
    pinned profile and project policy; run the installed pre-dispatch gate with the
    explicit action packet. Core-only policy does not inspect supplemental packs.
-6. State current mode, active handoff, next allowed move, parked checkpoint,
+3. State current mode, active handoff, next allowed move, parked checkpoint,
    and active role before material work.
 
 ## Mandatory Continuity Rehydration
 
-Repeat the startup order before material work at every new or resumed
-chat/session, after context loss or compaction, at the start of every new
-tranche or work order, and whenever responsibility or the active handoff
-changes. Read current files again; do not rely on chat history,
-provider-local memory, or a declaration from a previous session.
+Apply Mandatory Continuity Rehydration in ``AGENTS.md`` to this startup order.
+Use its same-session read exception only for verified cosmetic updates.
+Never infer permission from a prior read or reuse an old declaration.
 
 Record a fresh ``CVF Agent Declaration`` in the active handoff, never in a
 message to the owner, before the first material action. At a

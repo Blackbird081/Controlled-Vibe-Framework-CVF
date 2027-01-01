@@ -38,16 +38,16 @@ production readiness or a successful QBS benchmark claim.
 
 ## Public Change Evidence
 
-Change summary: A project's agents no longer wait for a person before they may write and test code on sample data. An R2 task is reviewed by an agent that did not write it, and the owner decides before real data, spend, provider calls, release to users or another real effect. Risk is classed per task, not by the project ceiling. The activation reviewer is an independent agent who is named in the receipt. A project may add a wait for the owner or another person only by citing the owner's words. A first preview or an owner-requested repair is committed locally by naming its own files; pushing still needs the owner. The installer guide names the files to commit in place of adding everything.
+Change summary: Generated project instructions and the session guide now share one startup sequence. Agents check current state fields and reuse verified reads only for cosmetic changes within one uninterrupted session. Reviewers still run required gates and identify the evidence gap before repeating optional checks.
 
-Changed owners: Project instruction template, project development application standard, workspace activation contract and the workspace installer guide text.
+Changed owners: Project instruction template, generated session guide and workspace onboarding regression tests.
 
-Structural review: PUBLIC_PROJECTION_STRUCTURE_REVIEWED; Wording of existing rules only. No file, gate, checker, form or approval step is added, and no gate code changes. The risk classes R0 to R3 and the R2 floor for production data, external APIs, security changes and governance-relevant behavior stay.
+Structural review: PUBLIC_PROJECTION_STRUCTURE_REVIEWED; Existing entry points share a reading order. The public activation boundary, independent review, doctor, fresh declarations and continuity checks remain in place. Existing installations are unchanged.
 
-Validation: The offline workflow and commit-range checks are run on this branch; results are in the pull request. An independent agent reviewed the wording. On the private wording, four single agent runs without any provider key were graded by a separate agent: a clear request was built without waiting for a person, a request with open pay rules stopped to ask the owner, a request needing a company sheet, email and an AI service touched no real data and sent nothing, and a copy of a stalled project went on without a human reviewer while keeping its R2 label. One run wrote disabled code for an excluded effect, which the existing rule forbids; that gap is not closed here. The public template differs from the private one in other lines, and no agent run used these exact public bytes. Projects keep the earlier wording until their Core is updated.
+Validation: The onboarding contract checks generated instructions and compares the phase fields in state and implementation status. These checks do not establish model behavior or release readiness.
 
 ```public-change-evidence-json
-{"schemaVersion":"cvf.publicChangeEvidence.v1","publicBase":"4468b61c368bf461e6050a07be2c39354901e7b1","sourceCommit":"c8f0f83793c9ffccb7eba395308cee41006b8767","changedPaths":["docs/reference/downstream_gate_profile/CVF_DOWNSTREAM_GATE_PROFILE_MIGRATION.md","docs/reference/downstream_gate_profile/CVF_PROJECT_DEVELOPMENT_APPLICATION_STANDARD.md","governance/toolkit/05_OPERATION/CVF_DOWNSTREAM_AGENTS_TEMPLATE.md","scripts/install_cvf_workspace_root_wrappers.ps1"],"claimBoundary":"PUBLIC_CHANGE_TRACEABILITY_NOT_PRIVATE_CLOSURE"}
+{"schemaVersion":"cvf.publicChangeEvidence.v1","publicBase":"6324da5873268ae6558cf2140ed04cd93b35a9f7","sourceCommit":"6f7b92da464e1fffe1883b642670b08d0d3159a8","changedPaths":["governance/compat/test_workspace_onboarding_contract.py","governance/toolkit/05_OPERATION/CVF_DOWNSTREAM_AGENTS_TEMPLATE.md","scripts/lib/downstream_catalog/CvfDownstreamBootstrapContent.ps1"],"claimBoundary":"PUBLIC_CHANGE_TRACEABILITY_NOT_PRIVATE_CLOSURE"}
 ```
 
 ## Historical Export Binding

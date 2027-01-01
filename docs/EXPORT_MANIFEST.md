@@ -38,16 +38,16 @@ production readiness or a successful QBS benchmark claim.
 
 ## Public Change Evidence
 
-Change summary: Generated project instructions and the session guide now share one startup sequence. Agents check current state fields and reuse verified reads only for cosmetic changes within one uninterrupted session. Reviewers still run required gates and identify the evidence gap before repeating optional checks.
+Change summary: CI reports the test counts from each run. Web CI checks coverage in a single required run and watches additional inputs. Generated commit instructions separate review from staging and check the selected files before committing.
 
-Changed owners: Project instruction template, generated session guide and workspace onboarding regression tests.
+Changed owners: CVF CI and Web CI workflows, workspace wrapper installer, ProcessingScreen tests, pending execution SQLite store tests, the public static CI gate and its regression tests.
 
-Structural review: PUBLIC_PROJECTION_STRUCTURE_REVIEWED; Existing entry points share a reading order. The public activation boundary, independent review, doctor, fresh declarations and continuity checks remain in place. Existing installations are unchanged.
+Structural review: PUBLIC_PROJECTION_STRUCTURE_REVIEWED. The test summaries preserve failure exit codes. Web tests check late completions, retries and cleanup failures. The installer retains the existing project layout. The public gate checks that the coverage command runs the same test suite with the same exclusions.
 
-Validation: The onboarding contract checks generated instructions and compares the phase fields in state and implementation status. These checks do not establish model behavior or release readiness.
+Validation: Local tests covered generated PowerShell commands, Web test cases and CI failure paths. The static gate tests also reject missing coverage, failure fallbacks and changed test selection. Hosted checks for this revision are pending.
 
 ```public-change-evidence-json
-{"schemaVersion":"cvf.publicChangeEvidence.v1","publicBase":"6324da5873268ae6558cf2140ed04cd93b35a9f7","sourceCommit":"6f7b92da464e1fffe1883b642670b08d0d3159a8","changedPaths":["governance/compat/test_workspace_onboarding_contract.py","governance/toolkit/05_OPERATION/CVF_DOWNSTREAM_AGENTS_TEMPLATE.md","scripts/lib/downstream_catalog/CvfDownstreamBootstrapContent.ps1"],"claimBoundary":"PUBLIC_CHANGE_TRACEABILITY_NOT_PRIVATE_CLOSURE"}
+{"schemaVersion":"cvf.publicChangeEvidence.v1","publicBase":"e133050aa41d4bbe343b4d60cda35f01d3c8abdc","sourceCommit":"b56f157c612727b8df35be4a045d46e5e951ea72","changedPaths":[".github/workflows/cvf-ci.yml",".github/workflows/cvf-web-ci.yml","EXTENSIONS/CVF_v1.6_AGENT_PLATFORM/cvf-web/src/components/ProcessingScreen.test.tsx","EXTENSIONS/CVF_v1.6_AGENT_PLATFORM/cvf-web/src/lib/pending-agent-execution-sqlite-store.test.ts","scripts/install_cvf_workspace_root_wrappers.ps1","scripts/run_cvf_static_ci_gate.py","scripts/test_run_cvf_static_ci_gate.py"],"claimBoundary":"PUBLIC_CHANGE_TRACEABILITY_NOT_PRIVATE_CLOSURE"}
 ```
 
 ## Historical Export Binding

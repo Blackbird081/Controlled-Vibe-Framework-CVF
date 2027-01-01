@@ -5,6 +5,23 @@ on:
   pull_request:
     paths:
       - "EXTENSIONS/CVF_v1.6_AGENT_PLATFORM/cvf-web/**"
+      - "EXTENSIONS/CVF_v1.5.2_SKILL_LIBRARY_FOR_END_USERS/**"
+      - "EXTENSIONS/CVF_v1.6.1_GOVERNANCE_ENGINE/ai_governance_core/**"
+      # Build inputs from the risk, governance and skill index generators.
+      - "EXTENSIONS/CVF_v1.7.3_RUNTIME_ADAPTER_HUB/risk_models/**"
+      - "docs/concepts/risk-model.md"
+      - "docs/reference/agent_system_skills/generated/skill-index.json"
+      - "docs/reference/agent_system_skills/control_plane/generated/skill-inventory.json"
+      - "docs/reference/agent_system_skills/packages/*/skill.source.json"
+      - "governance/skill-library/uat/results/**"
+      - "governance/skill-library/uat/reports/uat_score_report.json"
+      - "governance/skill-library/registry/reports/spec_metrics_report.json"
+      - "docs/baselines/archive/CVF_CORPUS_RESCREEN_D2_MATRIX_2026-04-15.md"
+      - "docs/baselines/archive/CVF_CORPUS_RESCREEN_D3_TRUSTED_SUBSET_2026-04-15.md"
+      - "docs/baselines/CVF_FRONT_DOOR_WAVE1_EXECUTION_NOTE_2026-04-21.md"
+      - "docs/baselines/CVF_FRONT_DOOR_WAVE2_EXECUTION_NOTE_2026-04-21.md"
+      - "governance/compat/check_core_compat.py"
+      - "governance/compat/core-manifest.json"
       - "EXTENSIONS/CVF_CONTROL_PLANE_FOUNDATION/**"
       - "EXTENSIONS/CVF_GUARD_CONTRACT/**"
       - "EXTENSIONS/CVF_MODEL_GATEWAY/**"
@@ -37,8 +54,8 @@ jobs:
           BASE_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || (github.event.before != '0000000000000000000000000000000000000000' && github.event.before) || 'origin/main' }}
           HEAD_SHA: ${{ github.sha }}
         run: |
-          python ../../../governance/compat/check_core_compat.py --base "$BASE_SHA" --head "$HEAD_SHA" --json --write-report ../../../governance/compat/last-report.json
-          python ../../../governance/compat/check_core_compat.py --base "$BASE_SHA" --head "$HEAD_SHA"
+          python ../../../governance/compat/check_core_compat.py --base "$BASE_SHA" --head "$HEAD_SHA" --write-report "$RUNNER_TEMP/cvf-web-impact.json"
+          cat "$RUNNER_TEMP/cvf-web-impact.json"
       - name: Install Control Plane Foundation dependencies
         working-directory: EXTENSIONS/CVF_CONTROL_PLANE_FOUNDATION
         run: npm ci
@@ -98,7 +115,18 @@ jobs:
           echo "CVF_NCR_R1_FIXTURE_ROOT=$RUNNER_TEMP/cvf-ncr-r1-fixtures" >> "$GITHUB_ENV"
           echo "CVF_NCR_TEST_ROOT=$RUNNER_TEMP/cvf-ncr-tests" >> "$GITHUB_ENV"
 
-      - name: Unit tests
-        run: npm run test:run
-      - name: Coverage (threshold gate)
-        run: npm run test:coverage
+      # This run includes the offline suite. Keep the separate merge check in
+      # cvf-ci.yml and the ordinary tests next to optional coverage in ci.yml.
+      - name: Unit tests and required coverage
+        shell: bash
+        run: |
+          test ! -e coverage/coverage-summary.json
+          npm run test:coverage
+          node <<'NODE'
+            const {total} = require("./coverage/coverage-summary.json");
+            for (const metric of ["statements", "lines"]) {
+              if (!Number.isInteger(total[metric].total) || total[metric].total <= 0) {
+                throw new Error("Missing coverage for " + metric);
+              }
+            }
+          NODE

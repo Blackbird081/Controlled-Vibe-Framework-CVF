@@ -1,6 +1,6 @@
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { Worker } from 'node:worker_threads';
 import { afterEach, describe, expect, it } from 'vitest';
 
@@ -44,15 +44,25 @@ function makeTempDbPath(label: string): string {
     return join(dir, 'pending-agent-execution.sqlite');
 }
 
-afterEach(() => {
-    for (const dir of tempDirs) {
+function cleanupTempDirs(dirs: string[], remove = rmSync): void {
+    const errors: Error[] = [];
+    for (const dir of dirs) {
         try {
-            rmSync(dir, { recursive: true, force: true });
-        } catch {
-            // best-effort cleanup
+            remove(dir, { recursive: true, force: true });
+        } catch (cause) {
+            errors.push(new Error(`Failed to remove temporary directory: ${dir}`, { cause }));
         }
     }
+    if (errors.length > 0) throw new AggregateError(errors, 'Temporary directory cleanup failed');
+}
+
+afterEach(() => {
+    const dirs = tempDirs;
     tempDirs = [];
+    cleanupTempDirs(dirs);
+    for (const dir of dirs) {
+        expect(existsSync(dir)).toBe(false);
+    }
 });
 
 function buildSnapshot(overrides: Partial<ApprovalRequestSnapshot> = {}): ApprovalRequestSnapshot {
@@ -874,13 +884,33 @@ describe('13. hermetic temp-directory discipline', () => {
         store.close();
     });
 
-    it('writing a marker file confirms the harness cleans up after itself in afterEach', () => {
-        const dir = mkdtempSync(join(tmpdir(), 'cvf-pae-sqlite-cleanup-proof-'));
-        tempDirs.push(dir);
-        const markerPath = join(dir, 'marker.txt');
-        writeFileSync(markerPath, 'ok', 'utf8');
-        expect(readFileSync(markerPath, 'utf8')).toBe('ok');
-        // afterEach() will rmSync this directory; nothing further to assert
-        // here beyond documenting the discipline this whole suite follows.
+    it('removes a populated directory in the real afterEach hook', () => {
+        const dbPath = makeTempDbPath('cleanup-proof');
+        const dir = dirname(dbPath);
+        writeFileSync(join(dir, 'marker.txt'), 'ok', 'utf8');
+        expect(existsSync(dir)).toBe(true);
+    });
+
+    it('reports a removal failure and continues cleaning other directories', () => {
+        const failedDir = dirname(makeTempDbPath('cleanup-fails'));
+        const otherDir = dirname(makeTempDbPath('cleanup-continues'));
+        const failure = new Error('simulated removal failure');
+        let caught: unknown;
+        try {
+            cleanupTempDirs([failedDir, otherDir], (path, options) => {
+                if (path === failedDir) throw failure;
+                rmSync(path, options);
+            });
+        } catch (error) {
+            caught = error;
+        }
+        expect(caught).toBeInstanceOf(AggregateError);
+        const errors = (caught as AggregateError).errors as Error[];
+        expect(errors).toHaveLength(1);
+        expect(errors[0].message).toContain(failedDir);
+        expect(errors[0].cause).toBe(failure);
+        expect(existsSync(failedDir)).toBe(true);
+        expect(existsSync(otherDir)).toBe(false);
+        // The real hook retries both paths, including the simulated failure.
     });
 });

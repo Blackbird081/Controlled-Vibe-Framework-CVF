@@ -11,6 +11,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import shlex
 import subprocess
 import sys
 from dataclasses import asdict
@@ -37,6 +38,7 @@ STATIC_GOVERNANCE_TESTS = [
     "src/app/api/system/jobs/route.test.ts",
 ]
 
+WEB_WORKFLOW = ".github/workflows/cvf-web-ci.yml"
 PUBLIC_WORKFLOW_REQUIREMENTS = {
     ".github/workflows/ci.yml": ("npm run test:run", "npm run build"),
     ".github/workflows/cvf-ci.yml": (
@@ -45,7 +47,7 @@ PUBLIC_WORKFLOW_REQUIREMENTS = {
         "npm run build",
     ),
     ".github/workflows/cvf-static-ci.yml": ("python scripts/run_cvf_static_ci_gate.py --json",),
-    ".github/workflows/cvf-web-ci.yml": ("npm run test:run", "npm run build"),
+    WEB_WORKFLOW: ("npm run test:coverage", "npm run build"),
     ".github/workflows/public-sync-preflight.yml": ("check_cvf_public_sync_candidate.py",),
     ".github/workflows/public-surface.yml": ("python scripts/check_public_surface.py",),
 }
@@ -107,6 +109,27 @@ def check_public_surface() -> CheckResult:
     return CheckResult(name, "FAIL", "Public surface guard failed", output[-12:])
 
 
+def web_coverage_violations(workflow: str) -> list[str]:
+    # The dedicated Web job runs the offline suite once, with mandatory coverage.
+    # A comment, a command with a failure fallback or a narrower suite cannot replace it.
+    if "npm run test:coverage" not in {line.strip() for line in workflow.splitlines()}:
+        return [f"{WEB_WORKFLOW}: expected a standalone npm run test:coverage command"]
+    try:
+        scripts = json.loads((CVF_WEB / "package.json").read_text(encoding="utf-8"))["scripts"]
+        ordinary, measured = scripts["test:run"], scripts["test:coverage"]
+        if not isinstance(ordinary, str) or not isinstance(measured, str):
+            raise ValueError("expected test command strings")
+        suite, coverage = shlex.split(ordinary), shlex.split(measured)
+    except (OSError, KeyError, TypeError, ValueError) as exc:
+        return [f"Cannot check Web test scripts: {exc}"]
+    if coverage.count("--coverage") != 1:
+        return ["Web test:coverage must enable --coverage once"]
+    coverage.remove("--coverage")
+    if not suite or coverage != suite:
+        return ["Web test:coverage must run the same suite as test:run"]
+    return []
+
+
 def check_public_workflow_orchestration() -> CheckResult:
     name = "Public workflow orchestration guard"
     violations: list[str] = []
@@ -116,6 +139,8 @@ def check_public_workflow_orchestration() -> CheckResult:
             violations.append(f"{relative_path}: workflow missing")
             continue
         text = workflow_path.read_text(encoding="utf-8")
+        if relative_path == WEB_WORKFLOW:
+            violations.extend(web_coverage_violations(text))
         for marker in PRIVATE_ONLY_WORKFLOW_MARKERS:
             if marker in text:
                 violations.append(f"{relative_path}: private-only marker present: {marker}")

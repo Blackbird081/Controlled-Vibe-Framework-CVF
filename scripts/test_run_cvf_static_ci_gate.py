@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 import sys
 import tempfile
 import unittest
@@ -24,6 +25,38 @@ class PublicWorkflowOrchestrationTests(unittest.TestCase):
             with patch.object(static_gate, "REPO_ROOT", root):
                 result = static_gate.check_public_workflow_orchestration()
         self.assertEqual(result.status, "PASS")
+
+    def test_public_workflows_match_the_checked_in_package(self) -> None:
+        result = static_gate.check_public_workflow_orchestration()
+        self.assertEqual(result.status, "PASS", result.detail)
+
+    def test_web_job_must_run_coverage_even_if_other_jobs_run_the_suite(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            self.write_workflows(root)
+            web = root / ".github/workflows/cvf-web-ci.yml"
+            for command in ("npm run test:run", "# npm run test:coverage", "npm run test:coverage || true"):
+                with self.subTest(command=command), patch.object(static_gate, "REPO_ROOT", root):
+                    web.write_text(f"npm run build\n{command}\n", encoding="utf-8")
+                    result = static_gate.check_public_workflow_orchestration()
+                    self.assertEqual(result.status, "FAIL")
+                    self.assertTrue(any("test:coverage" in item for item in result.detail))
+
+    def test_web_coverage_preserves_suite_and_exclusions(self) -> None:
+        with tempfile.TemporaryDirectory() as directory, patch.object(static_gate, "CVF_WEB", Path(directory)):
+            package = Path(directory) / "package.json"
+            suite = 'vitest run --exclude "src/**/*.live.test.ts"'
+            for command, valid in (
+                (suite + " --coverage", True),
+                (suite, False),
+                (suite + " --coverage --coverage", False),
+                ("vitest run --coverage", False),
+                (suite + " --coverage src/only.test.ts", False),
+            ):
+                with self.subTest(command=command):
+                    scripts = {"test:run": suite, "test:coverage": command}
+                    package.write_text(json.dumps({"scripts": scripts}), encoding="utf-8")
+                    self.assertEqual(not static_gate.web_coverage_violations("npm run test:coverage"), valid)
 
     def test_rejects_private_only_hook_marker(self) -> None:
         with tempfile.TemporaryDirectory() as directory:

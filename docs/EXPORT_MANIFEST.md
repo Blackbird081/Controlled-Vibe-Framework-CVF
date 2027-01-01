@@ -38,16 +38,16 @@ production readiness or a successful QBS benchmark claim.
 
 ## Public Change Evidence
 
-Change summary: CI reports the test counts from each run. Web CI checks coverage in a single required run and watches additional inputs. Generated commit instructions separate review from staging and check the selected files before committing.
+Change summary: Clarify when a prior check still applies and how to proceed when a required decision or receipt is missing. Explain how to review controls at the end of a tranche.
 
-Changed owners: CVF CI and Web CI workflows, workspace wrapper installer, ProcessingScreen tests, pending execution SQLite store tests, the public static CI gate and its regression tests.
+Changed owners: Governed work lifecycle and design control standard.
 
-Structural review: PUBLIC_PROJECTION_STRUCTURE_REVIEWED. The test summaries preserve failure exit codes. Web tests check late completions, retries and cleanup failures. The installer retains the existing project layout. The public gate checks that the coverage command runs the same test suite with the same exclusions.
+Structural review: PUBLIC_PROJECTION_STRUCTURE_REVIEWED. Two sections were added before intake guidance. The existing R72F decisions and approval requirements remain in force.
 
-Validation: Local tests covered generated PowerShell commands, Web test cases and CI failure paths. The static gate tests also reject missing coverage, failure fallbacks and changed test selection. Hosted checks for this revision are pending.
+Validation: Local checks exercised all 31 topic combinations in an isolated Git tree, verified the R72F link and restored the original tree. Hosted checks for this revision are pending.
 
 ```public-change-evidence-json
-{"schemaVersion":"cvf.publicChangeEvidence.v1","publicBase":"e133050aa41d4bbe343b4d60cda35f01d3c8abdc","sourceCommit":"b56f157c612727b8df35be4a045d46e5e951ea72","changedPaths":[".github/workflows/cvf-ci.yml",".github/workflows/cvf-web-ci.yml","EXTENSIONS/CVF_v1.6_AGENT_PLATFORM/cvf-web/src/components/ProcessingScreen.test.tsx","EXTENSIONS/CVF_v1.6_AGENT_PLATFORM/cvf-web/src/lib/pending-agent-execution-sqlite-store.test.ts","scripts/install_cvf_workspace_root_wrappers.ps1","scripts/run_cvf_static_ci_gate.py","scripts/test_run_cvf_static_ci_gate.py"],"claimBoundary":"PUBLIC_CHANGE_TRACEABILITY_NOT_PRIVATE_CLOSURE"}
+{"schemaVersion":"cvf.publicChangeEvidence.v1","publicBase":"06175ba744f6a398636ddaab1db39ff87dca888d","sourceCommit":"7f4d2aa4a2d224f87809053b1f46a5948e24130d","changedPaths":["docs/reference/CVF_GOVERNED_WORK_LIFECYCLE_AND_DESIGN_CONTROL_STANDARD_2026-06-11.md"],"claimBoundary":"PUBLIC_CHANGE_TRACEABILITY_NOT_PRIVATE_CLOSURE"}
 ```
 
 ## Historical Export Binding

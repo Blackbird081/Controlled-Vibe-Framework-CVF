@@ -119,6 +119,47 @@ Operator–agent collaboration
 Apply the [Operator Question Boundary Addendum](role_switch_envelope/CVF_RSE_T1_OPERATOR_QUESTION_BOUNDARY_ADDENDUM.md)
 when determining who should decide an unresolved question.
 
+### Proportionate Control And Tiered Stops
+
+Before acting, check authority, risk and required safeguards at the decision
+or effect they govern. A check can cover later steps within its verified
+scope. Reassess when scope, evidence or risk changes. Keep every required
+gate and obtain separate permission for each action that requires it.
+
+Within existing authority, resolve local setup issues and restore missing
+records from verified facts. Keep uncertain items intact. A restored record
+never replaces an approval, review or receipt that its owner must issue.
+If a required decision or receipt is missing, pause the affected action
+and work that depends on it. Do the same when a changed gate decision or
+a limit on authority, safety, scope, spending or external effects blocks
+an action. Continue independent authorized work.
+Agents decide routine technical matters within their authority. Refer other
+technical questions to the responsible technical owner. Refer business trade-offs and other
+operator-owned decisions to the operator. Obtain permission from the
+accountable owner for each effect that requires it. Silence grants no
+permission.
+
+Match recovery evidence to the data at risk and the consequences of loss.
+Preserve integrity and the authority to make changes. Existing freezes on
+doctrine and version references remain in force.
+
+### Control Review At Tranche Closure
+
+For each control introduced during this tranche, ask how it helps a
+noncoder direct the work. Identify the risk, the harm of removing the
+control, its cost, a lighter alternative and the effect on the agent's
+ability to use its native capabilities and tools. In the existing closure
+record, name the owner, state whether the obligation still applies and
+recommend keeping the control, combining it with another, considering
+retirement or deferring the decision for lack of evidence.
+
+Follow the R72F example. Check current callers, source and conformance
+dependencies, replacement coverage and rollback. If evidence is missing,
+keep the control and record the gap and next step. Review alone grants
+no authority to weaken or remove a control. Required approvals and
+implementation gates still apply. Keep every [R72F decision](CVF_MSEA_R72F_FIRST_RETIREMENT_OR_CONSOLIDATION_PILOT_DECISION_MATRIX_2026-07-08.md)
+unchanged, including the retirement hold on the nine files in the matrix.
+
 ### Intake And Receiving-Agent Responsibility
 
 A noncoder or upstream spec is one input to INTAKE alongside context, sources,

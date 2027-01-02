@@ -2,7 +2,7 @@
 
 Memory class: POINTER_RECORD
 
-> Updated: 2026-12-21. Replaces the February 2026 positioning page. Git keeps the history.
+> Updated: 2027-01-02. Replaces the February 2026 positioning page. Git keeps the history.
 
 **You know the work. The agent knows the craft. The decisions stay yours.**
 
@@ -11,6 +11,18 @@ CVF lets a person who does not code build professional-grade software they can r
 CVF stays a governance framework. Serving people who do not code is how it is applied, not a new identity.
 
 Tagline: *Controlled vibe coding. Safe and governable, with speed and cost in mind.*
+
+## How people, agents and tools share the work
+
+This principle applies to CVF Core, the workspace and every project built with CVF.
+
+- **Tools** carry out tasks that follow a clear algorithm and produce results we can verify against data.
+- **Agents** interpret the context, reason through exceptions and use judgment to decide what the evidence supports.
+- **People** set the goals and limits and decide the important business trade-offs.
+
+For example, a tool can compare order IDs to find duplicate submissions. An agent checks whether a retry or a separate purchase explains the match. The business owner decides when to hold an order for review.
+
+When work recurs, aim to reduce effort or prevent a known error on the next comparable task while keeping the same safeguards. See the [collaboration rule](CVF_GOVERNED_WORK_LIFECYCLE_AND_DESIGN_CONTROL_STANDARD_2026-06-11.md#agent-continuation-and-action-readiness).
 
 ## Professional-grade: four questions the result must answer
 

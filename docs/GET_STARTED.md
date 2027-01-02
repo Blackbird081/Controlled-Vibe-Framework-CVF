@@ -9,6 +9,10 @@ Vietnamese text.
 
 > **Vibe coding có kiểm soát. An toàn và có thể quản lý, đồng thời cân nhắc tốc độ và chi phí.**
 >
+> **[Nguyên tắc phân công của CVF](reference/CVF_POSITIONING.md#how-people-agents-and-tools-share-the-work)** áp dụng cho Core, Workspace và mọi dự án.
+>
+> Công cụ thực hiện những việc có thể xác định bằng thuật toán và kiểm chứng bằng dữ liệu. Agent tập trung vào những việc cần hiểu ngữ cảnh, suy luận và phán đoán. Con người giữ quyền quyết định mục tiêu, giới hạn và những đánh đổi quan trọng về nghiệp vụ.
+>
 > **🎯 Mục tiêu:** Giúp bạn hiểu và chạy được CVF project đầu tiên trong 5 phút
 >
 > **Mới với CVF?** Đọc [Quick Orientation](guides/CVF_QUICK_ORIENTATION.md) trước (tổng quan và ví dụ giao AI việc code). Lối vào cũ: [CVF_INTERNAL_USER_GUIDE](reference/CVF_INTERNAL_USER_GUIDE.md).

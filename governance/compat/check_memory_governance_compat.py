@@ -24,6 +24,12 @@ from pathlib import Path
 from typing import Any
 
 
+try:
+    from git_path_records import git_paths
+except ModuleNotFoundError:
+    from governance.compat.git_path_records import git_paths
+
+
 REPO_ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_BASE_CANDIDATES = ("origin/main", "origin/master", "main", "master")
 
@@ -178,27 +184,17 @@ def _resolve_range(base: str | None, head: str | None) -> tuple[str, str, str]:
 
 
 def _get_changed_files(base: str, head: str) -> list[str]:
-    code, out, err = _run_git(["diff", "--name-only", f"{base}..{head}"])
-    if code != 0:
-        raise RuntimeError(f"git diff failed for range {base}..{head}: {err or out}")
-    return [line.replace("\\", "/").strip() for line in out.splitlines() if line.strip()]
+    return git_paths(REPO_ROOT, ["diff", "--name-only", f"{base}..{head}"])
 
 
 def _get_worktree_changed_files() -> list[str]:
     files: set[str] = set()
-    for args in (["diff", "--name-only"], ["diff", "--name-only", "--cached"]):
-        code, out, _ = _run_git(args)
-        if code == 0 and out:
-            for line in out.splitlines():
-                normalized = line.replace("\\", "/").strip()
-                if normalized:
-                    files.add(normalized)
-    code, out, _ = _run_git(["ls-files", "--others", "--exclude-standard"])
-    if code == 0 and out:
-        for line in out.splitlines():
-            normalized = line.replace("\\", "/").strip()
-            if normalized:
-                files.add(normalized)
+    for args in (
+        ["diff", "--name-only"],
+        ["diff", "--name-only", "--cached"],
+        ["ls-files", "--others", "--exclude-standard"],
+    ):
+        files.update(git_paths(REPO_ROOT, args))
     return sorted(files)
 
 
@@ -210,7 +206,7 @@ def _read_text(path: str) -> str:
 
 
 def _git_diff_for_path(path: str) -> str:
-    code, out, _ = _run_git(["diff", "--", path])
+    code, out, _ = _run_git(["diff", "--", f":(literal){path}"])
     if code != 0:
         return ""
     return out
@@ -218,7 +214,7 @@ def _git_diff_for_path(path: str) -> str:
 
 def _is_mechanical_archive_reference_rewrite(path: str) -> bool:
     """Archive sweeps may rewrite only links in old docs; that is not a material memory update."""
-    code, out, _ = _run_git(["ls-files", "--error-unmatch", path])
+    code, out, _ = _run_git(["ls-files", "--error-unmatch", "--", f":(literal){path}"])
     if code != 0 or not out:
         return False
 
@@ -270,8 +266,7 @@ def _expected_memory_class(path: str) -> str | None:
 
 
 def _is_archive_path(path: str) -> bool:
-    normalized = path.replace("\\", "/")
-    return "/archive/" in f"/{normalized}"
+    return "/archive/" in f"/{path}"
 
 
 def _memory_marker_violations(changed_files: list[str]) -> dict[str, str]:
@@ -389,7 +384,7 @@ def _print_report(report: dict[str, Any], base: str, head: str, base_source: str
 
 def main() -> int:
     if hasattr(sys.stdout, "reconfigure"):
-        sys.stdout.reconfigure(errors="replace")
+        sys.stdout.reconfigure(errors="backslashreplace")
     if hasattr(sys.stderr, "reconfigure"):
         sys.stderr.reconfigure(errors="replace")
 
@@ -423,7 +418,11 @@ def main() -> int:
             print(str(exc), file=sys.stderr)
             return 1
 
-    worktree_files = _get_worktree_changed_files()
+    try:
+        worktree_files = _get_worktree_changed_files()
+    except RuntimeError as exc:
+        print(str(exc), file=sys.stderr)
+        return 1
     if worktree_files:
         # GC-022 is intentionally incremental. When there is an active local batch,
         # enforce memory-class markers on that batch only rather than on the entire
@@ -443,10 +442,10 @@ def main() -> int:
         if not out_path.is_absolute():
             out_path = (REPO_ROOT / out_path).resolve()
         out_path.parent.mkdir(parents=True, exist_ok=True)
-        out_path.write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+        out_path.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
 
     if args.json:
-        print(json.dumps(report, indent=2, ensure_ascii=False))
+        print(json.dumps(report, indent=2))
     else:
         _print_report(report, base, head, base_source)
 

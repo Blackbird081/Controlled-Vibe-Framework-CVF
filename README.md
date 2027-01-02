@@ -12,6 +12,12 @@ English | [Vietnamese guide (Tieng Viet)](docs/GET_STARTED.md)
 [![License](https://img.shields.io/badge/license-CC%20BY--NC--ND%204.0-blue.svg)](LICENSE)
 [![CI](https://img.shields.io/badge/CI-governed%20verification%20active-brightgreen.svg)](.github/workflows/cvf-ci.yml)
 
+CVF helps you direct AI agents to build software without writing code.
+
+- **You** set goals and limits, decide key business trade-offs and choose what to accept.
+- **Agents** own the technical work, interpret context and use judgment to resolve exceptions.
+- **Tools** follow precise rules to perform tasks whose results can be verified against data.
+
 ## What CVF is
 
 "Vibe coding" means telling an AI agent what you want in plain language and

@@ -13,8 +13,13 @@ import json
 import re
 import subprocess
 import sys
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 from typing import Any
+
+try:
+    from git_path_records import git_name_status, git_paths
+except ModuleNotFoundError:
+    from governance.compat.git_path_records import git_name_status, git_paths
 
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
@@ -38,7 +43,7 @@ STATEMENT_KEYWORD_RE = re.compile(r"\b(const|let|var|import|export|return|if|for
 
 
 def _rel(path: Path) -> str:
-    return str(path.relative_to(REPO_ROOT)).replace("\\", "/")
+    return path.relative_to(REPO_ROOT).as_posix()
 
 
 def _read_json(path: Path) -> dict[str, Any]:
@@ -73,61 +78,13 @@ def _compressed_statement_lines(path: Path) -> list[dict[str, Any]]:
     return compressed
 
 
-def _git_files(args: list[str]) -> list[str]:
-    proc = subprocess.run(
-        ["git", *args],
-        cwd=REPO_ROOT,
-        capture_output=True,
-        text=True,
-        check=True,
-    )
-    return [line.strip() for line in proc.stdout.splitlines() if line.strip()]
-
-
-def _git_output(args: list[str]) -> str:
-    proc = subprocess.run(
-        ["git", *args],
-        cwd=REPO_ROOT,
-        capture_output=True,
-        text=True,
-        check=True,
-    )
-    return proc.stdout
-
-
-def _parse_name_status(output: str) -> dict[str, set[str]]:
-    changed: dict[str, set[str]] = {}
-    for raw_line in output.splitlines():
-        if not raw_line.strip():
-            continue
-        parts = raw_line.split("\t")
-        if len(parts) < 2:
-            continue
-        status = parts[0].strip()
-        path = parts[2] if (status.startswith("R") or status.startswith("C")) and len(parts) > 2 else parts[1]
-        normalized = path.replace("\\", "/").strip()
-        changed.setdefault(normalized, set()).add(status)
-    return changed
-
-
-def _worktree_changed_files() -> dict[str, set[str]]:
+def _worktree_changed_files(untracked: list[str]) -> dict[str, set[str]]:
     changed: dict[str, set[str]] = {}
     for args in (["diff", "--name-status"], ["diff", "--name-status", "--cached"]):
-        try:
-            parsed = _parse_name_status(_git_output(args))
-        except subprocess.CalledProcessError:
-            parsed = {}
-        for path, statuses in parsed.items():
-            changed.setdefault(path, set()).update(statuses)
-
-    try:
-        untracked = _git_files(["ls-files", "--others", "--exclude-standard"])
-    except subprocess.CalledProcessError:
-        untracked = []
+        for status, path in git_name_status(REPO_ROOT, args):
+            changed.setdefault(path, set()).add(status)
     for path in untracked:
-        normalized = path.replace("\\", "/").strip()
-        if normalized:
-            changed.setdefault(normalized, set()).add("A")
+        changed.setdefault(path, set()).add("A")
     return changed
 
 
@@ -145,17 +102,6 @@ def _head_line_count(rel_path: str) -> int | None:
     if content == b"":
         return 0
     return content.count(b"\n") + (0 if content.endswith(b"\n") else 1)
-
-
-def _iter_candidate_files() -> list[Path]:
-    tracked = set(_git_files(["ls-files"]))
-    untracked = set(_git_files(["ls-files", "--others", "--exclude-standard"]))
-    files: list[Path] = []
-    for rel_path in sorted(tracked | untracked):
-        path = REPO_ROOT / rel_path
-        if path.is_file():
-            files.append(path)
-    return files
 
 
 def _is_excluded(rel_path: str) -> bool:
@@ -195,13 +141,7 @@ def _same_maintainability_domain(path_a: str, path_b: str) -> bool:
         return path_b.startswith("CVF_SESSION/handoffs/archive/")
     if path_a.startswith("AGENT_HANDOFF") and path_b.startswith("AGENT_HANDOFF"):
         return True
-    parent_a = str(Path(path_a).parent).replace("\\", "/")
-    parent_b = str(Path(path_b).parent).replace("\\", "/")
-    if parent_a == ".":
-        return parent_b == "."
-    if parent_a == parent_b:
-        return True
-    return False
+    return PurePosixPath(path_a).parent == PurePosixPath(path_b).parent
 
 
 def _is_rotation_evidence(path_a: str, path_b: str, file_class: str) -> bool:
@@ -217,8 +157,7 @@ def _is_code_path(rel_path: str) -> bool:
 
 
 def _matches_domain_prefix(rel_path: str, prefixes: list[str]) -> bool:
-    normalized = rel_path.replace("\\", "/")
-    return any(normalized.startswith(prefix.replace("\\", "/")) for prefix in prefixes)
+    return any(rel_path.startswith(prefix) for prefix in prefixes)
 
 
 def _is_owner_domain_change(rel_path: str, owner: dict[str, Any], prefixes: list[str]) -> bool:
@@ -264,7 +203,8 @@ def build_report(registry_path: Path) -> dict[str, Any]:
     violations: list[dict[str, Any]] = []
     advisories: list[dict[str, Any]] = []
     files_report: list[dict[str, Any]] = []
-    changed_files = _worktree_changed_files()
+    untracked = git_paths(REPO_ROOT, ["ls-files", "--others", "--exclude-standard"])
+    changed_files = _worktree_changed_files(untracked)
     added_files = {
         path for path, statuses in changed_files.items()
         if any(status == "A" or status.startswith("R") or status.startswith("C") for status in statuses)
@@ -276,12 +216,15 @@ def build_report(registry_path: Path) -> dict[str, Any]:
     )
     proactive_owner_surfaces = registry.get("proactiveOwnerSurfaces", [])
 
-    for path in _iter_candidate_files():
-        rel_path = _rel(path)
+    tracked = git_paths(REPO_ROOT, ["ls-files"])
+    for rel_path in sorted(set(tracked).union(untracked)):
         file_class = _classify(rel_path)
         if not file_class:
             continue
 
+        path = REPO_ROOT / rel_path
+        if not path.is_file():
+            continue
         threshold = thresholds.get(file_class, {})
         soft = int(threshold.get("softThresholdLines", 0) or 0)
         hard = int(threshold.get("hardThresholdLines", 0) or 0)
@@ -517,9 +460,9 @@ def _print_report(report: dict[str, Any]) -> None:
 
 def main() -> int:
     if hasattr(sys.stdout, "reconfigure"):
-        sys.stdout.reconfigure(errors="replace")
+        sys.stdout.reconfigure(errors="backslashreplace")
     if hasattr(sys.stderr, "reconfigure"):
-        sys.stderr.reconfigure(errors="replace")
+        sys.stderr.reconfigure(errors="backslashreplace")
 
     parser = argparse.ArgumentParser(description="CVF governed file size guard")
     parser.add_argument("--registry", default=str(DEFAULT_REGISTRY), help="Exception registry path")
@@ -528,7 +471,11 @@ def main() -> int:
     args = parser.parse_args()
 
     registry_path = (REPO_ROOT / args.registry).resolve() if not Path(args.registry).is_absolute() else Path(args.registry)
-    report = build_report(registry_path)
+    try:
+        report = build_report(registry_path)
+    except RuntimeError as exc:
+        print(str(exc), file=sys.stderr)
+        return 1
 
     if args.json:
         print(json.dumps(report, indent=2))

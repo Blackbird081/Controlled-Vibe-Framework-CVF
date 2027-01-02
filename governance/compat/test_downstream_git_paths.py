@@ -135,6 +135,35 @@ class GitPathTests(Tmp):
         self.assertIn("RANGE_REFUSED", result.stdout)
         self.assertIn("RANGE_DIFF_FAILED", result.stdout)
 
+    def test_bootstrap_checks_explicit_packet_and_refuses_incomplete_discovery(self) -> None:
+        from test_workspace_activation import ActivationTests
+
+        # Use an installed bundle with a valid activation receipt so no unrelated
+        # failure can hide a false PASS, including when no packet is named.
+        case = ActivationTests()
+        self.addCleanup(case.doCleanups)
+        case.setUp()
+        case.commit_core(case.root)
+        runner = case.root / "scripts/cvf_gates/cvf_downstream_gate_runner.py"
+        packet = "docs/roadmaps/plan.md"
+        case.put(packet, "# Missing coverage block\n")
+        for corrupt in (False, True):
+            if corrupt:
+                (case.root / ".git/index").write_bytes(b"corrupt index")
+            for extra in ([], ["--packet", packet]):
+                with self.subTest(corrupt=corrupt, explicit=bool(extra)):
+                    result = cli(runner, case.root, "run", "--phase", "bootstrap", "--json", *extra)
+                    self.assertEqual(result.returncode, 2, result.stdout)
+                    payload = json.loads(result.stdout)
+                    failed = [r for r in payload["results"] if not r["ok"]]
+                    self.assertEqual([r["controlId"] for r in failed], ["CVF-DG-COV-01"])
+                    expected = {"RANGE_DIFF_FAILED"} if corrupt else set()
+                    if not corrupt or extra:
+                        expected.add("COV_BLOCK_REQUIRED")
+                    self.assertEqual({f["code"] for f in failed[0]["findings"]}, expected)
+                    receipt = case.root / case.profile["projectPaths"]["receiptDir"] / "bootstrap.json"
+                    self.assertEqual(json.loads(receipt.read_bytes())["exitCode"], 2)
+
     def test_bad_git_records_and_failed_untracked_read_refuse_scope(self) -> None:
         real_git = common._git
         for command, returncode, raw, code in (

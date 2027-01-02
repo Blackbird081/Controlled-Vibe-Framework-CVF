@@ -107,7 +107,26 @@ class CoreGitPathsTest(unittest.TestCase):
         self.stage()
         self.assertEqual(records.git_name_status(self.root, diff + ['-C', '--find-copies-harder']),
                          [('C100', copy)])
+        self.git('config', 'status.renames', 'copies')
+        self.write(after, 'content\nnew text\n')
+        self.stage()
+        self.assertIn(('C', copy), records.git_status(self.root))
         self.assertEqual(records.git_paths(self.root, ['diff', '--name-only', '-M', 'HEAD~1..HEAD']), [after])
+
+    def test_nul_terminated_paths_preserve_trailing_spaces(self):
+        path = 'ends with spaces.md  '
+        path_bytes = path.encode('utf-8')
+        for reader, payload, expected in (
+            (lambda: records.git_paths(self.root, ['diff', '--name-only']),
+             path_bytes + b'\0', [path]),
+            (lambda: records.git_name_status(self.root, ['diff', '--name-status']),
+             b'A\0' + path_bytes + b'\0', [('A', path)]),
+            (lambda: records.git_status(self.root), b'A  ' + path_bytes + b'\0', [('A', path)]),
+        ):
+            with self.subTest(payload=payload), patch.object(
+                records.subprocess, 'run', return_value=subprocess.CompletedProcess([], 0, payload)
+            ):
+                self.assertEqual(reader(), expected)
 
     def test_incomplete_scope_is_an_error(self):
         with self.assertRaises(RuntimeError):
@@ -129,6 +148,27 @@ class CoreGitPathsTest(unittest.TestCase):
         self.write('flag.txt', 'present')
         report = forbidden._check('HEAD', 'HEAD', False)
         self.assertIn(edited, {v['path'] for v in report['details']})
+
+    def test_unchanged_active_order_is_checked_when_another_order_changes(self):
+        active = 'docs/work_orders/CVF_active.md'
+        other = 'docs/work_orders/CVF_other.md'
+        self.write(active, 'Status: DISPATCHED_TO_WORKER\n\n## Forbidden Path Manifest\n| `flag.txt` |\n')
+        self.write(other, 'Status: DRAFT\n')
+        self.write('flag.txt', 'present')
+        self.stage()
+        self.git('commit', '-qm', 'baseline with existing forbidden file')
+        self.write(other, 'Status: DRAFT\nEdited text\n')
+        for change in ('edit', 'delete', 'staged deletion'):
+            if change == 'delete':
+                (self.root / other).unlink()
+            if change == 'staged deletion':
+                self.git('add', '--', other)
+            with self.subTest(change=change), patch.object(
+                sys, 'argv', ['gate', '--base', 'HEAD', '--enforce']
+            ), patch.object(sys, 'stdout', new_callable=io.StringIO) as output:
+                self.assertEqual(forbidden.main(), 1)
+                self.assertIn('Work orders checked: 1', output.getvalue())
+                self.assertIn(active, output.getvalue())
 
     def test_export_checks_new_scope_and_edited_renames_but_preserves_prior_findings(self):
         prefix = 'docs/roadmaps/CVF_'
@@ -153,6 +193,40 @@ class CoreGitPathsTest(unittest.TestCase):
                 self.assertEqual(export.main(), 0)
                 issues = json.loads(output.getvalue())['violations']
                 self.assertEqual({destination, prefix + 'edited.md'}, {v['path'] for v in issues})
+
+    def test_export_reports_violation_introduced_by_commit_in_range(self):
+        path = 'docs/roadmaps/CVF_committed.md'
+        self.write(path, 'Status: OPEN\n')
+        self.stage()
+        self.git('commit', '-qm', 'open roadmap')
+        self.write(path, 'Status: CLOSED\n')
+        self.stage()
+        self.git('commit', '-qm', 'close roadmap without disposition')
+        with patch.object(sys, 'argv', ['gate', '--base', 'HEAD~1', '--json', '--enforce']), \
+                patch.object(sys, 'stdout', new_callable=io.StringIO) as output:
+            self.assertEqual(export.main(), 2)
+            issues = json.loads(output.getvalue())['violations']
+            self.assertEqual([path], [v['path'] for v in issues])
+            self.assertEqual('public_export_disposition_missing', issues[0]['type'])
+
+    def test_export_follows_renames_across_committed_staged_and_unstaged_changes(self):
+        old, committed, staged, final = (
+            f'docs/roadmaps/CVF_{name}.md' for name in ('old', 'committed', 'staged', 'final')
+        )
+        self.write(old, 'Status: CLOSED\n')
+        self.stage()
+        self.git('commit', '-qm', 'baseline with existing issue')
+        self.git('mv', old, committed)
+        self.git('commit', '-qm', 'committed rename')
+        self.git('mv', committed, staged)
+        (self.root / staged).rename(self.root / final)
+        self.git('add', '-N', '--', final)
+        with patch.object(sys, 'argv', ['gate', '--base', 'HEAD~1', '--json', '--enforce']), \
+                patch.object(sys, 'stdout', new_callable=io.StringIO) as output:
+            self.assertEqual(export.main(), 0)
+            report = json.loads(output.getvalue())
+            self.assertIn(final, report['filesChecked'])
+            self.assertEqual([], report['violations'])
 
     def test_truth_clean_pair_has_no_violations(self):
         paths = self.pair('docs/reviews', '## Purpose\nA hash identifies the supplied bytes.\n')

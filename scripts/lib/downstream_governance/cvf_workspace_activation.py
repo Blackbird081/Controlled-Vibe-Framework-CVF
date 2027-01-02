@@ -9,7 +9,7 @@ import subprocess
 from pathlib import Path
 
 from cvf_dg_common import (ControlResult, Finding, bundle_digest, content_sha256,
-                           load_json_strict, safe_relative)
+                           load_json_strict, parse_json_strict, raw_sha256, safe_relative)
 
 CONTROL_ID = "CVF-DG-ACT-01"
 RECEIPT = ".cvf/workspace-activation.json"
@@ -18,7 +18,22 @@ SUPPLEMENTAL_ID = "SUPPLEMENTAL_ASSESSMENT"
 
 
 def raw_sha(path: Path) -> str:
-    return hashlib.sha256(path.read_bytes()).hexdigest()
+    return raw_sha256(path.read_bytes())
+
+
+def _line_ending_digests(raw: bytes) -> set[str]:
+    """Digests of these bytes and, unless a lone CR exists, of their LF and CRLF forms."""
+    lf = raw.replace(b"\r\n", b"\n")
+    forms = (raw,) if b"\r" in lf else (raw, lf, lf.replace(b"\n", b"\r\n"))
+    return {raw_sha256(form) for form in forms}
+
+
+def _identity_matches(recorded: object, observed: dict, digests: dict[str, set[str]]) -> bool:
+    """Strict equality, except that a listed file hash may differ by CRLF versus LF only."""
+    if not isinstance(recorded, dict):
+        return False
+    return observed == {key: observed[key] if isinstance(value, str) and value in digests.get(key, ()) else value
+                        for key, value in recorded.items()}
 
 
 def expected_inventory(profile: dict) -> dict[str, str]:
@@ -38,20 +53,45 @@ def _path(root: Path, relative: object) -> Path:
     return target
 
 
-def _file(root: Path, entry: object) -> bool:
+def _verified_bytes(root: Path, entry: object) -> bytes | None:
+    """Return the exact bytes verified for this lookup, never cached across lookups."""
     try:
-        return (isinstance(entry, dict) and set(entry) == {"path", "sha256"}
-                and raw_sha(_path(root, entry["path"])) == entry["sha256"])
+        if not isinstance(entry, dict) or set(entry) != {"path", "sha256"}:
+            return None
+        raw = _path(root, entry["path"]).read_bytes()
+        return raw if hashlib.sha256(raw).hexdigest() == entry["sha256"] else None
     except (OSError, ValueError, TypeError):
-        return False
+        return None
 
 
-def _review(root: Path, ref: object, action: dict, purpose: str, control: str) -> bool:
-    if not _file(root, ref):
-        return False
+def _file(root: Path, entry: object) -> bool:
+    return _verified_bytes(root, entry) is not None
+
+
+def _review(root: Path, ref: object, action: dict, purpose: str, control: str,
+            packet_by_digest: dict[str, str] | None = None) -> bool:
     try:
-        value = load_json_strict(_path(root, ref["path"]))
-        return (isinstance(value, dict) and value.get("action") == action
+        # A pinned document for another packet cannot match. Still resolve the
+        # path, and always reopen any candidate that could authorize this action.
+        if packet_by_digest is not None:
+            if not isinstance(ref, dict) or set(ref) != {"path", "sha256"}:
+                return False
+            digest = ref["sha256"]
+            known = packet_by_digest.get(digest) if isinstance(digest, str) else None
+            if known is not None and known != action.get("packet"):
+                _path(root, ref["path"])
+                return False
+        raw = _verified_bytes(root, ref)
+        if raw is None:
+            return False
+        value = parse_json_strict(raw)
+        if not isinstance(value, dict):
+            return False
+        binding = value.get("action")
+        if (packet_by_digest is not None and value.get("purpose") == "INVOCATION"
+                and isinstance(binding, dict) and _nonempty(binding.get("packet"))):
+            packet_by_digest[ref["sha256"]] = binding["packet"]
+        return (binding == action
                 and value.get("purpose") == purpose and value.get("controlId") == control
                 and _nonempty(value.get("reviewer")) and _nonempty(value.get("authority"))
                 and value.get("decision") == "ACCEPTED")
@@ -59,14 +99,17 @@ def _review(root: Path, ref: object, action: dict, purpose: str, control: str) -
         return False
 
 
-def _reviews(root: Path, refs: object, action: dict, purpose: str, control: str) -> bool:
-    return isinstance(refs, list) and any(_review(root, ref, action, purpose, control) for ref in refs)
+def _reviews(root: Path, refs: object, action: dict, purpose: str, control: str,
+             packet_by_digest: dict[str, str] | None = None) -> bool:
+    return isinstance(refs, list) and any(
+        _review(root, ref, action, purpose, control, packet_by_digest) for ref in refs)
 
 
 def action_binding(root: Path, packet: str) -> dict:
-    target = _path(root, packet)
+    raw = _path(root, packet).read_bytes()
+    text = raw.decode("utf-8-sig").replace("\r\n", "\n").replace("\r", "\n")
     blocks = re.findall(r"(?ms)^" + chr(96) * 3 + r"cvf-milestone-coverage-json\s*(\{.*?\})\s*^" + chr(96) * 3,
-                        target.read_text(encoding="utf-8-sig"))
+                        text)
     if len(blocks) != 1:
         raise ValueError("action requires one milestone coverage block")
     coverage = json.loads(blocks[0])
@@ -75,7 +118,7 @@ def action_binding(root: Path, packet: str) -> dict:
     selected = coverage["action"].get("selected")
     if not isinstance(selected, list) or not selected or not all(_nonempty(x) for x in selected) or len(set(selected)) != len(selected):
         raise ValueError("action criteria missing or duplicated")
-    return {"packet": packet, "sha256": raw_sha(target), "criteria": sorted(selected)}
+    return {"packet": packet, "sha256": raw_sha256(raw), "criteria": sorted(selected)}
 
 
 def _git(core: Path, *args: str) -> str:
@@ -97,15 +140,23 @@ def _core(root: Path, manifest: dict) -> Path:
 
 
 def _delivery(root: Path, source_policy: str, core_only: bool) -> tuple[dict, Path | None, set[Path]]:
+    """Keep the path-set interface used by offline discovery checks."""
+    delivery, source, digests = _verified_delivery(root, source_policy, core_only)
+    return delivery, source, set(digests)
+
+
+def _verified_delivery(root: Path, source_policy: str, core_only: bool) -> tuple[dict, Path | None, dict[Path, str]]:
     if source_policy == "CORE_ONLY" or core_only:
-        return {"mode": "CORE_ONLY", "pack": None}, None, set()
+        return {"mode": "CORE_ONLY", "pack": None}, None, {}
     workspace = root.parent
     active_path = _path(workspace, "CVF_RULE_PACKS/ACTIVE_RULE_PACK.json")
-    active = load_json_strict(active_path)
+    active_raw = active_path.read_bytes()
+    active = parse_json_strict(active_raw)
     if not isinstance(active, dict):
         raise ValueError("supplemental active manifest must be an object")
     pack_path = _path(workspace, active.get("activeProfilePath", "").replace("\\", "/"))
-    pack = load_json_strict(pack_path)
+    pack_raw = pack_path.read_bytes()
+    pack = parse_json_strict(pack_raw)
     if not isinstance(pack, dict):
         raise ValueError("supplemental pack manifest must be an object")
     if (active.get("activeProfile") != pack.get("profileName")
@@ -115,7 +166,7 @@ def _delivery(root: Path, source_policy: str, core_only: bool) -> tuple[dict, Pa
     if (not isinstance(artifacts, list) or type(pack.get("artifactCount")) is not int
             or len(artifacts) != pack["artifactCount"] or len(artifacts) != active.get("artifactCount")):
         raise ValueError("supplemental pack artifact inventory mismatch")
-    verified = set()
+    verified = {}
     for item in artifacts:
         if not isinstance(item, dict) or not isinstance(item.get("targetPath"), str):
             raise ValueError("invalid supplemental artifact")
@@ -126,17 +177,26 @@ def _delivery(root: Path, source_policy: str, core_only: bool) -> tuple[dict, Pa
         if target.is_file():
             if target in verified or not isinstance(expected, str) or raw_sha(target) != expected.lower():
                 raise ValueError("supplemental artifact mismatch")
-            verified.add(target)
+            verified[target] = expected.lower()
         elif not target.is_dir() or expected is not None:
             raise ValueError("supplemental artifact hash missing")
     source = pack_path.parent / "source"
-    return {"mode": "CORE_AND_SUPPLEMENTAL", "activeSha256": raw_sha(active_path),
-            "manifestSha256": raw_sha(pack_path)}, source, verified
+    return {"mode": "CORE_AND_SUPPLEMENTAL", "activeSha256": raw_sha256(active_raw),
+            "manifestSha256": raw_sha256(pack_raw)}, source, verified
 
 
-def _source_bundle(root: Path, source: Path, profile: dict, lock: dict, verified: set[Path] | None) -> None:
-    source_profile = _path(source, f"{FAMILY}/cvf_downstream_gate_profile.json")
-    if load_json_strict(source_profile) != profile or content_sha256(source_profile.read_bytes()) != lock.get("profileSha256"):
+def _source_bundle(root: Path, source: Path, profile: dict, lock: dict, verified: dict[Path, str] | None) -> None:
+    def source_bytes(target: Path) -> bytes:
+        if verified is not None and target not in verified:
+            raise ValueError("ACT_SOURCE_INVENTORY: source input not individually verified")
+        raw = target.read_bytes()
+        if verified is not None and raw_sha256(raw) != verified[target]:
+            raise ValueError("ACT_SOURCE_INVENTORY: supplemental source changed after verification")
+        return raw
+
+    profile_path = _path(source, f"{FAMILY}/cvf_downstream_gate_profile.json")
+    source_profile = source_bytes(profile_path)
+    if parse_json_strict(source_profile) != profile or content_sha256(source_profile) != lock.get("profileSha256"):
         raise ValueError("ACT_SOURCE_INVENTORY: admitted bundle differs from actual source profile")
     names = profile.get("installedFiles")
     if not isinstance(names, list) or not names or set(names) != set(lock.get("files", {})):
@@ -146,9 +206,8 @@ def _source_bundle(root: Path, source: Path, profile: dict, lock: dict, verified
         raise ValueError("ACT_SOURCE_INVENTORY: installed bundle changed")
     for name in names:
         target = _path(source, profile.get("coreSources", {}).get(name, f"{FAMILY}/{name}"))
-        if verified is not None and target not in verified:
-            raise ValueError("ACT_SOURCE_INVENTORY: source input not individually verified")
-        if content_sha256(target.read_bytes()) != files[name]:
+        raw = source_profile if target == profile_path else source_bytes(target)
+        if content_sha256(raw) != files[name]:
             raise ValueError("ACT_SOURCE_INVENTORY: installed module differs from actual source")
     if files.get("cvf_downstream_gate_runner.py") != lock.get("runnerSha256") or lock.get("profileId") != profile.get("profileId"):
         raise ValueError("ACT_SOURCE_INVENTORY: runner/profile lock differs")
@@ -156,9 +215,19 @@ def _source_bundle(root: Path, source: Path, profile: dict, lock: dict, verified
 
 def comparison(root: Path, profile: dict, core_only: bool = False, trusted_core: Path | None = None) -> dict:
     """CORE_ONLY never reads a pack. Permitted supplemental mode verifies its bytes."""
-    manifest = load_json_strict(root / ".cvf/manifest.json")
-    policy = load_json_strict(root / ".cvf/policy.json")
-    lock = load_json_strict(root / profile["projectPaths"]["lock"])
+    observed, _, _ = _comparison(root, profile, core_only, trusted_core)
+    return observed
+
+
+def _comparison(root: Path, profile: dict, core_only: bool = False,
+                trusted_core: Path | None = None) -> tuple[dict, dict, dict[str, set[str]]]:
+    """Return the comparison, the parsed lock and the digests each identity file may match."""
+    manifest_raw = (root / ".cvf/manifest.json").read_bytes()
+    manifest = parse_json_strict(manifest_raw)
+    policy_raw = (root / ".cvf/policy.json").read_bytes()
+    policy = parse_json_strict(policy_raw)
+    lock_raw = (root / profile["projectPaths"]["lock"]).read_bytes()
+    lock = parse_json_strict(lock_raw)
     if not all(isinstance(value, dict) for value in (manifest, policy, lock)):
         raise ValueError("manifest, policy and lock must be objects")
     source_policy = policy.get("workspaceActivationSourcePolicy")
@@ -166,13 +235,13 @@ def comparison(root: Path, profile: dict, core_only: bool = False, trusted_core:
     if source_policy not in ("CORE_ONLY", "CORE_AND_SUPPLEMENTAL") or executable not in ("PINNED_CORE", "OPERATOR_LOCAL_PACK"):
         raise ValueError("project must explicitly declare valid source policy")
     core = _core(root, manifest)
-    delivery, supplemental_source, verified = _delivery(root, source_policy, core_only)
+    delivery, supplemental_source, verified = _verified_delivery(root, source_policy, core_only)
     route, source = "PINNED_CORE", core
     if executable == "OPERATOR_LOCAL_PACK" and not (core_only or source_policy == "CORE_ONLY"):
-        ref = policy.get("workspaceActivationUpgrade")
-        if not _file(root, ref):
+        upgrade_raw = _verified_bytes(root, policy.get("workspaceActivationUpgrade"))
+        if upgrade_raw is None:
             raise ValueError("ACT_UPGRADE_UNPROVED: project policy must pin reviewed upgrade authority")
-        upgrade = load_json_strict(_path(root, ref["path"]))
+        upgrade = parse_json_strict(upgrade_raw)
         if not isinstance(upgrade, dict):
             raise ValueError("ACT_UPGRADE_UNPROVED: upgrade record must be an object")
         expected = {"projectCoreCommit": manifest["cvfCoreCommit"], "deliveryManifestSha256": delivery.get("manifestSha256"),
@@ -188,15 +257,17 @@ def comparison(root: Path, profile: dict, core_only: bool = False, trusted_core:
     _source_bundle(root, source, profile, lock, verified if route == "AUTHORIZED_SUPPLEMENTAL" else None)
     delivery_hash = hashlib.sha256(json.dumps(delivery, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
     identity = {"projectRootSha256": hashlib.sha256(str(root.resolve()).encode()).hexdigest(),
-                "manifestSha256": raw_sha(root / ".cvf/manifest.json"), "policySha256": raw_sha(root / ".cvf/policy.json"),
-                "lockSha256": raw_sha(root / profile["projectPaths"]["lock"]), "coreCommit": manifest["cvfCoreCommit"],
+                "manifestSha256": raw_sha256(manifest_raw), "policySha256": raw_sha256(policy_raw),
+                "lockSha256": raw_sha256(lock_raw), "coreCommit": manifest["cvfCoreCommit"],
                 "profileId": profile["profileId"], "profileSha256": lock["profileSha256"],
                 "deliveryFingerprint": delivery_hash, "sourceRoute": route}
+    digests = {"manifestSha256": _line_ending_digests(manifest_raw), "policySha256": _line_ending_digests(policy_raw),
+               "lockSha256": _line_ending_digests(lock_raw)}
     return {"identity": identity, "sourcePolicy": source_policy, "delivery": delivery,
             "expectedControls": expected_inventory(profile),
             "supplementalRequirement": {"id": SUPPLEMENTAL_ID, "mode": "NOT_INSPECTED" if delivery["mode"] == "CORE_ONLY" else "INSPECTED",
                                         "sourceSha256": delivery.get("manifestSha256")},
-            "note": "Pinned declarations and verified bytes only; Local reviews authority and invocation truth."}
+            "note": "Pinned declarations and verified bytes only; Local reviews authority and invocation truth."}, lock, digests
 
 
 def check_activation(root: Path, profile: dict, packets: list[str], phase: str, trusted_core: Path | None = None) -> ControlResult:
@@ -207,8 +278,8 @@ def check_activation(root: Path, profile: dict, packets: list[str], phase: str, 
         receipt = load_json_strict(root / RECEIPT)
         if not isinstance(receipt, dict) or receipt.get("schemaVersion") != "cvf.workspaceActivation@1.0.0":
             raise ValueError("invalid activation receipt schema")
-        observed = comparison(root, profile, trusted_core=trusted_core)
-        if receipt.get("identity") != observed["identity"]:
+        observed, lock, digests = _comparison(root, profile, trusted_core=trusted_core)
+        if not _identity_matches(receipt.get("identity"), observed["identity"], digests):
             fail("ACT_IDENTITY_STALE", "project, policy, source or installed bundle binding differs")
         if receipt.get("sourcePolicy") != observed["sourcePolicy"]:
             fail("ACT_POLICY_CONFLICT", "receipt source policy differs from project policy")
@@ -248,7 +319,6 @@ def check_activation(root: Path, profile: dict, packets: list[str], phase: str, 
         by_id = {r.get("id"): r for r in rows if isinstance(r, dict) and isinstance(r.get("id"), str)}
         if len(by_id) != len(rows) or set(by_id) != set(inventory):
             fail("ACT_INVENTORY_MISMATCH", "every independently verified source control required once")
-        lock = load_json_strict(root / profile["projectPaths"]["lock"])
         for cid, module in inventory.items():
             row = by_id.get(cid)
             if not isinstance(row, dict):
@@ -258,6 +328,7 @@ def check_activation(root: Path, profile: dict, packets: list[str], phase: str, 
                     or not isinstance(row.get("criteria"), list) or not row["criteria"] or not _file(root, row.get("evidence"))):
                 fail("ACT_CONTROL_INCOMPLETE", cid)
                 continue
+            packet_by_digest = {} if len(selected) > 1 else None
             for packet in selected:
                 binding = by_packet[packet]
                 if packet not in row["actions"]:
@@ -269,14 +340,18 @@ def check_activation(root: Path, profile: dict, packets: list[str], phase: str, 
                 disposition = row.get("disposition")
                 if disposition == "APPLIED":
                     source = root / profile["projectPaths"]["gatesDir"] / (module + ".py")
-                    if (not source.is_file() or content_sha256(source.read_bytes()) != lock["files"].get(module + ".py")
-                            or not _file(root, row.get("configuredInvocation"))
-                            or not _reviews(root, row.get("invocationEvidence"), binding, "INVOCATION", cid)):
+                    if not source.is_file() or content_sha256(source.read_bytes()) != lock["files"].get(module + ".py"):
                         fail("ACT_APPLIED_UNPROVED", cid)
-                    else:
-                        invocation = _path(root, row["configuredInvocation"]["path"]).read_text(encoding="utf-8-sig")
-                        if "cvf_downstream_gate_runner.py" not in invocation or "pre-dispatch" not in invocation:
-                            fail("ACT_INVOCATION_UNBOUND", cid)
+                        continue
+                    invocation_raw = _verified_bytes(root, row.get("configuredInvocation"))
+                    if (invocation_raw is None
+                            or not _reviews(root, row.get("invocationEvidence"), binding,
+                                            "INVOCATION", cid, packet_by_digest)):
+                        fail("ACT_APPLIED_UNPROVED", cid)
+                        continue
+                    invocation = invocation_raw.decode("utf-8-sig")
+                    if "cvf_downstream_gate_runner.py" not in invocation or "pre-dispatch" not in invocation:
+                        fail("ACT_INVOCATION_UNBOUND", cid)
                 elif disposition == "NOT_APPLICABLE_WITH_EVIDENCE":
                     pass
                 elif disposition in ("HELD", "EXPLICIT_UPDATE_REQUIRED"):

@@ -83,13 +83,13 @@ def _range_result(M: dict, candidates, require: bool):
     return common.ControlResult("CVF-DG-RANGE-01", "PASS", [], notes=notes)
 
 
-def _milestone_result(M: dict, root: Path, packets: list[str], profile: dict, base=None):
+def _milestone_result(M: dict, root: Path, packets: list[str], profile: dict, base=None, scope_findings=()):
     common, coverage = M["cvf_dg_common"], M["cvf_milestone_coverage"]
     ControlResult, Finding = common.ControlResult, common.Finding
     CONTROL_ID = "CVF-DG-COV-01"
     candidates = set(packets)
     active = root / profile["continuityContract"]["implementationPath"]
-    findings, checked = [], []
+    findings, checked = list(scope_findings), []
     findings.extend(Finding(code, coverage.AUTHORITY_REGISTRY, "repair history transition refused")
                     for code in coverage.validate_repair_transition(root, base))
     if active.is_file():
@@ -181,16 +181,16 @@ def run_phase(args: argparse.Namespace) -> int:
     candidates = common.resolve_candidates(root, base, args.head, require_range)
     if args.base_from_env and not base:
         candidates.findings.append(common.Finding("RANGE_BASE_MISSING", f"env:{args.base_from_env}", "the named base environment variable is unset or empty"))
-    ok_range = not candidates.findings
+    # A refused scope may contain partial discovery. Keep explicit packets
+    # independent of it, and keep the original refusal for the report.
+    discovery = common.CandidateRange() if candidates.findings else candidates
 
     def packets(prefixes: tuple[str, ...]) -> list[str]:
-        return sorted({p for prefix in prefixes for p in common.discover_packets(root, args.packet or [], candidates, prefix)}) if ok_range else []
+        return sorted({p for prefix in prefixes for p in common.discover_packets(root, args.packet or [], discovery, prefix)})
 
     results = []
-    for control in profile["controls"]:
-        if phase not in control["phases"]:
-            continue
-        cid = control["id"]
+    controls = [c["id"] for c in profile["controls"] if phase in c["phases"]]
+    for cid in controls:
         if cid == "CVF-DG-INST-01":
             results.append(install_m.verify_install(root, HERE, core_root, trusted, args.expect_profile_sha256, args.expect_runner_sha256, args.expect_bundle_sha256))
         elif cid == "CVF-DG-RANGE-01":
@@ -200,7 +200,11 @@ def run_phase(args: argparse.Namespace) -> int:
         elif cid == "CVF-DG-APPL-01":
             results.append(M["cvf_dg_applicability"].check_applicability(root, packets(("docs/work_orders/",)), checker_dir))
         elif cid == "CVF-DG-COV-01":
-            results.append(_milestone_result(M, root, packets(("docs/roadmaps/", "docs/work_orders/", "docs/reviews/")), profile, candidates.base))
+            # Bootstrap has no separate RANGE control. Incomplete discovery
+            # prevents a coverage verdict even when no packet was named.
+            scope_findings = () if "CVF-DG-RANGE-01" in controls else candidates.findings
+            targets = packets(("docs/roadmaps/", "docs/work_orders/", "docs/reviews/"))
+            results.append(_milestone_result(M, root, targets, profile, candidates.base, scope_findings))
         elif cid == "CVF-DG-ACT-01":
             results.append(M["cvf_workspace_activation"].check_activation(root, profile, args.packet or [], phase, core_root))
         elif cid == "CVF-DG-ROUTE-01":

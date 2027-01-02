@@ -2,8 +2,8 @@
 """
 CVF Forbidden Filesystem State Gate (Fix B)
 
-Runs at pre-implementation phase. Reads all active work orders in the
-current diff range (or all DISPATCHED work orders if no range) and checks
+Runs at pre-implementation phase. Reads active work orders on disk and
+work order paths in the current diff range and checks
 whether any files listed under "Forbidden Path Manifest" already exist in the
 working tree (tracked or untracked) before a worker begins implementation.
 
@@ -86,8 +86,8 @@ def _extract_forbidden_paths(text: str) -> list[str]:
 
 
 def _get_active_work_orders(base: str | None, head: str) -> list[str]:
-    """Return paths of work order files changed in range or all DISPATCHED ones."""
-    work_orders: list[str] = []
+    """Return changed work order paths and all current top-level work orders."""
+    work_orders: set[str] = set()
     commands: list[list[str]] = []
     if base:
         commands.append(["diff", "--name-only", f"{base}..{head}"])
@@ -101,17 +101,14 @@ def _get_active_work_orders(base: str | None, head: str) -> list[str]:
         ))
     for args in commands:
         for path in git_paths(REPO_ROOT, args):
-            if "docs/work_orders/" in path and path.endswith(".md") and path not in work_orders:
-                work_orders.append(path)
+            if "docs/work_orders/" in path and path.endswith(".md"):
+                work_orders.add(path)
 
-    # If no range-specific work orders, fall back to all DISPATCHED work orders on disk.
-    if not work_orders:
-        wo_dir = REPO_ROOT / "docs" / "work_orders"
-        if wo_dir.is_dir():
-            for file in wo_dir.glob("*.md"):
-                work_orders.append(file.relative_to(REPO_ROOT).as_posix())
+    # Another work order's edit or deletion cannot hide an active order on disk.
+    wo_dir = REPO_ROOT / "docs" / "work_orders"
+    work_orders.update(file.relative_to(REPO_ROOT).as_posix() for file in wo_dir.glob("*.md"))
 
-    return work_orders
+    return sorted(work_orders)
 
 
 def _check(base: str | None, head: str, enforce: bool) -> dict:

@@ -179,24 +179,95 @@ class CandidateRange:
                 f"candidates={len(self.paths)} deleted={len(self.deleted)}")
 
 
-def _git(root: Path, *args: str) -> subprocess.CompletedProcess[str]:
-    return subprocess.run(["git", *args], cwd=root, text=True, encoding="utf-8", errors="replace",
-                          stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+def _git(root: Path, *args: str) -> subprocess.CompletedProcess[bytes]:
+    command = ["git", *args]
+    try:
+        return subprocess.run(command, cwd=root, capture_output=True)
+    except OSError as exc:
+        return subprocess.CompletedProcess(command, 127, b"", str(exc).encode("utf-8"))
 
 
-def _parse_name_status(output: str, into: CandidateRange) -> None:
-    for line in output.splitlines():
-        parts = line.split("\t")
-        if len(parts) < 2 or not parts[0]:
-            continue
-        status = parts[0][0]
-        target = parts[-1].replace("\\", "/")
-        if status == "D":
-            into.deleted.append(target)
-        elif status in "AMTRC":
-            into.paths.append(target)
-            if status == "R":
-                into.deleted.append(parts[1].replace("\\", "/"))
+def _commit_id(result: subprocess.CompletedProcess[bytes]) -> str | None:
+    value = result.stdout.rstrip(b"\r\n")
+    if result.returncode == 0 and re.fullmatch(rb"[a-f0-9]{40}(?:[a-f0-9]{24})?", value):
+        return value.decode("ascii")
+    return None
+
+
+def _unborn_head(root: Path, result: subprocess.CompletedProcess[bytes]) -> bool:
+    if result.returncode != 1 or result.stdout or result.stderr:
+        return False
+    ref = _git(root, "symbolic-ref", "--quiet", "HEAD")
+    if ref.returncode or not ref.stdout.startswith(b"refs/heads/"):
+        return False
+    try:
+        branch = ref.stdout.rstrip(b"\r\n").decode("utf-8")
+    except UnicodeError:
+        return False
+    exists = _git(root, "show-ref", "--verify", "--quiet", branch)
+    return exists.returncode == 1 and not (exists.stdout or exists.stderr)
+
+
+def _relative_syntax(relative: str) -> bool:
+    return bool(relative and "\\" not in relative and not re.match(r"^[A-Za-z]:", relative)
+                and all(part not in ("..", "") for part in relative.split("/")))
+
+
+def _git_path(raw: bytes) -> str:
+    path = raw.decode("utf-8")
+    if not _relative_syntax(path) or "." in path.split("/"):
+        raise ValueError(f"unsupported project path {path!r}")
+    return path
+
+
+def _nul_fields(output: bytes) -> list[bytes]:
+    if not output:
+        return []
+    fields = output.split(b"\0")
+    if fields[-1] or not all(fields[:-1]):
+        raise ValueError("expected nonempty, NUL-terminated Git fields")
+    return fields[:-1]
+
+
+def _parse_name_status(output: bytes) -> tuple[set[str], set[str]]:
+    paths: set[str] = set()
+    deleted: set[str] = set()
+    fields = iter(_nul_fields(output))
+    for status in fields:
+        if not re.fullmatch(rb"(?:[ADMTU]|[MRC](?:0[0-9]{2}|100))", status):
+            raise ValueError(f"unexpected Git diff status {status!r}")
+        try:
+            source = _git_path(next(fields))
+            target = _git_path(next(fields)) if status[:1] in (b"R", b"C") else source
+        except StopIteration as exc:
+            raise ValueError(f"incomplete Git diff record for {status!r}") from exc
+        if status[:1] in (b"D", b"R"):
+            deleted.add(source)
+        if status != b"D":
+            paths.add(target)
+    return paths, deleted - paths
+
+
+def _collect_git_paths(root: Path, result: CandidateRange, *args: str) -> bool:
+    locator = "git " + " ".join(args)
+    done = _git(root, *args)
+    if done.returncode:
+        error = done.stderr.decode("utf-8", errors="replace").strip()[:200]
+        result.findings.append(Finding("RANGE_DIFF_FAILED" if args[0] == "diff" else "RANGE_UNTRACKED_FAILED",
+                                       locator, f"Git exited {done.returncode}: {error or 'no diagnostic'}"))
+        return False
+    try:
+        if args[0] == "diff":
+            paths, deleted = _parse_name_status(done.stdout)
+        else:
+            paths, deleted = {_git_path(raw) for raw in _nul_fields(done.stdout)}, set()
+    except ValueError as exc:
+        result.findings.append(Finding("RANGE_PATHS_INVALID", locator, str(exc)))
+        return False
+    # Each later layer reflects a newer view of the same path.
+    result.paths = sorted((set(result.paths) - deleted) | paths)
+    result.deleted = sorted((set(result.deleted) - paths) | deleted)
+    return True
 
 
 def resolve_candidates(root: Path, base: str | None, head: str | None, require_range: bool) -> CandidateRange:
@@ -210,10 +281,13 @@ def resolve_candidates(root: Path, base: str | None, head: str | None, require_r
     if require_range and not base:
         out.findings.append(Finding("RANGE_BASE_MISSING", "--base", "this phase needs the PR/push base commit; no range means no candidate discovery"))
         return out
-    head_arg = head or "HEAD"
-    head_sha = _git(root, "rev-parse", "--verify", "--quiet", f"{head_arg}^{{commit}}").stdout.strip()
-    current = _git(root, "rev-parse", "--verify", "--quiet", "HEAD^{commit}").stdout.strip()
+    rev_parse = ("rev-parse", "--verify", "--quiet", "--end-of-options")
+    current_result = _git(root, *rev_parse, "HEAD^{commit}")
+    current = _commit_id(current_result)
+    diff = ("--name-status", "-z", "--find-renames", "--find-copies")
     if base:
+        head_arg = head or "HEAD"
+        head_sha = current if head_arg == "HEAD" else _commit_id(_git(root, *rev_parse, f"{head_arg}^{{commit}}"))
         if not head_sha:
             out.findings.append(Finding("RANGE_HEAD_UNRESOLVED", head_arg, "head revision does not resolve to a commit"))
             return out
@@ -224,32 +298,28 @@ def resolve_candidates(root: Path, base: str | None, head: str | None, require_r
         if ZERO_SHA.match(base):
             out.mode, out.base = "RANGE_INITIAL", EMPTY_TREE
         else:
-            base_sha = _git(root, "rev-parse", "--verify", "--quiet", f"{base}^{{commit}}").stdout.strip()
+            base_sha = _commit_id(_git(root, *rev_parse, f"{base}^{{commit}}"))
             if not base_sha:
                 out.findings.append(Finding("RANGE_BASE_UNRESOLVED", base, "base commit is not available in this checkout (shallow clone or wrong revision)"))
                 return out
-            merge_base = _git(root, "merge-base", base_sha, head_sha).stdout.strip()
+            merge_base = _commit_id(_git(root, "merge-base", base_sha, head_sha))
             if not merge_base:
                 out.findings.append(Finding("RANGE_MERGE_BASE_UNRESOLVED", base, "no merge base between base and head (unrelated or truncated history)"))
                 return out
             out.mode, out.base = "RANGE", merge_base
-        diff = _git(root, "diff", "--name-status", "--find-renames", out.base, head_sha)
-        if diff.returncode:
-            out.findings.append(Finding("RANGE_DIFF_FAILED", out.base, (diff.stderr or "git diff failed").strip()[:200]))
+        if not _collect_git_paths(root, out, "diff", *diff, out.base, head_sha, "--"):
             return out
-        _parse_name_status(diff.stdout, out)
     else:
+        if not current and not _unborn_head(root, current_result):
+            out.findings.append(Finding("RANGE_HEAD_UNRESOLVED", "HEAD", "cannot resolve the checked-out commit or confirm an unborn branch"))
+            return out
         out.mode = "WORKTREE_SCOPE"
-        out.head = current or None
-    for args in (("diff", "--name-status", "--find-renames", "HEAD"), ("diff", "--cached", "--name-status", "--find-renames", "HEAD")):
-        extra = _git(root, *args)
-        if extra.returncode == 0:
-            _parse_name_status(extra.stdout, out)
-    untracked = _git(root, "ls-files", "--others", "--exclude-standard")
-    if untracked.returncode == 0:
-        out.paths.extend(u for u in untracked.stdout.splitlines() if u.strip())
-    out.paths = sorted({p.replace("\\", "/") for p in out.paths if p.strip()} - set(out.deleted))
-    out.deleted = sorted({p.replace("\\", "/") for p in out.deleted if p.strip()} - set(out.paths))
+        out.head = current
+    index_base = (current,) if current else ()
+    for args in (("diff", "--cached", *diff, *index_base, "--"), ("diff", *diff, "--"),
+                 ("ls-files", "--others", "--exclude-standard", "-z", "--")):
+        if not _collect_git_paths(root, out, *args):
+            break
     return out
 
 
@@ -277,10 +347,7 @@ def bundle_digest(directory: Path) -> tuple[str, dict[str, str]]:
 
 def safe_relative(root: Path, relative: str) -> Path | None:
     """Resolve a forward-slash project-relative path; None if absolute/escaping/backslashed."""
-    if not relative or "\\" in relative or relative.startswith("/") or re.match(r"^[A-Za-z]:", relative):
-        return None
-    parts = relative.split("/")
-    if any(part in ("..", "") for part in parts):
+    if not _relative_syntax(relative):
         return None
     candidate = (root / relative).resolve()
     try:

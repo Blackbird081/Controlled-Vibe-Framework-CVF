@@ -25,6 +25,12 @@ except ModuleNotFoundError:
     from governance.compat.guard_binding_catalog import effective_binding_text
 
 
+try:
+    from git_path_records import git_name_status, git_paths
+except ModuleNotFoundError:
+    from governance.compat.git_path_records import git_name_status, git_paths
+
+
 REPO_ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_BASE_CANDIDATES = ("origin/main", "origin/master", "main", "master")
 
@@ -299,8 +305,7 @@ def _ref_exists(ref: str) -> bool:
 
 
 def _path_exists_at_ref(path: str, ref: str) -> bool:
-    normalized = path.replace("\\", "/")
-    code, _, _ = _run_git(["cat-file", "-e", f"{ref}:{normalized}"])
+    code, _, _ = _run_git(["cat-file", "-e", f"{ref}:{path}"])
     return code == 0
 
 
@@ -325,59 +330,37 @@ def _resolve_range(base: str | None, head: str | None) -> tuple[str, str, str]:
     return resolved_base, resolved_head, source
 
 
-def _parse_name_status(output: str) -> dict[str, set[str]]:
-    changed: dict[str, set[str]] = {}
-    for raw_line in output.splitlines():
-        parts = raw_line.split("\t")
-        if len(parts) < 2:
-            continue
-        status = parts[0].strip()
-        path = parts[2] if (status.startswith("R") or status.startswith("C")) and len(parts) > 2 else parts[1]
-        normalized = path.replace("\\", "/").strip()
-        changed.setdefault(normalized, set()).add(status)
-    return changed
-
-
 def _get_changed(base: str, head: str) -> dict[str, set[str]]:
     changed: dict[str, set[str]] = {}
-    code, out, err = _run_git(["diff", "--name-status", f"{base}..{head}"])
-    if code != 0:
-        raise RuntimeError(f"git diff failed for range {base}..{head}: {err or out}")
-    for path, statuses in _parse_name_status(out).items():
-        changed.setdefault(path, set()).update(statuses)
-    for args in (["diff", "--name-status"], ["diff", "--name-status", "--cached"]):
-        code, out, _ = _run_git(args)
-        if code == 0 and out:
-            for path, statuses in _parse_name_status(out).items():
-                changed.setdefault(path, set()).update(statuses)
-    code, out, _ = _run_git(["ls-files", "--others", "--exclude-standard"])
-    if code == 0 and out:
-        for raw_line in out.splitlines():
-            normalized = raw_line.replace("\\", "/").strip()
-            if normalized:
-                changed.setdefault(normalized, set()).add("A")
+    for args in (
+        ["diff", "--name-status", f"{base}..{head}"],
+        ["diff", "--name-status"],
+        ["diff", "--name-status", "--cached"],
+    ):
+        for status, path in git_name_status(REPO_ROOT, args):
+            changed.setdefault(path, set()).add(status)
+    for path in git_paths(REPO_ROOT, ["ls-files", "--others", "--exclude-standard"]):
+        changed.setdefault(path, set()).add("A")
     return changed
 
 
 def _is_governed_markdown(path: str) -> bool:
-    normalized = path.replace("\\", "/")
-    if not normalized.endswith(".md"):
+    if not path.endswith(".md"):
         return False
-    if _is_archive_markdown_path(normalized):
+    if _is_archive_markdown_path(path):
         return False
-    if normalized.startswith("CVF_SESSION/handoffs/archive/"):
+    if path.startswith("CVF_SESSION/handoffs/archive/"):
         return False
     return (
-        normalized.startswith("docs/")
-        or normalized.startswith("governance/toolkit/")
-        or re.match(r"^AGENT_HANDOFF.*\.md$", normalized) is not None
-        or re.match(r"^CVF_.+\.md$", normalized) is not None
+        path.startswith("docs/")
+        or path.startswith("governance/toolkit/")
+        or re.match(r"^AGENT_HANDOFF.*\.md$", path, re.DOTALL) is not None
+        or re.match(r"^CVF_.+\.md$", path, re.DOTALL) is not None
     )
 
 
 def _is_archive_markdown_path(path: str) -> bool:
-    normalized = path.replace("\\", "/")
-    return normalized.endswith(".md") and "/archive/" in f"/{normalized}/"
+    return path.endswith(".md") and "/archive/" in f"/{path}/"
 
 
 def _is_new(statuses: set[str]) -> bool:
@@ -396,7 +379,6 @@ def _has_any(text: str, patterns: tuple[str, ...]) -> bool:
 
 
 def _classify(path: str, text: str) -> str:
-    normalized_path = path.replace("\\", "/")
     doc_type_match = re.search(r"^docType:\s*([A-Za-z_ -]+)\s*$", text, re.M)
     if doc_type_match:
         declared = doc_type_match.group(1).strip().lower().replace("-", "_").replace(" ", "_")
@@ -406,17 +388,17 @@ def _classify(path: str, text: str) -> str:
     name = Path(path).name.upper()
     title = "\n".join(text.splitlines()[:8]).upper()
     haystack = f"{path.upper()} {name} {title}"
-    if normalized_path.startswith("docs/work_orders/"):
+    if path.startswith("docs/work_orders/"):
         return "work_order"
-    if normalized_path.startswith("docs/roadmaps/"):
+    if path.startswith("docs/roadmaps/"):
         return "roadmap"
-    if normalized_path.startswith("docs/reviews/"):
+    if path.startswith("docs/reviews/"):
         return "review"
-    if normalized_path.startswith("docs/audits/"):
+    if path.startswith("docs/audits/"):
         return "review"
-    if normalized_path.startswith("docs/baselines/") or normalized_path.startswith("docs/assessments/"):
+    if path.startswith("docs/baselines/") or path.startswith("docs/assessments/"):
         return "baseline"
-    if normalized_path.startswith("docs/reference/"):
+    if path.startswith("docs/reference/"):
         return "reference"
     if "AGENT_HANDOFF" in haystack or "HANDOFF" in haystack:
         return "handoff"
@@ -444,8 +426,7 @@ def _classify(path: str, text: str) -> str:
 
 
 def _validate_markdown(path: str) -> list[str]:
-    normalized = path.replace("\\", "/")
-    if normalized in STRUCTURAL_CHECK_EXEMPT or _is_archive_markdown_path(normalized):
+    if path in STRUCTURAL_CHECK_EXEMPT or _is_archive_markdown_path(path):
         return []
     text = _read_rel(path)
     artifact_type = _classify(path, text)
@@ -540,6 +521,8 @@ def _print_report(report: dict[str, Any]) -> None:
 
 
 def main() -> int:
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(errors="backslashreplace")
     parser = argparse.ArgumentParser(description="Enforce CVF GC-045 Markdown structural completeness")
     parser.add_argument("--base", default=None)
     parser.add_argument("--head", default=None)
@@ -548,7 +531,11 @@ def main() -> int:
     parser.add_argument("--enforce", action="store_true")
     args = parser.parse_args()
 
-    report = _run_check(args.base, args.head, args.all_changed)
+    try:
+        report = _run_check(args.base, args.head, args.all_changed)
+    except RuntimeError as exc:
+        print(str(exc), file=sys.stderr)
+        return 1
     if args.json:
         print(json.dumps(report, indent=2))
     else:

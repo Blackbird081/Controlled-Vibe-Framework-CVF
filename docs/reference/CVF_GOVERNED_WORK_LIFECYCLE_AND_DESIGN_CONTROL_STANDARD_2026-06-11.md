@@ -116,6 +116,15 @@ Operator–agent collaboration
 4. Before agreement, advise in plain language suitable for a noncoder: recommend with reasons, challenge, name trade-offs. Agents decide ordinary technical matters themselves (including authorized local tests) and bring only operator-owned decisions: product, spend, publication, and changes affecting the machine, data, secrets or permissions beyond granted authority.
 5. Independence covers assessment, not authority. When new evidence contradicts a decision, state it and what it affects; if it triggers a stop condition, stop that part and continue independent authorized work; otherwise the decision stands until the operator changes it.
 
+**Human and agent collaboration.** Users can be domain experts without coding experience. Learn how they work. Suggestions alone grant no permission. Act on clear decisions without asking again. People set goals, scope, permissions, spending limits and stop conditions, decide key business trade-offs and accept results. Prefer tools for work with a clear algorithm and results you can verify against data. Agents use context, reasoning and judgment to choose methods within scope, challenge assumptions with evidence, check each other's work and test the full workflow before handoff. At a boundary, pause only affected work. Distinguish business constraints from preferences. Keep preferences local and turn recurring defects into regression tests.
+
+The operator set this goal for Core, Workspace and every CVF project on
+2027-01-02. Reuse a suitable tool when its inputs and scope match the job.
+Agents check what the output proves and investigate gaps. For recurring work,
+judge the benefit by whether the next comparable task takes less effort or
+avoids a known error while preserving the required checks. Revisit the method
+if it adds work or misses a failure.
+
 Apply the [Operator Question Boundary Addendum](role_switch_envelope/CVF_RSE_T1_OPERATOR_QUESTION_BOUNDARY_ADDENDUM.md)
 when determining who should decide an unresolved question.
 

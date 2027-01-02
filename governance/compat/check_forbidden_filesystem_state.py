@@ -21,11 +21,15 @@ Root cause this guard prevents:
 from __future__ import annotations
 
 import argparse
-import os
 import re
-import subprocess
 import sys
 from pathlib import Path
+
+try:
+    from git_path_records import git_paths
+except ModuleNotFoundError:
+    from governance.compat.git_path_records import git_paths
+
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 STANDARD_PATH = "docs/reference/CVF_AGENT_WORK_ORDER_TEMPLATE_2026-05-19.md"
@@ -34,19 +38,6 @@ DISPATCHED_STATUSES = {"DISPATCHED_TO_WORKER", "IMPLEMENTATION_COMPLETE_PENDING_
 
 FORBIDDEN_SECTION_MARKER = "## Forbidden Path Manifest"
 FORBIDDEN_FILESYSTEM_STATE_MARKER = "## Forbidden Filesystem State At Dispatch"
-
-
-def _run_git(args: list[str]) -> tuple[int, str, str]:
-    proc = subprocess.run(
-        ["git", *args],
-        cwd=REPO_ROOT,
-        text=True,
-        encoding="utf-8",
-        errors="replace",
-        stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
-    )
-    return proc.returncode, proc.stdout.strip(), proc.stderr.strip()
 
 
 def _read(rel: str) -> str:
@@ -94,44 +85,31 @@ def _extract_forbidden_paths(text: str) -> list[str]:
     return paths
 
 
-def _normalize(path: str) -> str:
-    return path.replace("\\", "/").strip().rstrip("/")
-
-
-def _path_matches(candidate: str, pattern: str) -> bool:
-    """True if candidate starts with pattern (handles directory prefixes)."""
-    c = _normalize(candidate)
-    p = _normalize(pattern)
-    return c == p or c.startswith(p + "/")
-
-
 def _get_active_work_orders(base: str | None, head: str) -> list[str]:
     """Return paths of work order files changed in range or all DISPATCHED ones."""
     work_orders: list[str] = []
-
+    commands: list[list[str]] = []
     if base:
-        code, out, _ = _run_git(["diff", "--name-only", f"{base}..{head}"])
-        if code == 0:
-            for line in out.splitlines():
-                p = _normalize(line)
-                if "docs/work_orders/" in p and p.endswith(".md"):
-                    work_orders.append(p)
+        commands.append(["diff", "--name-only", f"{base}..{head}"])
 
-    # Also include all staged/untracked work order files
-    for args in (["diff", "--name-only", "--cached"], ["ls-files", "--others", "--exclude-standard"]):
-        code, out, _ = _run_git(args)
-        if code == 0:
-            for line in out.splitlines():
-                p = _normalize(line)
-                if "docs/work_orders/" in p and p.endswith(".md") and p not in work_orders:
-                    work_orders.append(p)
+    # Source exports without a requested commit range can scan work orders on disk.
+    if base or (REPO_ROOT / ".git").exists():
+        commands.extend((
+            ["diff", "--name-only", "--cached"],
+            ["diff", "--name-only"],
+            ["ls-files", "--others", "--exclude-standard"],
+        ))
+    for args in commands:
+        for path in git_paths(REPO_ROOT, args):
+            if "docs/work_orders/" in path and path.endswith(".md") and path not in work_orders:
+                work_orders.append(path)
 
-    # If no range-specific work orders, fall back to all DISPATCHED work orders on disk
+    # If no range-specific work orders, fall back to all DISPATCHED work orders on disk.
     if not work_orders:
         wo_dir = REPO_ROOT / "docs" / "work_orders"
         if wo_dir.is_dir():
-            for f in wo_dir.glob("*.md"):
-                work_orders.append(str(f.relative_to(REPO_ROOT)).replace("\\", "/"))
+            for file in wo_dir.glob("*.md"):
+                work_orders.append(file.relative_to(REPO_ROOT).as_posix())
 
     return work_orders
 
@@ -181,13 +159,19 @@ def _check(base: str | None, head: str, enforce: bool) -> dict:
 
 
 def main() -> int:
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(errors="backslashreplace")
     parser = argparse.ArgumentParser(description="CVF Forbidden Filesystem State Gate")
     parser.add_argument("--base", default=None)
     parser.add_argument("--head", default="HEAD")
     parser.add_argument("--enforce", action="store_true")
     args = parser.parse_args()
 
-    result = _check(args.base, args.head, args.enforce)
+    try:
+        result = _check(args.base, args.head, args.enforce)
+    except RuntimeError as exc:
+        print(str(exc), file=sys.stderr)
+        return 1
 
     print("=== CVF Forbidden Filesystem State Gate ===")
     print(f"Work orders checked: {result['workOrdersChecked']}")

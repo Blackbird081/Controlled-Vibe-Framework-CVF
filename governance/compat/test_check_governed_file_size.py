@@ -12,6 +12,7 @@ from unittest.mock import patch
 
 
 MODULE_PATH = Path(__file__).resolve().with_name("check_governed_file_size.py")
+sys.path.insert(0, str(MODULE_PATH.parent))
 SPEC = importlib.util.spec_from_file_location("check_governed_file_size", MODULE_PATH)
 if SPEC is None or SPEC.loader is None:
     raise RuntimeError(f"Unable to load module from {MODULE_PATH}")
@@ -99,11 +100,81 @@ class GovernedFileSizeTests(unittest.TestCase):
     def _report_for(self, changed: dict[str, set[str]], previous_lines: int | None = None) -> dict:
         files = [path for path in self.repo_root.rglob("*") if path.is_file() and path.name != "registry.json"]
         with patch.object(MODULE, "REPO_ROOT", self.repo_root), patch.object(
-            MODULE, "_iter_candidate_files", return_value=files
+            MODULE, "git_paths", side_effect=[[], [p.relative_to(self.repo_root).as_posix() for p in files]]
         ), patch.object(MODULE, "_worktree_changed_files", return_value=changed), patch.object(
             MODULE, "_head_line_count", return_value=previous_lines
         ):
             return MODULE.build_report(self.registry)
+
+    def test_untracked_paths_are_read_once_per_report_and_refreshed(self) -> None:
+        path = "CVF_SESSION_MEMORY.md"
+        self._write_lines(path, 121)
+        with patch.object(MODULE, "REPO_ROOT", self.repo_root), \
+                patch.object(MODULE, "git_name_status", return_value=[]), \
+                patch.object(MODULE, "git_paths", side_effect=[[], [], [path], []]) as files:
+            first = MODULE.build_report(self.registry)
+            second = MODULE.build_report(self.registry)
+        self.assertEqual(first["changedFileCount"], 0)
+        self.assertEqual(second["changedFileCount"], 1)
+        self.assertFalse(second["compliant"])
+        self.assertEqual(second["violations"][0]["path"], path)
+        self.assertEqual([c.args[1] for c in files.call_args_list],
+                         [["ls-files", "--others", "--exclude-standard"], ["ls-files"]] * 2)
+
+    def test_untracked_query_failure_cannot_produce_a_clean_report(self) -> None:
+        with patch.object(MODULE, "REPO_ROOT", self.repo_root), \
+                patch.object(MODULE, "git_paths", side_effect=RuntimeError("git ls-files failed")):
+            with self.assertRaisesRegex(RuntimeError, "git ls-files failed"):
+                MODULE.build_report(self.registry)
+
+    def test_incomplete_diff_cannot_produce_a_clean_report(self) -> None:
+        with patch.object(MODULE, "REPO_ROOT", self.repo_root), patch.object(
+            MODULE, "git_paths", return_value=[]
+        ), patch.object(MODULE, "git_name_status", side_effect=[[], RuntimeError("git diff failed")]):
+            with self.assertRaisesRegex(RuntimeError, "git diff failed"):
+                MODULE.build_report(self.registry)
+
+    def test_real_git_paths_soft_hard_and_staged_rename(self) -> None:
+        def git(*args):
+            subprocess.run(["git", "-c", "user.name=Test", "-c", "user.email=test@example.invalid", *args],
+                           cwd=self.repo_root, check=True, capture_output=True)
+
+        git("init", "-q")
+        git("config", "core.quotePath", "true")
+        git("config", "core.autocrlf", "false")
+        soft = "docs/ R\u00e0 so\u00e1t.md"
+        hard = "docs/\u0110\u00e1nh gi\u00e1.md"
+        new = "docs/\u0110\u1ed5i t\u00ean.md"
+        self._write_lines(soft, 901)
+        git("add", "--", soft)
+        git("commit", "-qm", "base")
+        self._write_lines(hard, 1201)
+        self._write_lines("docs/archive/\u0110\u00e3 xong.md", 1201)
+        registry = json.loads(self.registry.read_text(encoding="utf-8"))
+        registry["thresholds"]["active_markdown"].update(softThresholdLines=900, hardThresholdLines=1200)
+        self.registry.write_text(json.dumps(registry), encoding="utf-8")
+        with patch.object(MODULE, "REPO_ROOT", self.repo_root):
+            def check_report(warn, block):
+                report = MODULE.build_report(self.registry)
+                self.assertEqual({r["path"] for r in report["files"]}, {warn, block})
+                self.assertEqual([r["path"] for r in report["advisories"]], [warn])
+                self.assertEqual([r["path"] for r in report["violations"]], [block])
+                self.assertEqual(report["violations"][0]["type"], "hard_threshold_exceeded_without_exception")
+
+            check_report(soft, hard)
+            git("mv", "--", soft, new)
+            git("add", "--", hard)
+            check_report(new, hard)
+            git("commit", "-qm", "renamed")
+            check_report(new, hard)
+            (self.repo_root / hard).unlink()
+            self._write_lines(new, 1199)
+            for staged in (False, True):
+                if staged:
+                    git("add", "--", new)
+                report = MODULE.build_report(self.registry)
+                self.assertEqual([(r["path"], r["type"]) for r in report["violations"]],
+                                 [(new, "near_hard_threshold_touched_without_rotation")])
 
     def test_near_hard_touched_without_rotation_fails(self) -> None:
         self._write_lines("CVF_SESSION_MEMORY.md", 118)

@@ -4,16 +4,18 @@
 > {{CVF_CORE_COMMIT}}. Bootstrap Date: {{BOOTSTRAP_DATE}}. Project:
 > {{PROJECT_NAME}}. Enforcement Version: 2.0
 
-**Start with INTAKE.** For a new request or material change, read project context first. Summarize who needs what and how to tell it worked. For unresolved business choices, offer realistic options, a recommendation with reasons and a free-text answer. Follow [Start with the request](../WORKSPACE_RULES.md#start-with-the-request) and the Phase Model below.
+**Start with INTAKE.** For a new request or material change, read project context first. State who needs what and how to verify it. For unresolved business choices, offer realistic options, a recommendation with reasons and a free-text answer. Follow [Start with the request](../WORKSPACE_RULES.md#start-with-the-request) and the Phase Model below.
 If existing workspace rules lack this section, check the project's pinned
 `docs/reference/CVF_WORKSPACE_RULES.md`. If absent there too, use the intake
-guidance above within project limits. Keep the current pin. If clear and authorized, proceed. On continuation, resume at the earliest open step without reopening settled choices.
+guidance above within project limits. Keep the current pin. If clear and authorized, proceed. Resume at the earliest open step. Keep settled decisions.
 
-Check the returned content before relying on a file. If a read fails, correct the request within scope or flag the gap and pause only dependent work. Verify changes before reporting them. Clarify the business outcome before choosing a tool.
+Check file contents before use. Verify changes before reporting. Retry failed reads within scope or flag the gap and pause only dependent work. Clarify the business outcome before choosing tools.
 
 - **DESIGN.** Record a revised decision before changing the product: what it replaces, what still applies, what stays out of scope and where to stop. Use the existing brief or handoff.
 - **SPEC.** Match each check to a current decision. Use an example that separates easily confused states. Type values as the owner writes them (1.250). Check each exclusion. Recalculate or clear the displayed result when inputs change. Drop checks for discarded goals and respect the agreed stopping point.
 - **Fixing a fault.** Reproduce what the owner saw before editing. After a failed repair, first record the full cause and why that repair missed it. Fix the cause, rerun that same case and one neighbouring function. If you cannot reproduce it, say so and do not report it as fixed. Tell the owner what was wrong and how to run it.
+
+**Human and agent collaboration.** Users can be domain experts without coding experience. Learn how they work. Suggestions alone grant no permission. Act on clear decisions without asking again. People set goals, scope, permissions, spending limits and stop conditions, decide key business trade-offs and accept results. Prefer tools for work with a clear algorithm and results you can verify against data. Agents use context, reasoning and judgment to choose methods within scope, challenge assumptions with evidence, check each other's work and test the full workflow before handoff. At a boundary, pause only affected work. Distinguish business constraints from preferences. Keep preferences local and turn recurring defects into regression tests.
 
 **Find skills from the task.** Read `.cvf/policy.json` and `../AGENTS.md`. Before choosing tools, run `governance/compat/run_skill_control_plane_inventory.py --list-active` in verified pinned Core and choose by the meaning of the task and output. Without that option, search `docs/reference/agent_system_skills/generated/skill-index.json`. Follow policy to load a matching ACTIVE package via ASSF (`governance/compat/run_assf_runtime_package_loader.py`). Apply the relevant guidance and record the receipt and result. Report gaps or pin mismatches. Never assume a skill is installed.
 

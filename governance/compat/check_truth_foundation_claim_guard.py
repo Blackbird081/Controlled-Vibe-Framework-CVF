@@ -27,6 +27,12 @@ from pathlib import Path
 from typing import Any
 
 
+try:
+    from git_path_records import git_name_status, git_status
+except ModuleNotFoundError:
+    from governance.compat.git_path_records import git_name_status, git_status
+
+
 REPO_ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_BASE_CANDIDATES = ("origin/main", "origin/master", "main", "master")
 
@@ -180,46 +186,16 @@ def _resolve_range(base: str | None, head: str | None) -> tuple[str, str, str]:
     return resolved_base, resolved_head, source
 
 
-def _parse_name_status_output(output: str) -> dict[str, set[str]]:
+def _get_changed_name_status(base: str, head: str) -> dict[str, set[str]]:
     changed: dict[str, set[str]] = {}
-    for raw_line in output.splitlines():
-        if not raw_line.strip():
-            continue
-        parts = raw_line.split("\t")
-        status = parts[0].strip()
-        if status.startswith(("R", "C")):
-            if len(parts) < 3:
-                continue
-            path = parts[2]
-        else:
-            if len(parts) < 2:
-                continue
-            path = parts[1]
-        path = path.replace("\\", "/")
+    for status, path in git_name_status(REPO_ROOT, ["diff", "--name-status", f"{base}..{head}"]):
         changed.setdefault(path, set()).add(status)
     return changed
 
 
-def _get_changed_name_status(base: str, head: str) -> dict[str, set[str]]:
-    code, out, err = _run_git(["diff", "--name-status", f"{base}..{head}"])
-    if code != 0:
-        raise RuntimeError(f"git diff failed for {base}..{head}: {err}")
-    return _parse_name_status_output(out)
-
-
 def _get_worktree_name_status() -> dict[str, set[str]]:
-    code, out, err = _run_git(["status", "--short"])
-    if code != 0:
-        raise RuntimeError(f"git status failed: {err}")
     changed: dict[str, set[str]] = {}
-    for raw_line in out.splitlines():
-        if not raw_line.strip():
-            continue
-        status = raw_line[:2].strip() or raw_line[:2]
-        path = raw_line[3:].strip()
-        if " -> " in path:
-            path = path.split(" -> ", 1)[1]
-        path = path.replace("\\", "/")
+    for status, path in git_status(REPO_ROOT):
         changed.setdefault(path, set()).add(status)
     return changed
 
@@ -237,12 +213,11 @@ def _read_rel(path: str) -> str:
 
 
 def _is_applicable(path: str) -> bool:
-    normalized = path.replace("\\", "/")
-    if not normalized.endswith(".md"):
+    if not path.endswith(".md"):
         return False
-    if ARCHIVE_MARKER in normalized:
+    if ARCHIVE_MARKER in path:
         return False
-    return any(normalized.startswith(prefix) for prefix in APPLICABLE_PREFIXES)
+    return any(path.startswith(prefix) for prefix in APPLICABLE_PREFIXES)
 
 
 def _strip_discussion_only_sections(text: str) -> str:
@@ -355,6 +330,8 @@ def _print_report(report: dict[str, Any], base: str, head: str, range_source: st
 
 
 def main() -> int:
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(errors="backslashreplace")
     parser = argparse.ArgumentParser(
         description="Validate truth-foundation claim boundary language"
     )
@@ -381,7 +358,7 @@ def main() -> int:
     )
     report["range"] = {"base": base, "head": head, "source": range_source}
     if args.json:
-        print(json.dumps(report, indent=2, ensure_ascii=False))
+        print(json.dumps(report, indent=2))
     else:
         _print_report(report, base, head, range_source)
     if args.enforce and not report["compliant"]:

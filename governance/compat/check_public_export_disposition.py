@@ -25,6 +25,12 @@ except ModuleNotFoundError:
     from governance.compat.guard_binding_catalog import has_binding_marker
 
 
+try:
+    from git_path_records import git_name_status, git_paths
+except ModuleNotFoundError:
+    from governance.compat.git_path_records import git_name_status, git_paths
+
+
 REPO_ROOT = Path(__file__).resolve().parents[2]
 STANDARD_PATH = "docs/reference/CVF_PUBLIC_EXPORT_DISPOSITION_STANDARD_2026-05-30.md"
 THIS_SCRIPT_PATH = "governance/compat/check_public_export_disposition.py"
@@ -64,6 +70,8 @@ def _run_git(args: list[str]) -> tuple[int, str, str]:
         ["git", *args],
         cwd=REPO_ROOT,
         text=True,
+        encoding="utf-8",
+        errors="replace",
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,
     )
@@ -96,46 +104,20 @@ def _resolve_range(base: str | None, head: str | None) -> tuple[str, str, str]:
     return resolved_base, resolved_head, source
 
 
-def _parse_name_status_output(output: str) -> dict[str, set[str]]:
+def _get_changed_name_status(base: str, head: str, renames: dict[str, str] | None = None) -> dict[str, set[str]]:
     changed: dict[str, set[str]] = {}
-    for raw_line in output.splitlines():
-        if not raw_line.strip():
-            continue
-        parts = raw_line.split("\t")
-        status = parts[0].strip()
-        if status.startswith("R") or status.startswith("C"):
-            if len(parts) < 3:
-                continue
-            path = parts[2]
-        else:
-            if len(parts) < 2:
-                continue
-            path = parts[1]
-        normalized = path.replace("\\", "/").strip()
-        changed.setdefault(normalized, set()).add(status)
+    for status, path in git_name_status(REPO_ROOT, ["diff", "--name-status", f"{base}..{head}"], rename_sources=renames):
+        changed.setdefault(path, set()).add(status)
     return changed
 
 
-def _get_changed_name_status(base: str, head: str) -> dict[str, set[str]]:
-    code, out, err = _run_git(["diff", "--name-status", f"{base}..{head}"])
-    if code != 0:
-        raise RuntimeError(f"git diff failed for range {base}..{head}: {err or out}")
-    return _parse_name_status_output(out)
-
-
-def _get_worktree_name_status() -> dict[str, set[str]]:
+def _get_worktree_name_status(renames: dict[str, str] | None = None) -> dict[str, set[str]]:
     changed: dict[str, set[str]] = {}
     for args in (["diff", "--name-status"], ["diff", "--name-status", "--cached"]):
-        code, out, _ = _run_git(args)
-        if code == 0 and out:
-            for path, statuses in _parse_name_status_output(out).items():
-                changed.setdefault(path, set()).update(statuses)
-    code, out, _ = _run_git(["ls-files", "--others", "--exclude-standard"])
-    if code == 0 and out:
-        for raw_line in out.splitlines():
-            normalized = raw_line.replace("\\", "/").strip()
-            if normalized:
-                changed.setdefault(normalized, set()).add("A")
+        for status, path in git_name_status(REPO_ROOT, args, rename_sources=renames):
+            changed.setdefault(path, set()).add(status)
+    for path in git_paths(REPO_ROOT, ["ls-files", "--others", "--exclude-standard"]):
+        changed.setdefault(path, set()).add("A")
     return changed
 
 
@@ -152,8 +134,7 @@ def _read_rel(path: str) -> str:
 
 
 def _read_rel_at(ref: str, path: str) -> str:
-    normalized = path.replace("\\", "/")
-    code, out, _ = _run_git(["show", f"{ref}:{normalized}"])
+    code, out, _ = _run_git(["show", f"{ref}:{path}"])
     return out if code == 0 else ""
 
 
@@ -167,22 +148,20 @@ def _has_any(text: str, markers: tuple[str, ...]) -> bool:
 
 
 def _is_active_markdown(path: str) -> bool:
-    normalized = path.replace("\\", "/")
-    return normalized.endswith(".md") and ARCHIVE_MARKER not in normalized
+    return path.endswith(".md") and ARCHIVE_MARKER not in path
 
 
 def _is_closure_target(path: str, text: str) -> bool:
-    normalized = path.replace("\\", "/")
-    if not _is_active_markdown(normalized) or not CLOSED_RE.search(text):
+    if not _is_active_markdown(path) or not CLOSED_RE.search(text):
         return False
     lowered = text.lower()
-    if normalized.startswith("docs/roadmaps/"):
+    if path.startswith("docs/roadmaps/"):
         return True
-    if normalized.startswith("docs/reviews/"):
-        name = Path(normalized).name.upper()
+    if path.startswith("docs/reviews/"):
+        name = Path(path).name.upper()
         is_final_packet = "COMPLETION" in name or "CLOSURE" in name
         return is_final_packet and any(marker in lowered for marker in WAVE_COMPLETE_MARKERS)
-    if normalized.startswith("docs/logs/"):
+    if path.startswith("docs/logs/"):
         return _has_any(text, PUBLIC_CLAIM_MARKERS)
     return False
 
@@ -309,7 +288,9 @@ def _validate_path(path: str) -> list[dict[str, str]]:
     return _validate_path_with_text(path, text)
 
 
-def _classify(changed_paths: dict[str, list[str]]) -> dict[str, Any]:
+def _classify(
+    changed_paths: dict[str, list[str]], base: str = "HEAD", renames: dict[str, str] | None = None
+) -> dict[str, Any]:
     paths_to_check = set(changed_paths)
     for path in (STANDARD_PATH, AUTORUN_PATH, HOOK_CHAIN_PATH, AGENTS_PATH):
         if (REPO_ROOT / path).exists():
@@ -332,22 +313,21 @@ def _classify(changed_paths: dict[str, list[str]]) -> dict[str, Any]:
         statuses = changed_paths.get(path, [])
         if statuses and all(status.startswith("D") for status in statuses):
             continue
-        # Skip rename-only files — content unchanged, no new violations possible.
-        if statuses and all(s.startswith("R") for s in statuses):
-            continue
         new_violations = _validate_path(path)
         if not new_violations:
             continue
-        # Suppress pre-existing violations: only report issues introduced by this change.
-        head_text = _read_rel_at("HEAD", path)
-        if head_text:
-            head_violations = set(
+        # A rename can change both the content and the rules applying to the path.
+        # Suppress only findings present at the original path before the change.
+        original = (renames or {}).get(path, path)
+        prior_text = _read_rel_at(base if statuses else "HEAD", original)
+        if prior_text:
+            prior_violations = {
                 (v["type"], v["message"])
-                for v in _validate_path_with_text(path, head_text)
-            )
+                for v in _validate_path_with_text(original, prior_text)
+            }
             new_violations = [
                 v for v in new_violations
-                if (v["type"], v["message"]) not in head_violations
+                if (v["type"], v["message"]) not in prior_violations
             ]
         violations.extend(new_violations)
     return {
@@ -382,7 +362,7 @@ def _print_report(report: dict[str, Any], base: str, head: str, base_source: str
 
 def main() -> int:
     if hasattr(sys.stdout, "reconfigure"):
-        sys.stdout.reconfigure(errors="replace")
+        sys.stdout.reconfigure(errors="backslashreplace")
     if hasattr(sys.stderr, "reconfigure"):
         sys.stderr.reconfigure(errors="replace")
     parser = argparse.ArgumentParser(description="Enforce CVF public export disposition")
@@ -393,12 +373,19 @@ def main() -> int:
     args = parser.parse_args()
     base, head, base_source = _resolve_range(args.base, args.head)
     try:
-        range_changes = _get_changed_name_status(base, head)
+        committed_renames: dict[str, str] = {}
+        local_renames: dict[str, str] = {}
+        changed_paths = _merge_changed_maps(
+            _get_changed_name_status(base, head, committed_renames),
+            _get_worktree_name_status(local_renames),
+        )
     except RuntimeError as exc:
         print(str(exc), file=sys.stderr)
         return 1
-    changed_paths = _merge_changed_maps(range_changes, _get_worktree_name_status())
-    classified = _classify(changed_paths)
+    renames = committed_renames.copy()
+    for dest, src in local_renames.items():
+        renames[dest] = committed_renames.get(src, src)
+    classified = _classify(changed_paths, base, renames)
     report = {
         "timestamp": dt.datetime.now(dt.timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z"),
         "range": {"base": base, "head": head, "baseSource": base_source},

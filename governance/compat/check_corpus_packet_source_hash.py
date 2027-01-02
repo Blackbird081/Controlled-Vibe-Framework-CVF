@@ -23,6 +23,12 @@ from pathlib import Path
 from typing import Any
 
 
+try:
+    from git_path_records import git_name_status, git_paths
+except ModuleNotFoundError:
+    from governance.compat.git_path_records import git_name_status, git_paths
+
+
 REPO_ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_BASE_CANDIDATES = ("origin/main", "origin/master", "main", "master")
 
@@ -81,46 +87,20 @@ def _resolve_range(base: str | None, head: str | None) -> tuple[str, str, str]:
     return resolved_base, resolved_head, source
 
 
-def _parse_name_status_output(output: str) -> dict[str, set[str]]:
-    changed: dict[str, set[str]] = {}
-    for raw_line in output.splitlines():
-        if not raw_line.strip():
-            continue
-        parts = raw_line.split("\t")
-        status = parts[0].strip()
-        if status.startswith(("R", "C")):
-            if len(parts) < 3:
-                continue
-            path = parts[2]
-        else:
-            if len(parts) < 2:
-                continue
-            path = parts[1]
-        normalized = path.replace("\\", "/").strip()
-        changed.setdefault(normalized, set()).add(status)
-    return changed
-
-
 def _get_changed_name_status(base: str, head: str) -> dict[str, set[str]]:
-    code, out, err = _run_git(["diff", "--name-status", f"{base}..{head}"])
-    if code != 0:
-        raise RuntimeError(f"git diff failed for range {base}..{head}: {err or out}")
-    return _parse_name_status_output(out)
+    changed: dict[str, set[str]] = {}
+    for status, path in git_name_status(REPO_ROOT, ["diff", "--name-status", f"{base}..{head}"]):
+        changed.setdefault(path, set()).add(status)
+    return changed
 
 
 def _get_worktree_name_status() -> dict[str, set[str]]:
     changed: dict[str, set[str]] = {}
     for args in (["diff", "--name-status"], ["diff", "--name-status", "--cached"]):
-        code, out, _ = _run_git(args)
-        if code == 0 and out:
-            for path, statuses in _parse_name_status_output(out).items():
-                changed.setdefault(path, set()).update(statuses)
-    code, out, _ = _run_git(["ls-files", "--others", "--exclude-standard"])
-    if code == 0 and out:
-        for raw_line in out.splitlines():
-            norm = raw_line.replace("\\", "/").strip()
-            if norm:
-                changed.setdefault(norm, set()).add("A")
+        for status, path in git_name_status(REPO_ROOT, args):
+            changed.setdefault(path, set()).add(status)
+    for path in git_paths(REPO_ROOT, ["ls-files", "--others", "--exclude-standard"]):
+        changed.setdefault(path, set()).add("A")
     return changed
 
 
@@ -141,15 +121,14 @@ def _add(violations: list[dict[str, str]], path: str, issue_type: str, message: 
 
 
 def _is_applicable(path: str, text: str) -> bool:
-    norm = path.replace("\\", "/")
-    if not norm.endswith(".md") or ARCHIVE_MARKER in norm:
+    if not path.endswith(".md") or ARCHIVE_MARKER in path:
         return False
-    if not any(norm.startswith(prefix) for prefix in APPLICABLE_PREFIXES):
+    if not any(path.startswith(prefix) for prefix in APPLICABLE_PREFIXES):
         return False
     lower = text.lower()
     if "doctype: review" in lower or "doctype:review" in lower:
         return False
-    filename = norm.rsplit("/", 1)[-1].upper()
+    filename = path.rsplit("/", 1)[-1].upper()
     # Readiness packets may be docType: audit or legacy/bounded baseline docs
     # whose filename carries the readiness-packet contract.
     return (
@@ -301,6 +280,8 @@ def _print_report(report: dict[str, Any], base: str, head: str, range_source: st
 
 
 def main() -> int:
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(errors="backslashreplace")
     parser = argparse.ArgumentParser(description="Validate corpus packet source hash (NR-04)")
     parser.add_argument("--base", default=None, help="Optional git base ref")
     parser.add_argument("--head", default=None, help="Optional git head ref")
@@ -320,7 +301,7 @@ def main() -> int:
     report["timestamp"] = dt.datetime.now(dt.timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z")
     report["range"] = {"base": base, "head": head, "source": range_source}
     if args.json:
-        print(json.dumps(report, indent=2, ensure_ascii=False))
+        print(json.dumps(report, indent=2))
     else:
         _print_report(report, base, head, range_source)
     if args.enforce and not report["compliant"]:

@@ -4,7 +4,7 @@ Memory class: POINTER_RECORD
 
 Status: PUBLIC_CORE_ACTIVE
 
-**Human and agent collaboration.** Users can be domain experts without coding experience. Learn how they work. Suggestions alone grant no permission. Act on clear decisions without asking again. Users set goals, scope, permissions, spending limits and stop conditions, decide business trade-offs and accept results. Agents challenge assumptions with evidence, choose methods within scope, check each other's work and test the full workflow before handoff. At a boundary, pause only affected work. Distinguish business constraints from preferences. Keep preferences local and turn recurring defects into regression tests.
+**Human and agent collaboration.** Users can be domain experts without coding experience. Learn how they work. Suggestions alone grant no permission. Act on clear decisions without asking again. People set goals, scope, permissions, spending limits and stop conditions, decide key business trade-offs and accept results. Prefer tools for work with a clear algorithm and results you can verify against data. Agents use context, reasoning and judgment to choose methods within scope, challenge assumptions with evidence, check each other's work and test the full workflow before handoff. At a boundary, pause only affected work. Distinguish business constraints from preferences. Keep preferences local and turn recurring defects into regression tests.
 
 ## Purpose
 

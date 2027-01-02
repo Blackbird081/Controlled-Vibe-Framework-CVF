@@ -113,9 +113,14 @@ def _get_changed_name_status(base: str, head: str, renames: dict[str, str] | Non
 
 def _get_worktree_name_status(renames: dict[str, str] | None = None) -> dict[str, set[str]]:
     changed: dict[str, set[str]] = {}
-    for args in (["diff", "--name-status"], ["diff", "--name-status", "--cached"]):
-        for status, path in git_name_status(REPO_ROOT, args, rename_sources=renames):
+    for args in (["diff", "--name-status", "--cached"], ["diff", "--name-status"]):
+        layer_renames: dict[str, str] = {}
+        for status, path in git_name_status(REPO_ROOT, args, rename_sources=layer_renames):
             changed.setdefault(path, set()).add(status)
+        if renames is not None:
+            # Resolve each source against the previous layer before merging this one.
+            renames.update({destination: renames.get(source, source)
+                            for destination, source in layer_renames.items()})
     for path in git_paths(REPO_ROOT, ["ls-files", "--others", "--exclude-standard"]):
         changed.setdefault(path, set()).add("A")
     return changed
@@ -373,18 +378,14 @@ def main() -> int:
     args = parser.parse_args()
     base, head, base_source = _resolve_range(args.base, args.head)
     try:
-        committed_renames: dict[str, str] = {}
-        local_renames: dict[str, str] = {}
+        renames: dict[str, str] = {}
         changed_paths = _merge_changed_maps(
-            _get_changed_name_status(base, head, committed_renames),
-            _get_worktree_name_status(local_renames),
+            _get_changed_name_status(base, head, renames),
+            _get_worktree_name_status(renames),
         )
     except RuntimeError as exc:
         print(str(exc), file=sys.stderr)
         return 1
-    renames = committed_renames.copy()
-    for dest, src in local_renames.items():
-        renames[dest] = committed_renames.get(src, src)
     classified = _classify(changed_paths, base, renames)
     report = {
         "timestamp": dt.datetime.now(dt.timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z"),

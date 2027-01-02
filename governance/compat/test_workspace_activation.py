@@ -9,6 +9,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 sys.dont_write_bytecode = True
 ROOT = Path(__file__).resolve().parents[2]
@@ -148,7 +149,19 @@ class ActivationTests(unittest.TestCase):
             self.assertIn("ACT_ACTION_STALE", self.codes())
             self.put(self.packet, original)
 
-    def test_each_packet_criteria_and_invocation_evidence_bound(self):
+    def test_action_criteria_and_digest_use_one_read(self):
+        path = (self.root / self.packet).resolve()
+        text = path.read_text(encoding="utf-8")
+        for ending in ("\n", "\r\n", "\r"):
+            with self.subTest(ending=ending):
+                raw = b"\xef\xbb\xbf" + text.replace("\n", ending).encode("utf-8")
+                path.write_bytes(raw)
+                expected = dict(self.binding, sha256=hashlib.sha256(raw).hexdigest())
+                with patch.object(Path, "open", autospec=True, side_effect=Path.open) as opened:
+                    self.assertEqual(activation.action_binding(self.root, self.packet), expected)
+                self.assertEqual(sum(call.args[0] == path for call in opened.call_args_list), 1)
+
+    def add_second_packet(self):
         other = "docs/work_orders/second.md"
         data = fixture(self.root)
         data["action"]["selected"] = ["H02"]
@@ -160,6 +173,10 @@ class ActivationTests(unittest.TestCase):
             row["actions"].append(other)
             row["actionBindings"].append(binding)
             row["invocationEvidence"].append(self.review("INVOCATION", row["id"], binding))
+        return other, binding
+
+    def test_each_packet_criteria_and_invocation_evidence_bound(self):
+        other, binding = self.add_second_packet()
         self.save()
         checked = self.check([self.packet, other])
         self.assertIn("ACT_CRITERIA_UNASSESSED", {x.code for x in checked.findings})
@@ -182,6 +199,153 @@ class ActivationTests(unittest.TestCase):
             self.assertIn("ACT_APPLIED_UNPROVED", self.codes())
             row[key] = old
 
+    def test_configured_invocation_checks_verified_content_and_reopens_next_time(self):
+        name = "proof/unbound-invoke.txt"
+        self.put(name, "runner is not configured")
+        self.receipt["controls"][0]["configuredInvocation"] = self.ref(name)
+        self.save()
+        path = (self.root / name).resolve()
+        with patch.object(Path, "open", autospec=True, side_effect=Path.open) as opened:
+            self.assertEqual(self.codes(), {"ACT_INVOCATION_UNBOUND"})
+        self.assertEqual(sum(call.args[0] == path for call in opened.call_args_list), 1)
+        self.put(name, "cvf_downstream_gate_runner.py run --phase pre-dispatch")
+        self.assertEqual(self.codes(), {"ACT_APPLIED_UNPROVED"})
+
+    def test_activation_reads_project_identity_inputs_once(self):
+        paths = {self.root / name for name in (".cvf/manifest.json", ".cvf/policy.json",
+                                               self.profile["projectPaths"]["lock"])}
+        with patch.object(Path, "open", autospec=True, side_effect=Path.open) as opened:
+            result = self.check()
+        self.assertTrue(result.ok, result.findings)
+        reads = [call.args[0] for call in opened.call_args_list if call.args[0] in paths]
+        self.assertCountEqual(reads, paths)
+
+    def identity_files(self):
+        return (("manifestSha256", self.root / ".cvf/manifest.json"),
+                ("policySha256", self.root / ".cvf/policy.json"),
+                ("lockSha256", self.root / self.profile["projectPaths"]["lock"]))
+
+    def multiline(self, path, **changes):
+        """This JSON file as LF text with several lines, optionally with changed content."""
+        value = {**json.loads(path.read_bytes()), "note": "a\r\nb", **changes}
+        return (json.dumps(value, indent=2) + "\n").encode("utf-8")
+
+    def issue(self, key, path, raw):
+        """Bind the receipt to exactly these bytes, recording the raw digest as before."""
+        path.write_bytes(raw)
+        self.receipt["identity"] = activation.comparison(self.root, self.profile)["identity"]
+        self.save()
+        self.assertEqual(self.receipt["identity"][key], sha(path))
+
+    def test_line_ending_rewrite_alone_keeps_the_receipt_current(self):
+        for key, path in self.identity_files():
+            lf = self.multiline(path)
+            crlf = lf.replace(b"\n", b"\r\n")
+            mixed = lf.replace(b"\n", b"\r\n", 1)
+            for label, issued, rewritten in (("lf to crlf", lf, crlf), ("crlf to lf", crlf, lf),
+                                             ("lf to mixed", lf, mixed), ("crlf to mixed", crlf, mixed),
+                                             ("mixed unchanged", mixed, mixed)):
+                with self.subTest(key=key, label=label):
+                    self.issue(key, path, issued)
+                    path.write_bytes(rewritten)
+                    self.assertTrue(self.check().ok, self.check().findings)
+            # Only the raw digest of a mixed file was recorded, so its uniform forms stay stale.
+            for label, rewritten in (("mixed to lf", lf), ("mixed to crlf", crlf)):
+                with self.subTest(key=key, label=label):
+                    self.issue(key, path, mixed)
+                    path.write_bytes(rewritten)
+                    self.assertEqual(self.codes(), {"ACT_IDENTITY_STALE"})
+
+    def test_line_ending_rewrite_of_all_identity_files_together(self):
+        files = self.identity_files()
+        texts = [self.multiline(path) for _, path in files]
+        for (_, path), lf in zip(files, texts):
+            path.write_bytes(lf)
+        self.receipt["identity"] = activation.comparison(self.root, self.profile)["identity"]
+        self.save()
+        for (_, path), lf in zip(files, texts):
+            path.write_bytes(lf.replace(b"\n", b"\r\n"))
+        self.assertTrue(self.check().ok, self.check().findings)
+
+    def test_content_change_with_line_ending_change_is_stale(self):
+        for key, path in self.identity_files():
+            base = self.multiline(path)
+            for label, changed in (("value", self.multiline(path, note="a\r\nc")),
+                                   ("escaped ending inside a string", self.multiline(path, note="a\nb")),
+                                   ("added key", self.multiline(path, added=True))):
+                for issued_crlf in (False, True):
+                    with self.subTest(key=key, label=label, issued_crlf=issued_crlf):
+                        crlf = base.replace(b"\n", b"\r\n")
+                        self.issue(key, path, crlf if issued_crlf else base)
+                        path.write_bytes(changed if issued_crlf else changed.replace(b"\n", b"\r\n"))
+                        self.assertEqual(self.codes(), {"ACT_IDENTITY_STALE"})
+            path.write_bytes(base)
+
+    def test_other_byte_changes_are_not_line_ending_changes(self):
+        bom = b"\xef\xbb\xbf"
+        for key, path in self.identity_files():
+            lf = self.multiline(path)
+            crlf = lf.replace(b"\n", b"\r\n")
+            cases = (("lone cr for lf", lf, lf.replace(b"\n", b"\r", 1)),
+                     ("cr added on every crlf line", crlf, crlf.replace(b"\r\n", b"\r\r\n")),
+                     ("cr added after final lf", lf, lf + b"\r"),
+                     ("bom added", lf, bom + crlf),
+                     ("bom removed", bom + crlf, lf),
+                     ("trailing space", lf, crlf.replace(b"\r\n", b" \r\n", 1)),
+                     ("final newline removed", crlf, lf[:-1]),
+                     ("final newline added", lf, crlf + b"\r\n"),
+                     ("final newline added with crlf", lf[:-1], crlf),
+                     ("whitespace added", b"".join(lf.split()), crlf))
+            for label, issued, rewritten in cases:
+                with self.subTest(key=key, label=label):
+                    self.issue(key, path, issued)
+                    path.write_bytes(rewritten)
+                    self.assertEqual(self.codes(), {"ACT_IDENTITY_STALE"})
+            with self.subTest(key=key, label="raw cr inside a string is invalid JSON"):
+                self.issue(key, path, lf)
+                path.write_bytes(lf.replace(b'"note": "a', b'"note": "a\r'))
+                self.assertEqual(self.codes(), {"ACT_INVALID_INPUT"})
+            with self.subTest(key=key, label="receipt issued on a lone cr file still matches it"):
+                self.issue(key, path, lf.replace(b"\n", b"\r", 1))
+                self.assertTrue(self.check().ok, self.check().findings)
+            path.write_bytes(lf)
+
+    def test_tolerance_keeps_the_identity_shape_and_other_fields_strict(self):
+        files = self.identity_files()
+        texts = [self.multiline(path) for _, path in files]
+        for (_, path), lf in zip(files, texts):
+            path.write_bytes(lf)
+        issued = activation.comparison(self.root, self.profile)["identity"]
+        for (_, path), lf in zip(files, texts):
+            path.write_bytes(lf.replace(b"\n", b"\r\n"))
+
+        def expect_stale(identity):
+            self.receipt["identity"] = identity
+            self.save()
+            self.assertEqual(self.codes(), {"ACT_IDENTITY_STALE"})
+
+        for key, _ in files:
+            value = issued[key]
+            other = next(name for name, _ in files if name != key)
+            for label, wrong in (("null", None), ("number", 5), ("list", [value]), ("object", {"sha256": value}),
+                                 ("empty", ""), ("upper case", value.upper()), ("short", value[:-1]),
+                                 ("padded", value + "\n"), ("another file", issued[other])):
+                with self.subTest(key=key, label=label):
+                    expect_stale({**issued, key: wrong})
+            with self.subTest(key=key, label="missing"):
+                expect_stale({k: v for k, v in issued.items() if k != key})
+        for key in ("projectRootSha256", "coreCommit", "profileId", "profileSha256",
+                    "deliveryFingerprint", "sourceRoute"):
+            with self.subTest(key=key):
+                expect_stale({**issued, key: issued[key] + "0"})
+        for label, identity in (("extra key", {**issued, "extra": issued["lockSha256"]}),
+                                ("null identity", None), ("list identity", list(issued))):
+            with self.subTest(label=label):
+                expect_stale(identity)
+        self.receipt["identity"] = issued
+        self.save()
+        self.assertTrue(self.check().ok, self.check().findings)
+
     def test_copied_receipt_stale_policy_and_tamper(self):
         self.receipt["identity"]["projectRootSha256"] = "0" * 64
         self.save()
@@ -194,6 +358,8 @@ class ActivationTests(unittest.TestCase):
         self.assertIn("ACT_APPLIED_UNPROVED", self.codes())
 
     def test_core_only_never_opens_pack_and_dirty_core_refuses(self):
+        self.assertEqual(activation._delivery(self.root, "CORE_ONLY", False),
+                         ({"mode": "CORE_ONLY", "pack": None}, None, set()))
         marker = self.base / "CVF_RULE_PACKS/ACTIVE_RULE_PACK.json"
         marker.parent.mkdir()
         marker.write_text("not json")
@@ -233,7 +399,12 @@ class ActivationTests(unittest.TestCase):
     def test_permitted_pack_manifest_identity_and_tamper(self):
         _, manifest = self.make_pack()
         self.write(".cvf/policy.json", {"workspaceActivationSourcePolicy": "CORE_AND_SUPPLEMENTAL"})
-        observed = activation.comparison(self.root, self.profile)
+        active = manifest.parent.parent / "ACTIVE_RULE_PACK.json"
+        paths = {active.resolve(), manifest.resolve()}
+        with patch.object(Path, "open", autospec=True, side_effect=Path.open) as opened:
+            observed = activation.comparison(self.root, self.profile)
+        self.assertCountEqual([call.args[0] for call in opened.call_args_list if call.args[0] in paths], paths)
+        self.assertEqual(observed["delivery"]["activeSha256"], sha(active))
         self.assertEqual(observed["supplementalRequirement"]["sourceSha256"], sha(manifest))
         self.assertEqual(activation.comparison(self.root, self.profile, True)["delivery"]["mode"], "CORE_ONLY")
         self.receipt["identity"], self.receipt["sourcePolicy"] = observed["identity"], "CORE_AND_SUPPLEMENTAL"
@@ -245,6 +416,21 @@ class ActivationTests(unittest.TestCase):
         target.write_text("tampered")
         with self.assertRaises(ValueError):
             activation.comparison(self.root, self.profile)
+
+    def test_source_bundle_rejects_swapped_supplemental_file_even_if_it_matches_installation(self):
+        source, manifest = self.make_pack()
+        target = source / activation.FAMILY / "cvf_dg_common.py"
+        original = target.read_bytes()
+        target.write_bytes(original + b"\n# different source reviewed by the pack\n")
+        pack = json.loads(manifest.read_bytes())
+        item = next(row for row in pack["artifacts"] if self.base / row["targetPath"] == target)
+        item["sourceSha256"] = sha(target)
+        self.write(manifest, pack)
+        _, _, verified = activation._verified_delivery(self.root, "CORE_AND_SUPPLEMENTAL", False)
+        target.write_bytes(original)
+        lock = json.loads((self.root / self.profile["projectPaths"]["lock"]).read_bytes())
+        with self.assertRaisesRegex(ValueError, "ACT_SOURCE_INVENTORY"):
+            activation._source_bundle(self.root, source, self.profile, lock, verified)
 
     def test_reviewed_supplemental_upgrade_preserves_old_core_pin_and_custom_ci(self):
         source, manifest = self.make_pack()
@@ -273,7 +459,10 @@ class ActivationTests(unittest.TestCase):
         self.write("proof/upgrade.json", upgrade)
         policy["workspaceActivationUpgrade"] = self.ref("proof/upgrade.json")
         self.write(".cvf/policy.json", policy)
-        observed = activation.comparison(self.root, self.profile)
+        upgrade_path = (self.root / "proof/upgrade.json").resolve()
+        with patch.object(Path, "open", autospec=True, side_effect=Path.open) as opened:
+            observed = activation.comparison(self.root, self.profile)
+        self.assertEqual(sum(call.args[0] == upgrade_path for call in opened.call_args_list), 1)
         self.assertEqual(observed["identity"]["sourceRoute"], "AUTHORIZED_SUPPLEMENTAL")
         self.assertEqual(observed["identity"]["coreCommit"], old_pin)
         self.receipt["identity"], self.receipt["sourcePolicy"] = observed["identity"], "CORE_AND_SUPPLEMENTAL"
@@ -287,6 +476,85 @@ class ActivationTests(unittest.TestCase):
         policy["workspaceActivationUpgrade"]["sha256"] = "0" * 64
         self.write(".cvf/policy.json", policy)
         self.assertIn("ACT_UPGRADE_UNPROVED", self.codes())
+
+    def test_skip_only_known_other_packets_within_one_activation(self):
+        other, _ = self.add_second_packet()
+        for row in self.receipt["controls"]:
+            row["criteria"].append("H02")
+        self.save()
+        refs = self.receipt["controls"][0]["invocationEvidence"]
+        first, second = [(self.root / ref["path"]).resolve() for ref in refs]
+        for packets, expected in (([self.packet, other], [first, second]),
+                                  ([other, self.packet], [first, second, first])):
+            with patch.object(Path, "read_bytes", autospec=True, side_effect=Path.read_bytes) as read:
+                self.assertTrue(self.check(packets).ok)
+            self.assertEqual([c.args[0] for c in read.call_args_list if c.args[0] in (first, second)], expected)
+
+    def test_verified_packet_hint_cannot_authorize_a_changed_file(self):
+        _, binding = self.add_second_packet()
+        row = self.receipt["controls"][0]
+        first, second = row["invocationEvidence"]
+        args = ("INVOCATION", row["id"])
+        seen = {}
+        self.assertTrue(activation._reviews(self.root, [first, second], binding, *args, seen))
+        with patch.object(activation, "_path", wraps=activation._path) as resolve:
+            self.assertFalse(activation._reviews(self.root, [first], binding, *args, seen))
+            resolve.assert_called_once_with(self.root, first["path"])
+        with patch.object(activation, "_path", side_effect=RuntimeError("path resolution failed")):
+            with self.assertRaises(RuntimeError):
+                activation._reviews(self.root, [dict(first, sha256=[])], binding, *args, seen)
+        path = self.root / first["path"]
+        raw = path.read_bytes()
+        self.assertFalse(activation._reviews(self.root, [first], dict(self.binding, criteria=["H02"]), *args, seen))
+        path.write_bytes(b"{}")
+        self.assertFalse(activation._reviews(self.root, [first], self.binding, *args, seen))
+        self.put("proof/fallback.json", raw.decode("utf-8"))
+        fallback = self.ref("proof/fallback.json")
+        self.assertTrue(activation._reviews(self.root, [first, fallback], self.binding, *args, seen))
+        path.write_bytes((self.root / second["path"]).read_bytes())
+        self.assertTrue(activation._reviews(self.root, [dict(first, sha256=[]), self.ref(first["path"])],
+                                            binding, *args, seen))
+
+    def test_individual_reviews_read_once_per_attempt_and_refresh_on_next_lookup(self):
+        row = self.receipt["controls"][0]
+        first = row["invocationEvidence"][0]
+        second_action = dict(self.binding, sha256="b" * 64)
+        second = self.review("INVOCATION", row["id"], second_action)
+        refs = [first, second]
+        args = (self.root, refs, second_action, "INVOCATION", row["id"])
+        with patch.object(Path, "read_bytes", autospec=True, side_effect=Path.read_bytes) as read:
+            self.assertTrue(activation._reviews(*args))
+            self.assertEqual([c.args[0] for c in read.call_args_list],
+                             [(self.root / ref["path"]).resolve() for ref in refs])
+        self.put(second["path"], "{}")
+        self.assertFalse(activation._reviews(*args))
+
+    def test_individual_review_hash_precedes_strict_parsing(self):
+        row = self.receipt["controls"][0]
+        ref = row["invocationEvidence"][0]
+        args = (self.binding, "INVOCATION", row["id"])
+        with patch.object(activation, "parse_json_strict", wraps=activation.parse_json_strict) as parse:
+            self.assertFalse(activation._review(self.root, dict(ref, sha256="0" * 64), *args))
+            parse.assert_not_called()
+            raw = (self.root / ref["path"]).read_bytes()
+            self.assertTrue(activation._review(self.root, ref, *args))
+            parse.assert_called_once_with(raw)
+        self.put("proof/duplicate.json", '{"decision":"HELD",' + raw.decode("utf-8")[1:])
+        duplicate = self.ref("proof/duplicate.json")
+        self.assertFalse(activation._review(self.root, duplicate, *args))
+        self.assertTrue(activation._reviews(self.root, [duplicate, ref], *args))
+
+    def test_individual_reviews_reject_invalid_decision_fields(self):
+        row = self.receipt["controls"][0]
+        name = row["invocationEvidence"][0]["path"]
+        original = json.loads((self.root / name).read_text(encoding="utf-8"))
+        for field, value in (("controlId", "wrong control"), ("purpose", "INDEPENDENCE"),
+                             ("decision", "REJECTED"), ("reviewer", " "), ("authority", None)):
+            with self.subTest(field=field):
+                self.write(name, {**original, field: value})
+                row["invocationEvidence"] = [self.ref(name)]
+                self.save()
+                self.assertEqual(self.codes(), {"ACT_APPLIED_UNPROVED"})
 
     def test_installed_runner_invokes_activation(self):
         runner = self.root / "scripts/cvf_gates/cvf_downstream_gate_runner.py"

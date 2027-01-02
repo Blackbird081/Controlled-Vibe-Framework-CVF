@@ -89,7 +89,12 @@ def _no_duplicate_pairs(pairs: list[tuple[str, object]]) -> dict:
 
 def load_json_strict(path: Path) -> object:
     """Parse JSON (BOM tolerant) rejecting duplicate keys; raises ValueError."""
-    text = path.read_bytes().decode("utf-8-sig")
+    return parse_json_strict(path.read_bytes())
+
+
+def parse_json_strict(raw: bytes) -> object:
+    """Parse the same bytes that were checked against an evidence digest."""
+    text = raw.decode("utf-8-sig")
     return json.loads(text, object_pairs_hook=_no_duplicate_pairs)
 
 
